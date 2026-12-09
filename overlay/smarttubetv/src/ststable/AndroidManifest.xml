@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- smarttube-cast: SmartTube supports Android 4.2 (API 17); the Cast libraries say 21. CastBridge checks the
+     version at run time, so let the manifest merger accept them. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-sdk tools:overrideLibrary="com.google.android.gms.cast.framework,com.google.android.gms.cast,com.google.android.gms.base,com.google.android.gms.basement,com.google.android.gms.tasks,com.google.android.datatransport,com.google.android.datatransport.backend.cct,com.google.android.datatransport.runtime,com.google.firebase.encoders.json,androidx.mediarouter" />
+</manifest>

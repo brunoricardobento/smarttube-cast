@@ -1,0 +1,117 @@
+# SmartTube Cast
+
+O SmartTube com um botão **Transmitir**: descarrega o vídeo para uma cache temporária, junta a imagem e o som sem
+descodificar, serve o resultado na rede local e envia-o para um Chromecast (v2 ou mais recente) ou para uma Android TV.
+
+Não é um fork que se mantém à mão: cada compilação parte do código original do SmartTube, acrescenta ficheiros novos e
+aplica um patch de **5 linhas**.
+
+## O que está aqui
+
+| Pasta | O quê | Colide com o SmartTube? |
+|---|---|---|
+| `castbridge/` | Módulo Android à parte: escolha dos fluxos, cache, junção MP4, servidor HTTP, envio Cast | Não (módulo novo) |
+| `overlay/` | Ficheiros novos copiados para dentro do SmartTube: `CastController` (cola com o leitor), `CastAction` (o botão), manifestos das variantes | Não (só ficheiros que o SmartTube não tem; o script para se algum passar a existir) |
+| `patches/smarttube-cast.patch` | As 5 linhas: incluir o módulo, registar o controlador, pôr o botão no leitor | Só se o SmartTube mexer nessas linhas |
+| `scripts/build.sh` | Vai buscar o SmartTube, junta tudo, compila e entrega os APK | |
+| `.github/workflows/build.yml` | Todos os dias: se houver versão nova do SmartTube, compila e publica | |
+
+O patch:
+
+```
+settings.gradle         include ':castbridge'
+common/build.gradle     api project(':castbridge')
+PlaybackPresenter.java  mEventListeners.add(new CastController());
+VideoPlayerGlue.java    putAction(new CastAction(context));
+                        adapter.add(mActions.get(R.id.action_cast));   (só com Google Play)
+```
+
+O script também acrescenta (no fim do `build.gradle`, sem conflito possível) um identificador próprio, `.cast`, para a
+app se instalar **ao lado** do SmartTube oficial em vez de o substituir. Ao nome da app junta "Cast".
+
+## Como funciona
+
+1. **Escolher os fluxos.** Da lista de formatos que o SmartTube já recebeu, escolhe imagem H.264 até 1080p a 30 fps
+   e som AAC (de preferência o itag 140, na língua original). Sem par adaptativo, recorre ao ficheiro único de baixa
+   qualidade (itag 18). Formatos SABR não têm endereço direto e ficam de fora.
+2. **Índice.** Descarrega só o início de cada faixa (ftyp + moov + sidx: alguns KB). O `sidx` diz onde começa cada
+   fragmento e quanto dura.
+3. **Plano do MP4 junto.** Com os dois índices, calcula o ficheiro final antes de descarregar qualquer fragmento:
+   `ftyp`, `moov` com as duas faixas, um `sidx` para saltar no tempo e os fragmentos das duas faixas intercalados por
+   tempo. Cada fragmento vai tal e qual; mudam só uns bytes dos cabeçalhos (número da faixa, sequência), nunca um
+   tamanho. Por isso o servidor sabe o tamanho total e responde a qualquer pedido de bytes (avançar e recuar no tempo).
+4. **Cache.** Os fragmentos descarregam-se em pedaços para `cache/castbridge/`, até 90 s à frente do que a TV está a
+   ler. Um pedido da TV que ainda não está em cache passa à frente da fila. Acima de 400 MB, sai primeiro o que já
+   ficou para trás. Ao trocar de vídeo ou parar de transmitir, a pasta é apagada.
+5. **Servidor.** HTTP/1.1 no telemóvel (porta 8090 se estiver livre), com pedidos de bytes, keep-alive, CORS e os
+   cabeçalhos DLNA. O endereço leva um token aleatório.
+6. **Cast.** Abre o recetor padrão do Chromecast (Default Media Receiver) com o endereço local, o título, o canal e a
+   capa. Enquanto transmite, o leitor do SmartTube fica em pausa e passa a ser o comando: reproduzir e pausar, saltar
+   no tempo e as teclas de volume. Quando o vídeo acaba na TV, o SmartTube passa ao seguinte e envia-o também.
+
+**Toque longo no botão:** alterna entre "um só MP4" (o normal) e "DASH" (as duas faixas separadas, com um manifesto),
+para comparar se alguma TV salta mal no tempo com o MP4.
+
+## Configurar no GitHub
+
+1. Cria um repositório com estes ficheiros (branch `main`).
+2. **Chave de assinatura** (uma vez; guarda-a bem: sem a mesma chave, as atualizações não se instalam por cima):
+   ```
+   keytool -genkeypair -v -keystore smarttube-cast.jks -alias cast -keyalg RSA -keysize 4096 -validity 36500
+   ```
+3. Em *Settings → Secrets and variables → Actions*, cria:
+   - `SIGNING_KEY`: o `.jks` em base64 (`base64 -w0 smarttube-cast.jks`)
+   - `KEY_STORE_PASSWORD`, `ALIAS` (`cast`), `KEY_PASSWORD`
+4. *Actions → Build SmartTube Cast → Run workflow*. Depois disso corre sozinho todos os dias e publica cada versão nova
+   do SmartTube como *release* `st-<versão>`.
+
+Sem a chave, a tarefa compila uma versão de depuração, que se instala mas não aceita atualizações por cima.
+
+## Quando o patch falhar
+
+A tarefa abre uma *issue* "o patch precisa de ajuste". Para corrigir:
+
+```
+SKIP_GRADLE=1 scripts/build.sh latest        # prepara o código em build/SmartTube e mostra onde falhou
+```
+
+Vê o que o SmartTube mudou à volta das linhas do patch, põe as 5 linhas no sítio novo dentro de `build/SmartTube` e
+regenera o patch:
+
+```
+cd build/SmartTube && git diff -- settings.gradle common/build.gradle \
+  common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/PlaybackPresenter.java \
+  smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/playback/other/VideoPlayerGlue.java \
+  > ../../patches/smarttube-cast.patch
+```
+
+(O patch tem de ficar byte a byte igual aos ficheiros do SmartTube, alguns com fim de linha CRLF: o `.gitattributes`
+impede o git de o converter.)
+
+Se a compilação falhar no `CastController`, é porque o SmartTube mudou uma interface que ele usa. O erro fica num
+ficheiro nosso, não num conflito.
+
+## Limites conhecidos
+
+- **Diretos** não são suportados: não têm `sidx`.
+- **Sem notificação do Cast** por agora: com o targetSdk 34 das variantes do SmartTube, a notificação da biblioteca
+  Cast 21.3 falharia no Android 14. A 21.4+ resolve, mas precisa de uma `androidx.core` mais recente do que a que o
+  SmartTube impõe (1.9).
+- Precisa de **Google Play** e de Android 5+ no telemóvel: em aparelhos sem Play (Fire TV) o botão não aparece.
+- **DLNA**: o servidor já entrega um MP4 único com os cabeçalhos DLNA, mas falta o envio (descoberta SSDP + comandos
+  AVTransport). É o próximo passo: um `MediaRouteProvider` para as TVs DLNA aparecerem na mesma lista.
+- O SmartTube passa a usar `androidx.media` 1.6.0 (pedida pela biblioteca Cast) em vez de 1.2.0: confirmar que o
+  leitor normal continua bem.
+
+## Testar
+
+- [ ] Compila (GitHub Actions)
+- [ ] Login e recomendações funcionam na app compilada
+- [ ] O botão aparece no leitor, abre a lista de dispositivos e liga ao Chromecast v2
+- [ ] O vídeo começa na TV a partir do ponto onde estava no telemóvel
+- [ ] Pausa, retoma, avança e recua (e um salto grande para o fim)
+- [ ] Volume pelas teclas do telemóvel
+- [ ] Vídeo seguinte (fim do vídeo e escolha manual) passa para a TV
+- [ ] Parar de transmitir: o telemóvel retoma no ponto onde a TV ia; a pasta da cache fica vazia
+- [ ] O mesmo numa Android TV / Google TV
+- [ ] Modo DASH (toque longo) nos dois aparelhos

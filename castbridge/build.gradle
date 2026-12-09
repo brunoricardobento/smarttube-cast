@@ -1,0 +1,35 @@
+// CastBridge: download to a temporary cache, remux without decoding, serve on the LAN and send to Cast devices.
+// Standalone module: it knows nothing about SmartTube. The glue lives in overlay/ (CastController, CastAction).
+apply plugin: 'com.android.library'
+
+android {
+    namespace 'app.castbridge'
+    compileSdkVersion project.properties.compileSdkVersion
+
+    defaultConfig {
+        // Same as SmartTube (17). The Cast libraries need 21: CastBridge.isAvailable() checks at run time,
+        // and overlay/smarttubetv/src/*/AndroidManifest.xml lets the manifest merger accept them.
+        minSdkVersion project.properties.minSdkVersion
+        targetSdkVersion project.properties.targetSdkVersion
+        vectorDrawables.useSupportLibrary = false
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lintOptions {
+        abortOnError false
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:' + appCompatXVersion
+    // 1.3.1 needs androidx.core 1.6: SmartTube forces core 1.9.0, so no newer mediarouter (1.6 needs core 1.10).
+    implementation 'androidx.mediarouter:mediarouter:1.3.1'
+    // 21.3.0 is the last one that asks for mediarouter 1.3.x (21.4+ pulls mediarouter 1.6).
+    implementation 'com.google.android.gms:play-services-cast-framework:21.3.0'
+
+    testImplementation 'junit:junit:4.13.2'
+}

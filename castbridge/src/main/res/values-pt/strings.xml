@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">Transmitir</string>
+    <string name="castbridge_unavailable">Transmitir precisa dos serviços Google Play (Android 5 ou mais recente)</string>
+    <string name="castbridge_no_stream">Este vídeo não tem nenhum fluxo compatível com o Chromecast</string>
+    <string name="castbridge_live_unsupported">Ainda não é possível transmitir diretos</string>
+    <string name="castbridge_no_network">Liga-te à mesma rede Wi-Fi da TV</string>
+    <string name="castbridge_preparing">A preparar %1$s para %2$s…</string>
+    <string name="castbridge_error">Erro ao transmitir: %1$s</string>
+    <string name="castbridge_mode_mp4">Modo de transmissão: um só ficheiro MP4</string>
+    <string name="castbridge_mode_dash">Modo de transmissão: DASH (imagem e som separados)</string>
+</resources>

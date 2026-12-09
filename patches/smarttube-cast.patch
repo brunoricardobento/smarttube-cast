@@ -1,0 +1,54 @@
+diff --git a/common/build.gradle b/common/build.gradle
+index 35466e8..7b43615 100644
+--- a/common/build.gradle
++++ b/common/build.gradle
+@@ -62,6 +62,7 @@ dependencies {
+     implementation project(':fragment-1.1.0')
+     implementation project(':mediaserviceinterfaces')
+     implementation project(':youtubeapi')
++    api project(':castbridge') // smarttube-cast
+     implementation project(':filepicker-lib')
+ 
+     implementation 'io.reactivex.rxjava2:rxandroid:' + rxAndroidVersion
+diff --git a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/PlaybackPresenter.java b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/PlaybackPresenter.java
+index 3514d8f..5824133 100644
+--- a/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/PlaybackPresenter.java
++++ b/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/presenters/PlaybackPresenter.java
+@@ -66,6 +66,7 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
+         mEventListeners.add(new HQDialogController());
+         mEventListeners.add(new ChatController());
+         mEventListeners.add(new CommentsController());
++        mEventListeners.add(new com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.CastController()); // smarttube-cast
+     }
+ 
+     public static PlaybackPresenter instance(Context context) {
+diff --git a/settings.gradle b/settings.gradle
+index 29cb963..18c8a8f 100644
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -1,4 +1,5 @@
+ include ':smarttubetv', ':common', ':chatkit', ':leanbackassistant', ':leanback-1.0.0', ':fragment-1.1.0', ':filepicker-lib', ':doubletapplayerview', ':slidableactivity'
++include ':castbridge' // smarttube-cast
+ 
+ def rootDir = settingsDir
+ 
+diff --git a/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/playback/other/VideoPlayerGlue.java b/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/playback/other/VideoPlayerGlue.java
+index e6e96f1..52907f3 100644
+--- a/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/playback/other/VideoPlayerGlue.java
++++ b/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/playback/other/VideoPlayerGlue.java
+@@ -134,6 +134,7 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
+         putAction(new RotateAction(context));
+         putAction(new FlipAction(context));
+         putAction(new SoundOffAction(context));
++        putAction(new com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.CastAction(context)); // smarttube-cast
+     }
+ 
+     @Override
+@@ -193,6 +194,7 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
+         if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_AFR)) {
+             adapter.add(mActions.get(R.id.action_afr));
+         }
++        if (app.castbridge.CastBridge.isAvailable(getContext())) adapter.add(mActions.get(app.castbridge.R.id.action_cast)); // smarttube-cast
+     }
+ 
+     @Override

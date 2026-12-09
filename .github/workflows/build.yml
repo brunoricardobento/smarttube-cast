@@ -1,0 +1,115 @@
+name: Build SmartTube Cast
+
+# Every day: if SmartTube has a new release, build it with casting and publish the APK as a GitHub release.
+# By hand (Actions > Build SmartTube Cast > Run workflow): any tag or "master".
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'SmartTube tag or branch ("latest" = newest release, "master" = newest code)'
+        default: 'latest'
+        required: true
+      force:
+        description: 'Build even if this version was already released here'
+        type: boolean
+        default: false
+  push:
+    branches: [ main ]
+    paths: [ 'castbridge/**', 'overlay/**', 'patches/**', 'scripts/**' ]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Which SmartTube version
+        id: ref
+        run: |
+          REF="${{ github.event.inputs.ref || 'latest' }}"
+          if [ "$REF" = "latest" ]; then
+            REF="$(git ls-remote --tags --refs https://github.com/yuliskov/SmartTube.git | awk -F/ '{print $3}' | grep -E '^[0-9]+(\.[0-9]+)+$' | sort -V | tail -n 1)"
+          fi
+          echo "ref=$REF" >> "$GITHUB_OUTPUT"
+          # A push builds a test APK without publishing; the schedule publishes each new SmartTube release once
+          TAG="st-$REF"
+          if [ "${{ github.event_name }}" = "push" ]; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          elif gh release view "$TAG" >/dev/null 2>&1 && [ "${{ github.event.inputs.force }}" != "true" ]; then
+            echo "Release $TAG already exists"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v4
+        if: steps.ref.outputs.skip != 'true'
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'gradle'
+
+      - name: Signing key
+        if: steps.ref.outputs.skip != 'true'
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          if [ -n "$SIGNING_KEY" ]; then
+            echo "$SIGNING_KEY" | base64 --decode > "$RUNNER_TEMP/key.jks"
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/key.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No SIGNING_KEY secret: building a debug APK (installable, but each build has a different key, so updates will not install over it)."
+            echo "BUILD_TYPE=debug" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build
+        if: steps.ref.outputs.skip != 'true'
+        id: build
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          chmod +x scripts/build.sh
+          set +e
+          scripts/build.sh "${{ steps.ref.outputs.ref }}"
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          exit $code
+
+      - name: Patch no longer fits - open an issue
+        if: failure() && (steps.build.outputs.code == '2' || steps.build.outputs.code == '3')
+        run: |
+          title="SmartTube ${{ steps.ref.outputs.ref }}: o patch precisa de ajuste"
+          if ! gh issue list --state open --search "$title in:title" --json number --jq '.[0].number' | grep -q .; then
+            gh issue create --title "$title" --body "A compilação de SmartTube ${{ steps.ref.outputs.ref }} falhou ao aplicar o patch (código ${{ steps.build.outputs.code }}). O SmartTube mexeu nas linhas onde o patch encaixa. Ver: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: steps.ref.outputs.skip != 'true' && success()
+        with:
+          name: SmartTubeCast_${{ steps.ref.outputs.ref }}
+          path: build/out/*.apk
+          if-no-files-found: error
+
+      - name: Publish release
+        if: steps.ref.outputs.publish == 'true' && success()
+        run: |
+          COMMIT="$(cat build/out/UPSTREAM_COMMIT)"
+          gh release delete "${{ steps.ref.outputs.tag }}" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "${{ steps.ref.outputs.tag }}" build/out/*.apk \
+            --title "SmartTube ${{ steps.ref.outputs.ref }} + Transmitir" \
+            --notes "SmartTube ${{ steps.ref.outputs.ref }} (commit $COMMIT) com o botão Transmitir. Para a maioria dos telemóveis: o APK arm64-v8a."

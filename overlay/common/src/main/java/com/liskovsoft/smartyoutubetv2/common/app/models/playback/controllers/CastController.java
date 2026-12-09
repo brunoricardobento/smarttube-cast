@@ -1,0 +1,365 @@
+package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
+
+import android.app.Activity;
+import android.view.KeyEvent;
+
+import com.liskovsoft.googlecommon.common.helpers.DefaultHeaders;
+import com.liskovsoft.mediaserviceinterfaces.data.MediaFormat;
+import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
+import com.liskovsoft.sharedutils.helpers.MessageHelpers;
+import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController;
+import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import app.castbridge.CastBridge;
+import app.castbridge.MediaSpec;
+import app.castbridge.StreamCandidate;
+import app.castbridge.StreamPicker;
+import app.castbridge.StreamSession;
+import app.castbridge.net.Fetcher;
+import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.disposables.Disposable;
+import io.reactivex.schedulers.Schedulers;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.ResponseBody;
+
+/**
+ * SmartTube side of casting (a file of this fork, not of SmartTube): the Cast button, the streams of the video playing,
+ * and the player's controls driving the TV while casting. The heavy part is in the castbridge module.
+ * <p>
+ * Registered with one line in PlaybackPresenter; the button is added with two lines in VideoPlayerGlue.
+ */
+public class CastController extends BasePlayerController implements CastBridge.Listener {
+    private static final long SYNC_THRESHOLD_MS = 3_000;
+    private static final long IGNORE_SEEK_MS = 2_000;
+    private static final double VOLUME_STEP = 0.05;
+
+    private CastBridge mBridge;
+    private Disposable mFormatAction;
+    private boolean mCasting;
+    private String mCastVideoId;
+    private long mIgnoreSeekUntilMs;
+
+    @Override
+    public void onInit() {
+        if (mBridge != null || !CastBridge.isAvailable(getContext())) {
+            return;
+        }
+        mBridge = CastBridge.get(getContext());
+        if (!mBridge.init()) {
+            mBridge = null;
+            return;
+        }
+        mBridge.setListener(this);
+        mBridge.setFetcher(new OkHttpFetcher());
+        mCasting = mBridge.isConnected();
+    }
+
+    // --- the button ---
+
+    @Override
+    public void onButtonClicked(int buttonId, int buttonState) {
+        if (buttonId != app.castbridge.R.id.action_cast) {
+            return;
+        }
+        if (mBridge == null) {
+            onInit();
+        }
+        if (mBridge == null) {
+            message(app.castbridge.R.string.castbridge_unavailable);
+            return;
+        }
+        Activity activity = getActivity();
+        if (activity == null) {
+            return;
+        }
+        if (mBridge.isConnected()) {
+            // Device dialog: volume, "Stop casting"
+            mBridge.showPicker(activity);
+            return;
+        }
+        Video video = getVideo();
+        if (video == null || video.videoId == null) {
+            mBridge.showPicker(activity);
+            return;
+        }
+        long position = getPlayer() != null ? getPlayer().getPositionMs() : 0;
+        loadSpec(video, position, spec -> mBridge.requestCast(activity, spec));
+    }
+
+    /** Long press: switches between one MP4 file and DASH (to test what the TV handles better) */
+    @Override
+    public void onButtonLongClicked(int buttonId, int buttonState) {
+        if (buttonId != app.castbridge.R.id.action_cast || mBridge == null) {
+            return;
+        }
+        boolean toDash = mBridge.getMode() == StreamSession.Mode.MUXED_MP4;
+        mBridge.setMode(toDash ? StreamSession.Mode.DASH : StreamSession.Mode.MUXED_MP4);
+        message(toDash ? app.castbridge.R.string.castbridge_mode_dash : app.castbridge.R.string.castbridge_mode_mp4);
+    }
+
+    // --- following the player while casting ---
+
+    @Override
+    public void onVideoLoaded(Video item) {
+        if (!mCasting || mBridge == null || item == null || item.videoId == null) {
+            return;
+        }
+        pauseLocal();
+        if (!item.videoId.equals(mCastVideoId)) {
+            // Next video in SmartTube (playlist, suggestion, autoplay): send it too
+            loadSpec(item, 0, spec -> mBridge.cast(spec));
+        }
+    }
+
+    @Override
+    public void onPlay() {
+        if (mCasting) {
+            pauseLocal(); // the TV plays, not the phone
+        }
+    }
+
+    @Override
+    public void onPlayClicked() {
+        if (mCasting && mBridge != null) {
+            mBridge.play();
+        }
+    }
+
+    @Override
+    public void onPauseClicked() {
+        if (mCasting && mBridge != null) {
+            mBridge.pause();
+        }
+    }
+
+    @Override
+    public void onSeekEnd() {
+        if (!mCasting || mBridge == null || getPlayer() == null) {
+            return;
+        }
+        if (System.currentTimeMillis() < mIgnoreSeekUntilMs) {
+            return; // our own sync from the TV's position
+        }
+        mBridge.seekTo(getPlayer().getPositionMs());
+    }
+
+    @Override
+    public boolean onKeyDown(int keyCode) {
+        if (!mCasting || mBridge == null) {
+            return false;
+        }
+        if (keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
+            mBridge.adjustVolume(VOLUME_STEP);
+            return true;
+        }
+        if (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {
+            mBridge.adjustVolume(-VOLUME_STEP);
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public void onFinish() {
+        if (mFormatAction != null) {
+            mFormatAction.dispose();
+            mFormatAction = null;
+        }
+    }
+
+    // --- CastBridge.Listener ---
+
+    @Override
+    public void onCastConnected(String deviceName) {
+        mCasting = true;
+        pauseLocal();
+    }
+
+    @Override
+    public void onCastDisconnected(long lastPositionMs) {
+        mCasting = false;
+        mCastVideoId = null;
+        PlaybackView player = getPlayer();
+        if (player != null && lastPositionMs > 0) {
+            mIgnoreSeekUntilMs = System.currentTimeMillis() + IGNORE_SEEK_MS;
+            player.setPositionMs(lastPositionMs);
+        }
+    }
+
+    @Override
+    public void onRemoteFinished() {
+        if (getPlayer() != null) {
+            getMainController().onNextClicked();
+        }
+    }
+
+    @Override
+    public void onRemoteProgress(boolean playing, long positionMs, long durationMs) {
+        PlaybackView player = getPlayer();
+        if (player == null || positionMs <= 0) {
+            return;
+        }
+        if (Math.abs(player.getPositionMs() - positionMs) > SYNC_THRESHOLD_MS) {
+            mIgnoreSeekUntilMs = System.currentTimeMillis() + IGNORE_SEEK_MS;
+            player.setPositionMs(positionMs);
+        }
+    }
+
+    @Override
+    public void onCastError(String message) {
+        MessageHelpers.showMessage(getContext(), getContext().getString(app.castbridge.R.string.castbridge_error, message));
+    }
+
+    // --- streams ---
+
+    private interface SpecCallback {
+        void onSpec(MediaSpec spec);
+    }
+
+    private void loadSpec(Video video, long positionMs, SpecCallback callback) {
+        if (mFormatAction != null) {
+            mFormatAction.dispose();
+        }
+        final String videoId = video.videoId;
+        // Already in SmartTube's cache when the video is playing: no new request
+        mFormatAction = getMediaItemService().getFormatInfoObserve(videoId)
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(info -> {
+                    MediaSpec spec = buildSpec(video, info, positionMs);
+                    if (spec != null) {
+                        mCastVideoId = videoId;
+                        callback.onSpec(spec);
+                    }
+                }, error -> onCastError(error.getMessage() != null ? error.getMessage() : error.toString()));
+    }
+
+    private MediaSpec buildSpec(Video video, MediaItemFormatInfo info, long positionMs) {
+        if (info == null) {
+            message(app.castbridge.R.string.castbridge_no_stream);
+            return null;
+        }
+        if (info.isLive()) {
+            message(app.castbridge.R.string.castbridge_live_unsupported);
+            return null;
+        }
+
+        List<StreamCandidate> adaptive = new ArrayList<>();
+        if (info.getAdaptiveFormats() != null) {
+            for (MediaFormat f : info.getAdaptiveFormats()) {
+                // SABR formats have no plain URL to download
+                if (f != null && f.getFormatType() == MediaFormat.FORMAT_TYPE_DASH) {
+                    adaptive.add(toCandidate(f));
+                }
+            }
+        }
+        List<StreamCandidate> progressive = new ArrayList<>();
+        if (info.getUrlFormats() != null) {
+            for (MediaFormat f : info.getUrlFormats()) {
+                if (f != null) {
+                    progressive.add(toCandidate(f));
+                }
+            }
+        }
+
+        StreamPicker.Selection selection = StreamPicker.pick(adaptive, progressive);
+        if (selection.isEmpty()) {
+            message(app.castbridge.R.string.castbridge_no_stream);
+            return null;
+        }
+
+        Map<String, String> headers = new HashMap<>();
+        headers.put("User-Agent", DefaultHeaders.APP_USER_AGENT); // the same SmartTube's player sends
+
+        String image = video.getBackgroundUrl() != null ? video.getBackgroundUrl() : video.cardImageUrl;
+        if (image == null) {
+            image = "https://i.ytimg.com/vi/" + video.videoId + "/hqdefault.jpg";
+        }
+
+        return new MediaSpec(video.videoId, selection, video.title, video.getAuthor(), image,
+                info.getMediaDurationMs(), Math.max(0, positionMs), headers);
+    }
+
+    private static StreamCandidate toCandidate(MediaFormat f) {
+        StreamCandidate c = new StreamCandidate();
+        c.url = f.getUrl();
+        c.mimeType = f.getMimeType();
+        c.itag = f.getITag();
+        c.width = f.getWidth();
+        c.height = f.getHeight();
+        c.fps = (int) StreamCandidate.parseLong(f.getFps(), 0);
+        c.bitrate = StreamCandidate.parseLong(f.getBitrate(), 0);
+        c.contentLength = StreamCandidate.parseLong(f.getClen(), -1);
+        long[] init = StreamCandidate.parseRange(f.getInit());
+        if (init != null) {
+            c.initStart = init[0];
+            c.initEnd = init[1];
+        }
+        long[] index = StreamCandidate.parseRange(f.getIndex());
+        if (index != null) {
+            c.indexStart = index[0];
+            c.indexEnd = index[1];
+        }
+        c.isOtf = f.isOtf();
+        c.isDrc = f.isDrc();
+        c.isVb = f.isVb();
+        c.xtags = f.getXtags();
+        c.audioTrackId = f.getAudioTrackId();
+        c.language = f.getLanguage();
+        c.approxDurationMs = f.getApproxDurationMs();
+        c.audioSampleRate = (int) StreamCandidate.parseLong(f.getAudioSamplingRate(), 0);
+        return c;
+    }
+
+    private void pauseLocal() {
+        PlaybackView player = getPlayer();
+        if (player != null && player.getPlayWhenReady()) {
+            player.setPlayWhenReady(false);
+        }
+    }
+
+    private void message(int resId) {
+        MessageHelpers.showMessage(getContext(), getContext().getString(resId));
+    }
+
+    /** Downloads with SmartTube's own OkHttp client, so its proxy and DNS settings apply */
+    private static final class OkHttpFetcher implements Fetcher {
+        @Override
+        public Response open(String url, long start, long end, Map<String, String> headers) throws IOException {
+            OkHttpClient client = OkHttpManager.instance().getClient();
+            Request.Builder request = new Request.Builder().url(url)
+                    .header("Range", "bytes=" + start + "-" + (end >= 0 ? end : ""))
+                    .header("Accept-Encoding", "identity");
+            if (headers != null) {
+                for (Map.Entry<String, String> h : headers.entrySet()) {
+                    request.header(h.getKey(), h.getValue());
+                }
+            }
+            okhttp3.Response response = client.newCall(request.build()).execute();
+            ResponseBody body = response.body();
+            if ((response.code() != 200 && response.code() != 206) || body == null) {
+                response.close();
+                throw new IOException("HTTP " + response.code() + " for range " + start + "-" + end);
+            }
+            if (response.code() == 200 && start > 0) {
+                // Range ignored: skip ourselves
+                long skipped = body.byteStream().skip(start);
+                if (skipped != start) {
+                    response.close();
+                    throw new IOException("Range not supported");
+                }
+            }
+            long total = Fetcher.totalFromContentRange(response.header("Content-Range"));
+            return new Response(body.byteStream(), total, response::close);
+        }
+    }
+}

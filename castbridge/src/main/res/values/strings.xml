@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">Cast</string>
+    <string name="castbridge_unavailable">Casting needs Google Play services (Android 5 or later)</string>
+    <string name="castbridge_no_stream">No Chromecast-compatible stream for this video</string>
+    <string name="castbridge_live_unsupported">Live streams cannot be cast yet</string>
+    <string name="castbridge_no_network">Connect to the same Wi-Fi as the TV</string>
+    <string name="castbridge_preparing">Preparing %1$s for %2$s…</string>
+    <string name="castbridge_error">Cast error: %1$s</string>
+    <string name="castbridge_mode_mp4">Cast mode: single MP4 file</string>
+    <string name="castbridge_mode_dash">Cast mode: DASH (separate video and audio)</string>
+</resources>

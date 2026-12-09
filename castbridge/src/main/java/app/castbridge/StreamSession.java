@@ -1,0 +1,250 @@
+package app.castbridge;
+
+import android.util.Log;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.security.SecureRandom;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import app.castbridge.cache.Segment;
+import app.castbridge.cache.SegmentCache;
+import app.castbridge.mp4.MuxLayout;
+import app.castbridge.mp4.TrackIndex;
+import app.castbridge.net.Fetcher;
+import app.castbridge.server.LocalHttpServer;
+import app.castbridge.server.PieceResource;
+
+/**
+ * One video being cast: its cache, and the paths it has on the local server. {@link #close()} deletes both.
+ */
+public final class StreamSession {
+    private static final String TAG = "CastBridge.Session";
+    /** Download this far ahead of what the TV reads */
+    private static final double AHEAD_SEC = 90;
+    private static final long MAX_CACHE_BYTES = 400L * 1024 * 1024;
+    /** Block size for the single-file fallback */
+    private static final long PROGRESSIVE_BLOCK = 2L * 1024 * 1024;
+
+    public enum Mode {
+        /** Video and sound joined into one fragmented MP4 (also what DLNA renderers need) */
+        MUXED_MP4,
+        /** Both tracks as they are, plus a DASH manifest */
+        DASH
+    }
+
+    private final LocalHttpServer mServer;
+    private final String mPrefix;
+    private final SegmentCache mCache;
+    private final String mUrl;
+    private final String mContentType;
+    private final long mDurationMs;
+
+    private StreamSession(LocalHttpServer server, String prefix, SegmentCache cache, String url, String contentType, long durationMs) {
+        mServer = server;
+        mPrefix = prefix;
+        mCache = cache;
+        mUrl = url;
+        mContentType = contentType;
+        mDurationMs = durationMs;
+    }
+
+    /** The address the TV opens */
+    public String getUrl() {
+        return mUrl;
+    }
+
+    public String getContentType() {
+        return mContentType;
+    }
+
+    public long getDurationMs() {
+        return mDurationMs;
+    }
+
+    public void close() {
+        mServer.unregisterPrefix(mPrefix);
+        mCache.close();
+    }
+
+    /**
+     * Downloads the headers of the chosen streams, plans the output and registers it on the server.
+     * Network: runs on a background thread.
+     */
+    public static StreamSession open(MediaSpec spec, Mode mode, Fetcher fetcher, LocalHttpServer server,
+                                     File cacheRoot, String hostAddress) throws IOException {
+        String token = randomToken();
+        String prefix = "/" + token + "/";
+        String base = "http://" + hostAddress + ":" + server.getPort() + prefix;
+        File dir = new File(cacheRoot, token);
+        double startSec = spec.startPositionMs / 1000.0;
+
+        StreamPicker.Selection sel = spec.streams;
+
+        if (sel.isAdaptive()) {
+            TrackIndex video = readIndex(fetcher, sel.video, spec.headers);
+            TrackIndex audio = readIndex(fetcher, sel.audio, spec.headers);
+            long durationMs = spec.durationMs > 0 ? spec.durationMs : Math.max(video.durationUs(), audio.durationUs()) / 1000;
+
+            Map<String, String> urls = new HashMap<>();
+            urls.put("v", sel.video.url);
+            urls.put("a", sel.audio.url);
+            Map<String, List<Segment>> segments = new LinkedHashMap<>();
+            segments.put("v", segmentsOf("v", video));
+            segments.put("a", segmentsOf("a", audio));
+
+            SegmentCache cache = new SegmentCache(dir, fetcher, spec.headers, urls, segments, AHEAD_SEC, MAX_CACHE_BYTES);
+
+            try {
+                StreamSession session;
+                if (mode == Mode.DASH) {
+                    server.register(prefix + "v.mp4", rawTrack(cache, video, segments.get("v"), "video/mp4"));
+                    server.register(prefix + "a.mp4", rawTrack(cache, audio, segments.get("a"), "audio/mp4"));
+                    String mpd = DashManifest.build(sel.video, video, "v.mp4", sel.audio, audio, "a.mp4", durationMs);
+                    server.register(prefix + "manifest.mpd", PieceResource.ofText(mpd, "application/dash+xml"));
+                    session = new StreamSession(server, prefix, cache, base + "manifest.mpd", "application/dash+xml", durationMs);
+                } else {
+                    MuxLayout layout = MuxLayout.build(video, audio, durationMs);
+                    PieceResource.Builder b = new PieceResource.Builder().bytes(layout.header);
+                    for (MuxLayout.OutFragment f : layout.fragments) {
+                        boolean isVideo = f.trackId == MuxLayout.VIDEO_TRACK_ID;
+                        Segment s = segments.get(isVideo ? "v" : "a").get(f.source.index);
+                        b.segment(cache, s, new PieceResource.PatchSpec(f.trackId, f.firstSequence(), f.source.offset, f.outOffset));
+                    }
+                    if (b.length() != layout.totalLength) {
+                        throw new IllegalStateException("Layout length mismatch: " + b.length() + " != " + layout.totalLength);
+                    }
+                    server.register(prefix + "video.mp4", b.build("video/mp4"));
+                    session = new StreamSession(server, prefix, cache, base + "video.mp4", "video/mp4", durationMs);
+                }
+                cache.prefetchFrom(startSec);
+                Log.d(TAG, "Adaptive " + mode + ": " + sel + " -> " + session.getUrl());
+                return session;
+            } catch (IOException | RuntimeException e) {
+                server.unregisterPrefix(prefix);
+                cache.close();
+                throw e;
+            }
+        }
+
+        if (sel.progressive != null) {
+            long length = sel.progressive.contentLength;
+            if (length <= 0) {
+                length = probeLength(fetcher, sel.progressive.url, spec.headers);
+            }
+            long durationMs = spec.durationMs > 0 ? spec.durationMs : sel.progressive.approxDurationMs;
+            double totalSec = durationMs > 0 ? durationMs / 1000.0 : 3600;
+
+            List<Segment> blocks = new ArrayList<>();
+            int i = 0;
+            for (long pos = 0; pos < length; pos += PROGRESSIVE_BLOCK, i++) {
+                long end = Math.min(length, pos + PROGRESSIVE_BLOCK);
+                blocks.add(new Segment("p", i, pos, end, totalSec * pos / length, totalSec * end / length));
+            }
+            Map<String, String> urls = new HashMap<>();
+            urls.put("p", sel.progressive.url);
+            Map<String, List<Segment>> segments = new LinkedHashMap<>();
+            segments.put("p", blocks);
+            SegmentCache cache = new SegmentCache(dir, fetcher, spec.headers, urls, segments, AHEAD_SEC, MAX_CACHE_BYTES);
+
+            PieceResource.Builder b = new PieceResource.Builder();
+            for (Segment s : blocks) {
+                b.segment(cache, s, null);
+            }
+            server.register(prefix + "video.mp4", b.build("video/mp4"));
+            cache.prefetchFrom(0); // the moov is at the start (or the end): the TV reads it first
+            Log.d(TAG, "Progressive: " + sel.progressive);
+            return new StreamSession(server, prefix, cache, base + "video.mp4", "video/mp4", durationMs);
+        }
+
+        throw new IOException("No stream to cast");
+    }
+
+    private static PieceResource rawTrack(SegmentCache cache, TrackIndex index, List<Segment> segments, String type) {
+        PieceResource.Builder b = new PieceResource.Builder().bytes(index.header);
+        for (Segment s : segments) {
+            b.segment(cache, s, null);
+        }
+        return b.build(type);
+    }
+
+    private static List<Segment> segmentsOf(String source, TrackIndex index) {
+        List<Segment> list = new ArrayList<>(index.fragments.size());
+        for (TrackIndex.Fragment f : index.fragments) {
+            list.add(new Segment(source, f.index, f.offset, f.end(), index.timeSec(f), index.endSec(f)));
+        }
+        return list;
+    }
+
+    /** Downloads ftyp+moov+sidx (and anything up to the first fragment) and parses it */
+    private static TrackIndex readIndex(Fetcher fetcher, StreamCandidate c, Map<String, String> headers) throws IOException {
+        byte[] head = fetch(fetcher, c.url, 0, c.indexEnd, headers);
+        TrackIndex index;
+        try {
+            index = TrackIndex.parse(head);
+        } catch (IOException e) {
+            throw new IOException("itag " + c.itag + ": " + e.getMessage(), e);
+        }
+        return index;
+    }
+
+    private static byte[] fetch(Fetcher fetcher, String url, long start, long end, Map<String, String> headers) throws IOException {
+        IOException last = null;
+        for (int attempt = 1; attempt <= 3; attempt++) {
+            Fetcher.Response r = null;
+            try {
+                r = fetcher.open(url, start, end, headers);
+                ByteArrayOutputStream out = new ByteArrayOutputStream((int) (end - start + 1));
+                InputStream in = r.body;
+                byte[] buf = new byte[16 * 1024];
+                long want = end - start + 1;
+                while (out.size() < want) {
+                    int n = in.read(buf, 0, (int) Math.min(buf.length, want - out.size()));
+                    if (n < 0) {
+                        break;
+                    }
+                    out.write(buf, 0, n);
+                }
+                if (out.size() != want) {
+                    throw new IOException("Short header read: " + out.size() + " of " + want);
+                }
+                return out.toByteArray();
+            } catch (IOException e) {
+                last = e;
+            } finally {
+                if (r != null) {
+                    r.close();
+                }
+            }
+        }
+        throw last;
+    }
+
+    private static long probeLength(Fetcher fetcher, String url, Map<String, String> headers) throws IOException {
+        Fetcher.Response r = fetcher.open(url, 0, 0, headers);
+        try {
+            if (r.totalLength <= 0) {
+                throw new IOException("Unknown stream length");
+            }
+            return r.totalLength;
+        } finally {
+            r.close();
+        }
+    }
+
+    private static String randomToken() {
+        byte[] b = new byte[12];
+        new SecureRandom().nextBytes(b);
+        StringBuilder sb = new StringBuilder();
+        for (byte x : b) {
+            sb.append(String.format("%02x", x & 0xFF));
+        }
+        return sb.toString();
+    }
+}
