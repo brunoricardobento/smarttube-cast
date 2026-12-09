@@ -76,6 +76,26 @@ EOF
 for strings in "$SRC/smarttubetv/src/ststable/res/values/strings.xml" "$SRC/smarttubetv/src/stbeta/res/values/strings.xml"; do
     [ -f "$strings" ] && sed -i.bak -E 's#(name="app_name"><!\[CDATA\[)([^]]*)(\]\]>)#\1\2 Cast\3#' "$strings" && rm -f "$strings.bak" || true
 done
+# Firebase (google-services.json) only knows the official app ids: add ours as copies of theirs
+GSJ="$SRC/smarttubetv/google-services.json"
+if [ -f "$GSJ" ]; then
+    PY="$(command -v python3 || command -v python)"
+    "$PY" - "$GSJ" <<'EOF'
+import copy, json, sys
+path = sys.argv[1]
+with open(path, encoding="utf-8") as f:
+    data = json.load(f)
+known = {c["client_info"]["android_client_info"]["package_name"] for c in data["client"]}
+for c in list(data["client"]):
+    pkg = c["client_info"]["android_client_info"]["package_name"]
+    if pkg.startswith("org.smarttube.") and pkg + ".cast" not in known:
+        extra = copy.deepcopy(c)
+        extra["client_info"]["android_client_info"]["package_name"] = pkg + ".cast"
+        data["client"].append(extra)
+with open(path, "w", encoding="utf-8") as f:
+    json.dump(data, f, indent=2)
+EOF
+fi
 
 # 5. Signing
 if [ -n "${KEYSTORE_FILE:-}" ]; then
