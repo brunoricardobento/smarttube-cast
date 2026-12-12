@@ -1,5 +1,8 @@
 # SmartTube Cast
 
+**SmartTube Cast is an unofficial SmartTube fork that lets your phone send videos to screens that can't run
+SmartTube: a classic Chromecast or an Android TV without the app (DLNA players are planned).**
+
 > **Fork não oficial.** Não tem ligação ao [SmartTube](https://github.com/yuliskov/SmartTube) nem ao seu autor, nem
 > ao YouTube ou à Google. Instala-se ao lado do SmartTube oficial e não o substitui. Problemas desta versão: aqui,
 > não no repositório do SmartTube.
