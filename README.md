@@ -11,6 +11,12 @@ SmartTube: a classic Chromecast or an Android TV without the app (DLNA players a
 > to 1080p60, with a control panel, subtitles, SponsorBlock and per-device quality. APKs on the Releases page
 > (arm64-v8a for most phones). MIT licensed.*
 
+## ⬇️ Download
+
+**[Get the latest APK from the Releases page](https://github.com/brunoricardobento/smarttube-cast/releases/latest)**:
+`arm64-v8a` for most phones, `universal` if unsure. It installs next to the official SmartTube, and new versions
+install over it.
+
 [![Support on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/brunoricardobento)
 
 SmartTube with a **Cast** button: it downloads the video to a temporary cache, joins video and audio without
