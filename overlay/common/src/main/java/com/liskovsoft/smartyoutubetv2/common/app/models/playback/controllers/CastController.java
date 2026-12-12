@@ -42,6 +42,8 @@ public class CastController extends BasePlayerController implements CastBridge.L
     private static final long SYNC_THRESHOLD_MS = 3_000;
     private static final long IGNORE_SEEK_MS = 2_000;
     private static final double VOLUME_STEP = 0.05;
+    /** Temporary on-screen diagnostic of the phone layout (CastPlayerUi): remove once it works */
+    private static final boolean DIAGNOSTIC = true;
 
     private CastBridge mBridge;
     private Disposable mFormatAction;
@@ -99,6 +101,16 @@ public class CastController extends BasePlayerController implements CastBridge.L
         attachUi();
         if (mUi != null) {
             mUi.setControlsShown(shown);
+            if (shown && DIAGNOSTIC) {
+                // Temporary: shows what the phone layout found (after the controls had time to lay out)
+                android.view.View view = playerView();
+                Runnable show = () -> MessageHelpers.showMessage(getContext(), mUi.diagnose());
+                if (view != null) {
+                    view.postDelayed(show, 1500);
+                } else {
+                    show.run();
+                }
+            }
         }
         if (shown && mCasting) {
             syncLocal(mRemotePositionMs); // the progress bar shows where the TV is
@@ -107,7 +119,21 @@ public class CastController extends BasePlayerController implements CastBridge.L
 
     private void attachUi() {
         if (mUi != null) {
-            mUi.attach(getActivity());
+            mUi.attach(getActivity(), playerView());
+        }
+    }
+
+    /** The player fragment's own view (PlaybackView is implemented by a Fragment) */
+    private android.view.View playerView() {
+        Object player = getPlayer();
+        if (player == null) {
+            return null;
+        }
+        try {
+            Object view = player.getClass().getMethod("getView").invoke(player);
+            return view instanceof android.view.View ? (android.view.View) view : null;
+        } catch (Throwable e) {
+            return null;
         }
     }
 

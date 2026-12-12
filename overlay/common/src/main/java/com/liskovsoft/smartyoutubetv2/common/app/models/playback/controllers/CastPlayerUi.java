@@ -59,6 +59,8 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
     private ImageView mCoverImage;
     private TextView mCoverText;
 
+    private String mDiag = "ainda não procurou";
+    private String mFitDiag = "";
     private boolean mControlsShown;
     private boolean mCasting;
     private String mDeviceName = "";
@@ -94,19 +96,33 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
 
     // --- state from CastController ---
 
-    /** Finds the player's views in this activity (again only when the activity or its views changed) */
-    void attach(Activity activity) {
+    /**
+     * Finds the player's views (again only when the activity or its views changed).
+     * @param playerView the player fragment's own view when known, else the activity's window is searched
+     */
+    void attach(Activity activity, View playerView) {
         if (activity == null || activity.isFinishing()) {
+            mDiag = "sem atividade";
             return;
         }
         if (mRoot != null && mActivity.get() == activity && ViewCompat.isAttachedToWindow(mRoot)) {
             return;
         }
         detach();
-        ViewGroup root = (ViewGroup) findByName(activity.getWindow().getDecorView(), "playback_fragment_root");
-        if (root == null) {
+        View found = playerView != null ? findByName(playerView, "playback_fragment_root") : null;
+        if (found == null) {
+            found = findByName(activity.getWindow().getDecorView(), "playback_fragment_root");
+        }
+        if (found == null && playerView instanceof ViewGroup) {
+            found = playerView; // the fragment's view is the root of the player screen
+        }
+        if (!(found instanceof ViewGroup)) {
+            mDiag = "raiz não encontrada em " + activity.getClass().getSimpleName()
+                    + (playerView != null ? " / " + playerView.getClass().getSimpleName() : "");
             return;
         }
+        ViewGroup root = (ViewGroup) found;
+        mDiag = "raiz " + idName(root) + " em " + activity.getClass().getSimpleName();
         mActivity = new WeakReference<>(activity);
         mRoot = root;
         if (mHandheld) {
@@ -116,6 +132,13 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
             }
         }
         update();
+    }
+
+    /** What was found, for a temporary on-screen diagnostic */
+    String diagnose() {
+        return "CastUi: telemóvel=" + (mHandheld ? "sim" : "não") + ", " + mDiag
+                + ", botão=" + (mFloatingButton != null ? "sim" : "não")
+                + ", filas=" + mDocks.size() + ", info=" + mInfos.size() + (mFitDiag.isEmpty() ? "" : " | " + mFitDiag);
     }
 
     void detach() {
@@ -318,6 +341,7 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
     private void fitRow(View dock) {
         ViewGroup bar = findControlBar(dock);
         if (bar == null || !(dock.getParent() instanceof ViewGroup)) {
+            mFitDiag = idName(dock) + ": sem ControlBar";
             return;
         }
         ViewGroup row = (ViewGroup) dock.getParent();
@@ -341,6 +365,7 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
         }
         Integer current = getMargin(bar);
         if (current == null) {
+            mFitDiag = bar.getClass().getName() + ": margem ilegível";
             return;
         }
         Integer def = mDefaultMargins.get(bar);
@@ -352,9 +377,12 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
         int floor = Math.max(1, widest * 2 / 3); // closer than this the icons would touch
         int target = Math.max(Math.min(def, fit), floor);
         mAppliedMargins.put(bar, target);
-        if (target != current && setMargin(bar, target)) {
+        boolean set = target == current || setMargin(bar, target);
+        if (target != current && set) {
             bar.requestLayout();
         }
+        mFitDiag = idName(dock) + " n=" + n + " larg=" + available + " botão=" + widest + " margem " + current + "→" + target
+                + (set ? "" : " (falhou)");
         int width = (n - 1) * target + widest;
         float scale = width > available ? available / (float) width : 1f;
         if (Math.abs(bar.getScaleX() - scale) > 0.01f) {

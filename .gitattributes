@@ -1,3 +1,4 @@
 # The patch matches SmartTube's files byte for byte, some of which use CRLF: never convert it
 *.patch -text
 *.sh text eol=lf
+*.keystore binary

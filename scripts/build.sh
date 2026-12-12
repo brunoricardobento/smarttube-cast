@@ -119,7 +119,15 @@ fi
 # 6. Build
 TASK="assemble${FLAVOR^}${BUILD_TYPE^}"
 log "gradlew :smarttubetv:$TASK"
-(cd "$SRC" && chmod +x gradlew && ./gradlew --no-daemon --stacktrace ":smarttubetv:$TASK")
+SIGN_ARGS=()
+if [ -z "${KEYSTORE_FILE:-}" ] && [ "$BUILD_TYPE" = "debug" ]; then
+    # Test builds: always the same (public, debug-only) key, so each new APK installs over the previous one
+    SIGN_ARGS=(-Pandroid.injected.signing.store.file="$HERE/scripts/debug.keystore"
+               -Pandroid.injected.signing.store.password=android
+               -Pandroid.injected.signing.key.alias=androiddebugkey
+               -Pandroid.injected.signing.key.password=android)
+fi
+(cd "$SRC" && chmod +x gradlew && ./gradlew --no-daemon --stacktrace "${SIGN_ARGS[@]}" ":smarttubetv:$TASK")
 
 # 7. Collect the APKs
 rm -rf "$OUT"
