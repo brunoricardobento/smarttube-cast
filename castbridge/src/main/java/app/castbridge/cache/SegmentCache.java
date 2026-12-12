@@ -61,6 +61,8 @@ public final class SegmentCache {
     });
     private final ExecutorService mExecutor;
     private final AtomicLong mOrder = new AtomicLong();
+    /** Every byte downloaded so far (to show the download speed) */
+    private final AtomicLong mDownloadedBytes = new AtomicLong();
     private final double mAheadSec;
     private final long mMaxBytes;
     private volatile boolean mClosed;
@@ -143,6 +145,31 @@ public final class SegmentCache {
 
     public double getPlayheadSec() {
         return mPlayheadSec;
+    }
+
+    public long getDownloadedBytes() {
+        return mDownloadedBytes.get();
+    }
+
+    /** How far past what the TV last read every track is already downloaded, in seconds */
+    public synchronized double bufferedAheadSec() {
+        double playhead = mPlayheadSec;
+        double ahead = Double.MAX_VALUE;
+        for (List<Segment> segments : mSegments.values()) {
+            double end = playhead;
+            for (Segment s : segments) {
+                if (s.endSec <= playhead) {
+                    continue;
+                }
+                Entry e = mEntries.get(s.key());
+                if (e == null || e.state != State.DONE) {
+                    break;
+                }
+                end = s.endSec;
+            }
+            ahead = Math.min(ahead, end - playhead);
+        }
+        return ahead == Double.MAX_VALUE ? 0 : Math.max(0, ahead);
     }
 
     /** Stops the downloads and deletes every cached file */
@@ -275,6 +302,7 @@ public final class SegmentCache {
                 }
                 out.write(buf, 0, n);
                 written += n;
+                mDownloadedBytes.addAndGet(n);
             }
         } finally {
             response.close();

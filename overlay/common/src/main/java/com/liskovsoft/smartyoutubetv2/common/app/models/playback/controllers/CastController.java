@@ -304,6 +304,11 @@ public class CastController extends BasePlayerController implements CastBridge.L
             return;
         }
         mRemotePositionMs = positionMs;
+        // Second line of the cover: download speed vs what the streams need, and what is ready ahead of the TV
+        if (mUi != null && mQualityLabel != null && mBridge != null) {
+            String stats = mBridge.streamStats(getContext().getString(app.castbridge.R.string.castbridge_stats));
+            mUi.setQuality(stats != null ? mQualityLabel + "\n" + stats : mQualityLabel);
+        }
         // Moving the paused local player makes it fetch and draw frames: only while its progress bar is on screen
         if (mControlsShown) {
             syncLocal(positionMs);
@@ -323,10 +328,14 @@ public class CastController extends BasePlayerController implements CastBridge.L
 
     @Override
     public void onStreamsChosen(String quality) {
+        mQualityLabel = quality;
         if (mUi != null) {
             mUi.setQuality(quality);
         }
     }
+
+    /** What the TV gets, for the cover */
+    private String mQualityLabel;
 
     @Override
     public void onCastError(String message) {

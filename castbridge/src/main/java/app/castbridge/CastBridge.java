@@ -185,6 +185,21 @@ public final class CastBridge {
         return mQualityPrefs.forDevice(getDeviceName());
     }
 
+    /** Download speed / buffer of what is being cast, plus the bytes per second its streams need; null when none */
+    public String streamStats(String format) {
+        StreamSession stream = mStream;
+        MediaSpec spec = mCurrentSpec;
+        if (stream == null || spec == null || spec.streams == null) {
+            return null;
+        }
+        StreamSession.Stats s = stream.stats();
+        StreamPicker.Selection sel = spec.streams;
+        long bits = sel.isAdaptive() ? sel.video.bitrate + sel.audio.bitrate
+                : sel.progressive != null ? sel.progressive.bitrate : 0;
+        return String.format(java.util.Locale.getDefault(), format,
+                s.bytesPerSec / 1e6, bits / 8e6, (int) Math.round(s.aheadSec));
+    }
+
     /** Sends the current video again (new quality favourite or mode), from where the TV is */
     public void recast() {
         MediaSpec spec = mCurrentSpec;

@@ -163,6 +163,20 @@ public final class StreamPicker {
         return a.bitrate > b.bitrate;
     }
 
+    static boolean isOriginalAudio(StreamCandidate c) {
+        String x = c.xtags != null ? c.xtags : "";
+        String lang = c.language != null ? c.language : "";
+        return x.contains("acont=original") || lang.contains("(original)")
+                || (c.audioTrackId != null && c.audioTrackId.endsWith(".4"));
+    }
+
+    private static boolean isOtherAudio(StreamCandidate c) {
+        String x = c.xtags != null ? c.xtags : "";
+        String lang = c.language != null ? c.language : "";
+        return x.contains("acont=dubbed") || x.contains("acont=descriptive") || x.contains("acont=secondary")
+                || lang.contains("(dubbed") || lang.contains("(descriptive)") || lang.contains("(secondary)");
+    }
+
     private static int audioScore(StreamCandidate c) {
         int score = 0;
         if (!c.isDrc) {
@@ -171,11 +185,11 @@ public final class StreamPicker {
         if (!c.isVb) {
             score += 1000;
         }
-        // Original language, not a dubbed track
-        String x = c.xtags != null ? c.xtags : "";
-        if (x.contains("acont=original")) {
+        // Original language, not a dubbed (often auto-dubbed) track. Some clients send no xtags: then the label SmartTube
+        // makes ("pt-BR (original)", "en (dubbed-auto)") or the track id ("pt-BR.4": 4 = original) tells
+        if (isOriginalAudio(c)) {
             score += 500;
-        } else if (!x.contains("acont=dubbed") && !x.contains("acont=descriptive") && !x.contains("acont=secondary")) {
+        } else if (!isOtherAudio(c)) {
             score += 400;
         }
         // itag 140 is AAC-LC 128 kbps 44.1 kHz stereo, the safest one for old receivers

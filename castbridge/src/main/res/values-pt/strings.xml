@@ -25,4 +25,5 @@
     <string name="castbridge_sabr_only">O YouTube só deu o ficheiro de 360p para este vídeo: não há fluxo HD para transmitir</string>
     <string name="castbridge_report">O que o YouTube deu (diagnóstico)</string>
     <string name="castbridge_copy">Copiar</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (precisa %2$.1f) · %3$d s prontos</string>
 </resources>

@@ -70,6 +70,34 @@ public final class StreamSession {
         return mDurationMs;
     }
 
+    /** Download speed and what is ready ahead of the TV */
+    public static final class Stats {
+        public final double bytesPerSec;
+        public final double aheadSec;
+
+        Stats(double bytesPerSec, double aheadSec) {
+            this.bytesPerSec = bytesPerSec;
+            this.aheadSec = aheadSec;
+        }
+    }
+
+    private long mStatsBytes = -1;
+    private long mStatsTimeMs;
+    private double mRate;
+
+    /** Call about once a second: the speed is averaged over the last few calls */
+    public synchronized Stats stats() {
+        long now = android.os.SystemClock.elapsedRealtime();
+        long bytes = mCache.getDownloadedBytes();
+        if (mStatsBytes >= 0 && now > mStatsTimeMs) {
+            double rate = (bytes - mStatsBytes) * 1000.0 / (now - mStatsTimeMs);
+            mRate = mRate == 0 ? rate : mRate * 0.7 + rate * 0.3;
+        }
+        mStatsBytes = bytes;
+        mStatsTimeMs = now;
+        return new Stats(mRate, mCache.bufferedAheadSec());
+    }
+
     public void close() {
         mServer.unregisterPrefix(mPrefix);
         mCache.close();

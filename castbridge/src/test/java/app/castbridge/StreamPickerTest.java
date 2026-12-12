@@ -58,6 +58,21 @@ public class StreamPickerTest {
     }
 
     @Test
+    public void originalAudioWinsOverAutoDubWithoutXtags() {
+        StreamCandidate dub = aac();
+        dub.url = "https://example.invalid/dub";
+        dub.audioTrackId = "en.10";
+        dub.language = "en (dubbed-auto)";
+        StreamCandidate orig = aac();
+        orig.url = "https://example.invalid/orig";
+        orig.audioTrackId = "pt-BR.4";
+        orig.language = "pt-BR (original)";
+        List<StreamCandidate> list = new ArrayList<>(Arrays.asList(
+                video("137", "video/mp4; codecs=\"avc1.640028\"", 1080, 30, 4_000_000), dub, orig));
+        assertEquals("https://example.invalid/orig", StreamPicker.pick(list, null).audio.url);
+    }
+
+    @Test
     public void sixtyFpsVideoGets720p60NotSd() {
         // A 60 fps video: YouTube has 720p / 1080p only at 60 fps, lower ones at 30
         List<StreamCandidate> list = new ArrayList<>(Arrays.asList(
