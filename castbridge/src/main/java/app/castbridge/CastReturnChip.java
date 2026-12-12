@@ -13,11 +13,16 @@ import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
+import android.view.KeyEvent;
 import android.view.ViewGroup;
+import android.view.Window;
+import android.widget.Toast;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
 import java.lang.ref.WeakReference;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Proxy;
 
 /**
  * While casting, every screen of the app other than the player shows a small "Casting · back to the video" chip at
@@ -143,7 +148,75 @@ final class CastReturnChip implements Application.ActivityLifecycleCallbacks {
     @Override
     public void onActivityResumed(Activity activity) {
         mResumed = new WeakReference<>(activity);
+        hookVolumeKeys(activity);
         refresh(activity);
+    }
+
+    // --- volume keys: the TV's volume while casting, on every screen of the app ---
+
+    private static final double VOLUME_STEP = 0.05;
+    private Toast mVolumeToast;
+
+    /** Wraps the window's callback (through a proxy: it keeps working whatever methods Window.Callback gains) */
+    private void hookVolumeKeys(Activity activity) {
+        Window window = activity.getWindow();
+        Window.Callback original = window != null ? window.getCallback() : null;
+        if (original == null || (Proxy.isProxyClass(original.getClass())
+                && Proxy.getInvocationHandler(original) instanceof VolumeKeys)) {
+            return;
+        }
+        window.setCallback((Window.Callback) Proxy.newProxyInstance(Window.Callback.class.getClassLoader(),
+                new Class<?>[] {Window.Callback.class}, new VolumeKeys(activity, original)));
+    }
+
+    private final class VolumeKeys implements java.lang.reflect.InvocationHandler {
+        private final Context mContext;
+        private final Window.Callback mOriginal;
+
+        VolumeKeys(Activity activity, Window.Callback original) {
+            mContext = activity.getApplicationContext();
+            mOriginal = original;
+        }
+
+        @Override
+        public Object invoke(Object proxy, java.lang.reflect.Method method, Object[] args) throws Throwable {
+            if ("dispatchKeyEvent".equals(method.getName()) && args != null && args.length == 1
+                    && args[0] instanceof KeyEvent && onVolumeKey((KeyEvent) args[0])) {
+                return true;
+            }
+            try {
+                return method.invoke(mOriginal, args);
+            } catch (InvocationTargetException e) {
+                throw e.getCause() != null ? e.getCause() : e;
+            }
+        }
+
+        private boolean onVolumeKey(KeyEvent event) {
+            int code = event.getKeyCode();
+            if (code != KeyEvent.KEYCODE_VOLUME_UP && code != KeyEvent.KEYCODE_VOLUME_DOWN) {
+                return false;
+            }
+            CastBridge bridge = CastBridge.peek();
+            if (bridge == null || !bridge.isConnected()) {
+                return false; // not casting: the phone's own volume
+            }
+            if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                double volume = bridge.adjustVolume(code == KeyEvent.KEYCODE_VOLUME_UP ? VOLUME_STEP : -VOLUME_STEP);
+                if (volume >= 0) {
+                    showVolume(mContext, volume);
+                }
+            }
+            return true; // down and up: the phone's volume does not change
+        }
+    }
+
+    private void showVolume(Context context, double volume) {
+        String text = context.getString(R.string.castbridge_tv_volume, (int) Math.round(volume * 100));
+        if (mVolumeToast != null) {
+            mVolumeToast.cancel();
+        }
+        mVolumeToast = Toast.makeText(context, text, Toast.LENGTH_SHORT);
+        mVolumeToast.show();
     }
 
     @Override

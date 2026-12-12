@@ -217,6 +217,11 @@ public final class CastBridge {
         return sInstance;
     }
 
+    /** The bridge if it was created, without creating it */
+    static synchronized CastBridge peek() {
+        return sInstance;
+    }
+
     /** Cast needs Android 5+ and Google Play services (Fire TV and some boxes have neither) */
     public static boolean isAvailable(Context context) {
         if (Build.VERSION.SDK_INT < 21) {
@@ -416,16 +421,19 @@ public final class CastBridge {
     }
 
     /** delta in 0..1 steps, e.g. 0.05 */
-    public void adjustVolume(double delta) {
+    /** @return the TV's new volume (0..1), or -1 when not casting */
+    public double adjustVolume(double delta) {
         CastSession s = currentSession();
         if (s == null) {
-            return;
+            return -1;
         }
         try {
             double v = Math.max(0, Math.min(1, s.getVolume() + delta));
             s.setVolume(v);
+            return v;
         } catch (Exception e) {
             Log.w(TAG, "Volume: " + e);
+            return -1;
         }
     }
 
