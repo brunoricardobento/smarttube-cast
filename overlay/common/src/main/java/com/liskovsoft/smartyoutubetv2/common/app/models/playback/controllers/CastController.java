@@ -346,10 +346,15 @@ public class CastController extends BasePlayerController implements CastBridge.L
         final String videoId = video.videoId;
         // Already in SmartTube's cache when the video is playing: no new request
         mFormatAction = getMediaItemService().getFormatInfoObserve(videoId)
+                // SABR-only (no plain addresses)? Ask SmartTube's other clients for the same video
+                .map(info -> CastFormatFallback.withPlainStreams(videoId, info))
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(info -> {
-                    MediaSpec spec = buildSpec(video, info, positionMs);
+                .subscribe(found -> {
+                    if (found.sabrOnly) {
+                        message(app.castbridge.R.string.castbridge_sabr_only); // only the 360p single file is left
+                    }
+                    MediaSpec spec = buildSpec(video, found.info, found.userAgent, positionMs);
                     if (spec != null) {
                         mCastVideoId = videoId;
                         callback.onSpec(spec);
@@ -357,7 +362,7 @@ public class CastController extends BasePlayerController implements CastBridge.L
                 }, error -> onCastError(error.getMessage() != null ? error.getMessage() : error.toString()));
     }
 
-    private MediaSpec buildSpec(Video video, MediaItemFormatInfo info, long positionMs) {
+    private MediaSpec buildSpec(Video video, MediaItemFormatInfo info, String userAgent, long positionMs) {
         if (info == null) {
             message(app.castbridge.R.string.castbridge_no_stream);
             return null;
@@ -392,7 +397,8 @@ public class CastController extends BasePlayerController implements CastBridge.L
         }
 
         Map<String, String> headers = new HashMap<>();
-        headers.put("User-Agent", DefaultHeaders.APP_USER_AGENT); // the same SmartTube's player sends
+        // The same SmartTube's player sends, or the one of the client the streams came from
+        headers.put("User-Agent", userAgent != null ? userAgent : DefaultHeaders.APP_USER_AGENT);
 
         return new MediaSpec(video.videoId, adaptive, progressive, video.title, video.getAuthor(), imageFor(video),
                 info.getMediaDurationMs(), Math.max(0, positionMs), headers);

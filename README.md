@@ -118,6 +118,11 @@ ficheiro nosso, não num conflito.
 ## Limites conhecidos
 
 - **Diretos** não são suportados: não têm `sidx`.
+- **SABR:** o cliente principal do SmartTube (TV) recebe cada vez mais vídeos só em SABR, o protocolo próprio do
+  YouTube, sem endereços diretos; aí só sobra o ficheiro de 360p. `CastFormatFallback` pede então o mesmo vídeo aos
+  outros clientes que o próprio SmartTube usa (Samsung TV, Android VR, TV antigo, iOS, Safari, web móvel) e fica com
+  o primeiro que tenha endereços diretos, descarregando com o User-Agent desse cliente. Se nenhum tiver, avisa e
+  transmite os 360p.
 - **4K / VP9 / AV1** dependem da TV: um Chromecast v2 só faz H.264 até 1080p30. Se a TV não aguentar o favorito, o
   vídeo não arranca: escolhe outro na lista. VP9 HDR só é usado se não houver o mesmo em SDR.
 - **Sem notificação do Cast** por agora: com o targetSdk 34 das variantes do SmartTube, a notificação da biblioteca
