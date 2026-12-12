@@ -99,12 +99,7 @@ jobs:
             gh issue create --title "$title" --body "A compilação de SmartTube ${{ steps.ref.outputs.ref }} falhou ao aplicar o patch (código ${{ steps.build.outputs.code }}). O SmartTube mexeu nas linhas onde o patch encaixa. Ver: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           fi
 
-      - uses: actions/upload-artifact@v4
-        if: steps.ref.outputs.skip != 'true' && success()
-        with:
-          name: SmartTubeCast_${{ steps.ref.outputs.ref }}
-          path: build/out/*.apk
-          if-no-files-found: error
+      # No Actions artifact: the APKs go to the release below (artifacts filled the 500 MB of a private repo)
 
       - name: Publish release
         if: steps.ref.outputs.publish == 'true' && success()
