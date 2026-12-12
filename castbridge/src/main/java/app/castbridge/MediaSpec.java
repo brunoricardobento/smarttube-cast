@@ -26,15 +26,17 @@ public final class MediaSpec {
     public final long startPositionMs;
     /** Headers for downloading the streams (e.g. User-Agent) */
     public final Map<String, String> headers;
+    /** Subtitle tracks the TV can show */
+    public final List<Caption> captions;
 
     public MediaSpec(String id, List<StreamCandidate> adaptive, List<StreamCandidate> progressive, String title,
                      String subtitle, String imageUrl, long durationMs, long startPositionMs, Map<String, String> headers) {
-        this(id, adaptive, progressive, null, title, subtitle, imageUrl, durationMs, startPositionMs, headers);
+        this(id, adaptive, progressive, null, title, subtitle, imageUrl, durationMs, startPositionMs, headers, null);
     }
 
     private MediaSpec(String id, List<StreamCandidate> adaptive, List<StreamCandidate> progressive,
                       StreamPicker.Selection streams, String title, String subtitle, String imageUrl, long durationMs,
-                      long startPositionMs, Map<String, String> headers) {
+                      long startPositionMs, Map<String, String> headers, List<Caption> captions) {
         this.id = id;
         this.adaptive = adaptive != null ? Collections.unmodifiableList(new ArrayList<>(adaptive)) : Collections.<StreamCandidate>emptyList();
         this.progressive = progressive != null ? Collections.unmodifiableList(new ArrayList<>(progressive)) : Collections.<StreamCandidate>emptyList();
@@ -45,16 +47,22 @@ public final class MediaSpec {
         this.durationMs = durationMs;
         this.startPositionMs = startPositionMs;
         this.headers = headers != null ? Collections.unmodifiableMap(new HashMap<>(headers)) : Collections.<String, String>emptyMap();
+        this.captions = captions != null ? Collections.unmodifiableList(new ArrayList<>(captions)) : Collections.<Caption>emptyList();
+    }
+
+    /** The same video with its subtitle tracks */
+    public MediaSpec withCaptions(List<Caption> captions) {
+        return new MediaSpec(id, adaptive, progressive, streams, title, subtitle, imageUrl, durationMs, startPositionMs, headers, captions);
     }
 
     /** The same video with the streams picked for a quality favourite */
     public MediaSpec pickedFor(QualityPreset preset) {
         return new MediaSpec(id, adaptive, progressive, StreamPicker.pick(adaptive, progressive, preset), title, subtitle,
-                imageUrl, durationMs, startPositionMs, headers);
+                imageUrl, durationMs, startPositionMs, headers, captions);
     }
 
     /** The same video, starting somewhere else (to re-send it in another quality from where the TV was) */
     public MediaSpec startingAt(long positionMs) {
-        return new MediaSpec(id, adaptive, progressive, streams, title, subtitle, imageUrl, durationMs, Math.max(0, positionMs), headers);
+        return new MediaSpec(id, adaptive, progressive, streams, title, subtitle, imageUrl, durationMs, Math.max(0, positionMs), headers, captions);
     }
 }

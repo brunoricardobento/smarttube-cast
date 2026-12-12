@@ -28,4 +28,7 @@
     <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (needs %2$.1f) · %3$d s ready</string>
     <string name="castbridge_back_to_video">Casting · back to the video</string>
     <string name="castbridge_tv_volume">TV volume: %1$d%%</string>
+    <string name="castbridge_captions">Subtitles on the TV</string>
+    <string name="castbridge_captions_off">Off</string>
+    <string name="castbridge_no_captions">This video has no subtitles</string>
 </resources>

@@ -15,6 +15,7 @@ import com.google.android.gms.cast.MediaLoadRequestData;
 import com.google.android.gms.cast.MediaMetadata;
 import com.google.android.gms.cast.MediaSeekOptions;
 import com.google.android.gms.cast.MediaStatus;
+import com.google.android.gms.cast.MediaTrack;
 import com.google.android.gms.cast.framework.CastContext;
 import com.google.android.gms.cast.framework.CastSession;
 import com.google.android.gms.cast.framework.SessionManager;
@@ -215,6 +216,53 @@ public final class CastBridge {
             sInstance = new CastBridge(context);
         }
         return sInstance;
+    }
+
+    private static final long CAPTION_TRACK_BASE = 100;
+
+    /** Subtitle tracks of the video on the TV (empty when there are none) */
+    public java.util.List<Caption> getCaptions() {
+        MediaSpec spec = mCurrentSpec;
+        return spec != null ? spec.captions : java.util.Collections.<Caption>emptyList();
+    }
+
+    /** The language picked for subtitles ("" = off), for every video */
+    public String getCaptionLanguage() {
+        return mQualityPrefs.getCaptionLanguage();
+    }
+
+    /** Remembers the language and shows (or hides) it on the TV now */
+    public void setCaptionLanguage(String language) {
+        mQualityPrefs.setCaptionLanguage(language);
+        RemoteMediaClient c = getClient();
+        MediaSpec spec = mCurrentSpec;
+        if (c == null || spec == null) {
+            return;
+        }
+        int index = captionIndex(spec, language);
+        c.setActiveMediaTracks(index >= 0 ? new long[] {CAPTION_TRACK_BASE + index} : new long[0]);
+    }
+
+    /** The track for language: the same code made by a person first, then automatic, then the same base language */
+    static int captionIndex(MediaSpec spec, String language) {
+        if (language == null || language.isEmpty()) {
+            return -1;
+        }
+        int best = -1;
+        int bestScore = 0;
+        String base = language.split("-")[0];
+        for (int i = 0; i < spec.captions.size(); i++) {
+            Caption c = spec.captions.get(i);
+            int score = c.language.equalsIgnoreCase(language) ? 4 : c.language.split("-")[0].equalsIgnoreCase(base) ? 2 : 0;
+            if (score > 0 && !c.auto) {
+                score++;
+            }
+            if (score > bestScore) {
+                bestScore = score;
+                best = i;
+            }
+        }
+        return best;
     }
 
     /** The bridge if it was created, without creating it */
@@ -520,13 +568,33 @@ public final class CastBridge {
             info.setStreamDuration(stream.getDurationMs());
         }
 
-        MediaLoadRequestData request = new MediaLoadRequestData.Builder()
+        // Subtitles: every track is declared (switching is then instant); the phone downloads one when the TV asks
+        java.util.List<MediaTrack> tracks = new java.util.ArrayList<>();
+        for (int i = 0; i < spec.captions.size(); i++) {
+            Caption caption = spec.captions.get(i);
+            String url = stream.serve("cc" + i + ".vtt", new CaptionResource(caption, mFetcher, spec.headers));
+            tracks.add(new MediaTrack.Builder(CAPTION_TRACK_BASE + i, MediaTrack.TYPE_TEXT)
+                    .setSubtype(MediaTrack.SUBTYPE_SUBTITLES)
+                    .setContentId(url)
+                    .setContentType("text/vtt")
+                    .setLanguage(caption.language)
+                    .setName(caption.name)
+                    .build());
+        }
+        if (!tracks.isEmpty()) {
+            info.setMediaTracks(tracks);
+        }
+
+        MediaLoadRequestData.Builder request = new MediaLoadRequestData.Builder()
                 .setMediaInfo(info.build())
                 .setAutoplay(true)
-                .setCurrentTime(Math.max(0, spec.startPositionMs))
-                .build();
+                .setCurrentTime(Math.max(0, spec.startPositionMs));
+        int active = captionIndex(spec, mQualityPrefs.getCaptionLanguage());
+        if (active >= 0) {
+            request.setActiveTrackIds(new long[] {CAPTION_TRACK_BASE + active});
+        }
 
-        client.load(request).setResultCallback(result -> {
+        client.load(request.build()).setResultCallback(result -> {
             if (!result.getStatus().isSuccess()) {
                 error("load " + result.getStatus().getStatusCode());
             }

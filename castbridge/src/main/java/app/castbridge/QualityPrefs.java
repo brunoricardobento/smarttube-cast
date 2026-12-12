@@ -21,6 +21,7 @@ public final class QualityPrefs {
     private static final String KEY_PRESETS = "presets";
     private static final String KEY_DEVICES = "devices";
     private static final String KEY_DASH = "dash";
+    private static final String KEY_CAPTIONS = "captions";
 
     private final SharedPreferences mPrefs;
 
@@ -38,6 +39,15 @@ public final class QualityPrefs {
 
     public void setDash(boolean dash) {
         mPrefs.edit().putBoolean(KEY_DASH, dash).apply();
+    }
+
+    /** Subtitle language on the TV ("" = off), for every video */
+    public String getCaptionLanguage() {
+        return mPrefs.getString(KEY_CAPTIONS, "");
+    }
+
+    public void setCaptionLanguage(String language) {
+        mPrefs.edit().putString(KEY_CAPTIONS, language != null ? language : "").apply();
     }
 
     /** The built-in one first, then the user's in the order they were made */

@@ -85,9 +85,14 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
 
         /** HQ: the cast quality list */
         void quality();
+
+        /** CC: subtitles on the TV */
+        void captions();
     }
 
     private TextView mTitle;
+    private TextView mCc;
+    private boolean mCaptionsOn;
     private ImageView mLike;
     private ImageView mDislike;
     private String mVideoTitle;
@@ -144,6 +149,22 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
         if (mTitle != null) {
             mTitle.setText(title != null ? title : "");
             mTitle.setVisibility(title != null && !title.isEmpty() ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    void setCaptionsOn(boolean on) {
+        mCaptionsOn = on;
+        tintCaptions();
+    }
+
+    private void tintCaptions() {
+        if (mCc != null) {
+            int color = mCaptionsOn ? 0xFF4FC3F7 : Color.WHITE;
+            mCc.setTextColor(color);
+            android.graphics.drawable.GradientDrawable box = new android.graphics.drawable.GradientDrawable();
+            box.setStroke(dp(mCc.getContext(), 2), color);
+            box.setCornerRadius(dp(mCc.getContext(), 5));
+            mCc.setBackground(box);
         }
     }
 
@@ -280,6 +301,7 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
         showPlayerControls(true);
         mPanel = null;
         mTitle = null;
+        mCc = null;
         mLike = null;
         mDislike = null;
         mPlayPause = null;
@@ -520,6 +542,20 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
         LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(dp(context, 44), dp(context, 32));
         hlp.leftMargin = dp(context, 12);
         extras.addView(hq, hlp);
+        TextView cc = new TextView(context);
+        cc.setText("CC");
+        cc.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        cc.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        cc.setGravity(Gravity.CENTER);
+        cc.setFocusable(false);
+        cc.setOnClickListener(v -> {
+            if (mRemote != null) {
+                mRemote.captions();
+            }
+        });
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(dp(context, 44), dp(context, 32));
+        clp.leftMargin = dp(context, 12);
+        extras.addView(cc, clp);
         LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         elp.topMargin = dp(context, 6);
         label.addView(extras, elp);
@@ -536,6 +572,8 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
         mPanelPortrait = null;
         applyPanelLayout(root.getHeight() >= root.getWidth());
         mTitle = title;
+        mCc = cc;
+        tintCaptions();
         mLike = like;
         mDislike = dislike;
         setVideoTitle(mVideoTitle);

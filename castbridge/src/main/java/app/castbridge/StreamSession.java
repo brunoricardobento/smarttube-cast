@@ -57,6 +57,12 @@ public final class StreamSession {
         mDurationMs = durationMs;
     }
 
+    /** Serves something else with this video (e.g. a subtitle track) and returns its address */
+    public String serve(String name, app.castbridge.server.MediaResource resource) {
+        mServer.register(mPrefix + name, resource);
+        return mUrl.substring(0, mUrl.lastIndexOf('/') + 1) + name;
+    }
+
     /** The address the TV opens */
     public String getUrl() {
         return mUrl;

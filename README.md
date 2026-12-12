@@ -50,7 +50,10 @@ app se instalar **ao lado** do SmartTube oficial em vez de o substituir. Ao nome
 6. **Cast.** Abre o recetor padrão do Chromecast (Default Media Receiver) com o endereço local, o título, o canal e a
    capa. Enquanto transmite, o leitor do SmartTube fica em pausa e passa a ser o comando: reproduzir e pausar, saltar
    no tempo e as teclas de volume. Quando o vídeo acaba na TV, o SmartTube passa ao seguinte e envia-o também.
-7. **Ecrã do leitor.** Na capa: play/pausa, -10 s / +10 s e uma barra de progresso com a posição da TV (o leitor
+7. **Ecrã do leitor.** Painel opaco (em baixo na vertical, à direita na horizontal) com título, play/pausa, -10 s / +10 s,
+   gosto/não gosto/canal, HQ (lista de qualidade), CC (legendas na TV, WebVTT servido pelo telemóvel; a língua fica guardada)
+   e uma barra de progresso com a posição da TV. As teclas de volume controlam o volume da TV em todos os ecrãs, e nos outros
+   ecrãs aparece "A transmitir · voltar ao vídeo" (o leitor
    do SmartTube fica parado durante o cast, os controlos dele seguem o telemóvel). Enquanto transmite, o vídeo do telemóvel fica tapado pela capa e por "A transmitir para …";
    o leitor local só acerta a posição com a da TV quando os controlos estão à vista (e ao parar de transmitir).
    Em telemóveis e tablets (ecrã tátil, não TV), o botão Transmitir aparece também no canto superior direito, e as

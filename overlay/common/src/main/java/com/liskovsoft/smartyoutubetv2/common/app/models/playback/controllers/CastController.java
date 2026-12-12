@@ -20,6 +20,10 @@ import java.util.List;
 import java.util.Map;
 
 import app.castbridge.CastBridge;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
+import com.liskovsoft.mediaserviceinterfaces.data.MediaSubtitle;
+import app.castbridge.Caption;
 import app.castbridge.MediaSpec;
 import app.castbridge.StreamCandidate;
 import app.castbridge.StreamPicker;
@@ -100,6 +104,11 @@ public class CastController extends BasePlayerController implements CastBridge.L
                 public void quality() {
                     showQualityDialog();
                 }
+
+                @Override
+                public void captions() {
+                    showCaptionsDialog();
+                }
             });
         }
         if (mBridge != null || !CastBridge.isAvailable(getContext())) {
@@ -116,6 +125,7 @@ public class CastController extends BasePlayerController implements CastBridge.L
         if (mCasting) {
             Video video = getVideo();
             mUi.setVideoTitle(video != null ? video.title : null);
+            updateCaptionsButton();
             mUi.setCasting(true, mBridge.getDeviceName(), imageFor(video));
         }
     }
@@ -242,6 +252,43 @@ public class CastController extends BasePlayerController implements CastBridge.L
         }
     }
 
+    /** Subtitles on the TV: off or one of the video's tracks; the language is kept for the next videos */
+    private void showCaptionsDialog() {
+        if (mBridge == null) {
+            return;
+        }
+        List<Caption> captions = mBridge.getCaptions();
+        if (captions.isEmpty()) {
+            message(app.castbridge.R.string.castbridge_no_captions);
+            return;
+        }
+        AppDialogPresenter dialog = getAppDialogPresenter();
+        String current = mBridge.getCaptionLanguage();
+        boolean off = current == null || current.isEmpty();
+        dialog.appendSingleButton(UiOptionItem.from((off ? "✓ " : "") + getContext().getString(app.castbridge.R.string.castbridge_captions_off),
+                option -> {
+                    dialog.closeDialog();
+                    mBridge.setCaptionLanguage("");
+                    updateCaptionsButton();
+                }));
+        for (Caption c : captions) {
+            boolean selected = !off && c.language.equalsIgnoreCase(current);
+            dialog.appendSingleButton(UiOptionItem.from((selected ? "✓ " : "") + c.name, option -> {
+                dialog.closeDialog();
+                mBridge.setCaptionLanguage(c.language);
+                updateCaptionsButton();
+            }));
+        }
+        dialog.showDialog(getContext().getString(app.castbridge.R.string.castbridge_captions));
+    }
+
+    private void updateCaptionsButton() {
+        if (mUi != null && mBridge != null) {
+            String language = mBridge.getCaptionLanguage();
+            mUi.setCaptionsOn(language != null && !language.isEmpty());
+        }
+    }
+
     private void showQualityDialog() {
         if (mBridge == null) {
             onInit();
@@ -265,6 +312,7 @@ public class CastController extends BasePlayerController implements CastBridge.L
         pauseLocal();
         attachUi();
         mUi.setVideoTitle(item.title);
+        updateCaptionsButton();
         mUi.setCasting(true, mBridge.getDeviceName(), imageFor(item));
         if (!item.videoId.equals(mCastVideoId)) {
             mUi.setQuality(null); // until the new streams are picked
@@ -340,6 +388,7 @@ public class CastController extends BasePlayerController implements CastBridge.L
             attachUi();
             Video video = getVideo();
             mUi.setVideoTitle(video != null ? video.title : null);
+            updateCaptionsButton();
             mUi.setCasting(true, deviceName, imageFor(video));
         }
     }
@@ -482,8 +531,17 @@ public class CastController extends BasePlayerController implements CastBridge.L
         // The same SmartTube's player sends, or the one of the client the streams came from
         headers.put("User-Agent", userAgent != null ? userAgent : DefaultHeaders.APP_USER_AGENT);
 
+        List<Caption> captions = new ArrayList<>();
+        if (info.getSubtitles() != null) {
+            for (MediaSubtitle s : info.getSubtitles()) {
+                if (s != null && s.getBaseUrl() != null) {
+                    captions.add(new Caption(s.getLanguageCode(), s.getName(), s.getBaseUrl(), "asr".equals(s.getType())));
+                }
+            }
+        }
+
         return new MediaSpec(video.videoId, adaptive, progressive, video.title, video.getAuthor(), imageFor(video),
-                info.getMediaDurationMs(), Math.max(0, positionMs), headers);
+                info.getMediaDurationMs(), Math.max(0, positionMs), headers).withCaptions(captions);
     }
 
     private static String imageFor(Video video) {
