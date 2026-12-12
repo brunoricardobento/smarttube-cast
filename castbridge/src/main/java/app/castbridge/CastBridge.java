@@ -371,8 +371,9 @@ public final class CastBridge {
     private void onConnected(CastSession session) {
         attachClient(session);
         acquireWifiLock();
+        String name = session.getCastDevice() != null ? session.getCastDevice().getFriendlyName() : "";
+        CastKeepAliveService.start(mContext, name); // keeps serving with the app in the background or the screen off
         if (mListener != null) {
-            String name = session.getCastDevice() != null ? session.getCastDevice().getFriendlyName() : "";
             mListener.onCastConnected(name);
         }
         if (mPending != null) {
@@ -387,6 +388,7 @@ public final class CastBridge {
         closeStream();
         mServer.stop();
         releaseWifiLock();
+        CastKeepAliveService.stop(mContext);
         mCurrentSpec = null;
         long last = mLastPositionMs;
         mLastPositionMs = -1;

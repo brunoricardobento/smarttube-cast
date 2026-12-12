@@ -6,8 +6,15 @@
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <!-- Keeps Wi-Fi awake while the phone serves the video to the TV -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- While casting, a service with a notification keeps the app serving in the background (Android 14: type) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
     <application>
+        <service
+            android:name="app.castbridge.CastKeepAliveService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
         <meta-data
             android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME"
             android:value="app.castbridge.cast.CastOptionsProvider" />

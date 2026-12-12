@@ -9,5 +9,6 @@
     <string name="castbridge_error">Erro ao transmitir: %1$s</string>
     <string name="castbridge_mode_mp4">Modo de transmissão: um só ficheiro MP4</string>
     <string name="castbridge_mode_dash">Modo de transmissão: DASH (imagem e som separados)</string>
+    <string name="castbridge_stop">Parar de transmitir</string>
     <string name="castbridge_casting_to">A transmitir para %1$s</string>
 </resources>
