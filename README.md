@@ -3,124 +3,124 @@
 **SmartTube Cast is an unofficial SmartTube fork that lets your phone send videos to screens that can't run
 SmartTube: a classic Chromecast or an Android TV without the app (DLNA players are planned).**
 
-> **Fork não oficial.** Não tem ligação ao [SmartTube](https://github.com/yuliskov/SmartTube) nem ao seu autor, nem
-> ao YouTube ou à Google. Instala-se ao lado do SmartTube oficial e não o substitui. Problemas desta versão: aqui,
-> não no repositório do SmartTube.
+> **Unofficial fork.** Not affiliated with [SmartTube](https://github.com/yuliskov/SmartTube) or its author, nor with
+> YouTube or Google. It installs next to the official SmartTube and does not replace it. Report problems with this
+> version here, not in SmartTube's repository.
 >
-> *Unofficial fork of [SmartTube](https://github.com/yuliskov/SmartTube) that adds a Cast button: the phone sends
-> the video to a Chromecast (v2 or newer) or an Android TV, H.264 up to 1080p60, with a control panel, subtitles,
-> SponsorBlock and per-device quality. Not affiliated with SmartTube, YouTube or Google. APKs on the Releases page
+> *Adds a Cast button to SmartTube: the phone sends the video to a Chromecast (v2 or newer) or an Android TV, H.264 up
+> to 1080p60, with a control panel, subtitles, SponsorBlock and per-device quality. APKs on the Releases page
 > (arm64-v8a for most phones). MIT licensed.*
 
-[![Apoiar no Ko-fi / Support on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/brunoricardobento)
+[![Support on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/brunoricardobento)
 
-O SmartTube com um botão **Transmitir**: descarrega o vídeo para uma cache temporária, junta a imagem e o som sem
-descodificar, serve o resultado na rede local e envia-o para um Chromecast (v2 ou mais recente) ou para uma Android TV.
+SmartTube with a **Cast** button: it downloads the video to a temporary cache, joins video and audio without
+decoding, serves the result on the local network and sends it to a Chromecast (v2 or newer) or an Android TV.
 
-Não é um fork que se mantém à mão: cada compilação parte do código original do SmartTube, acrescenta ficheiros novos e
-aplica um patch de **5 linhas**.
+It is not a hand-maintained fork: each build starts from the original SmartTube code, adds new files and applies a
+**5-line** patch.
 
-## O que está aqui
+## What's here
 
-| Pasta | O quê | Colide com o SmartTube? |
+| Folder | What | Conflicts with SmartTube? |
 |---|---|---|
-| `castbridge/` | Módulo Android à parte: escolha dos fluxos, cache, junção MP4, servidor HTTP, envio Cast | Não (módulo novo) |
-| `overlay/` | Ficheiros novos copiados para dentro do SmartTube: `CastController` (cola com o leitor), `CastAction` (o botão), manifestos das variantes | Não (só ficheiros que o SmartTube não tem; o script para se algum passar a existir) |
-| `patches/smarttube-cast.patch` | As 5 linhas: incluir o módulo, registar o controlador, pôr o botão no leitor | Só se o SmartTube mexer nessas linhas |
-| `scripts/build.sh` | Vai buscar o SmartTube, junta tudo, compila e entrega os APK | |
-| `.github/workflows/build.yml` | Todos os dias: se houver versão nova do SmartTube, compila e publica | |
+| `castbridge/` | Separate Android module: stream selection, cache, MP4 merging, HTTP server, Cast sending | No (new module) |
+| `overlay/` | New files copied into SmartTube: `CastController` (glue to the player), `CastAction` (the button), variant manifests | No (only files SmartTube doesn't have; the script stops if any of them starts to exist) |
+| `patches/smarttube-cast.patch` | The 5 lines: include the module, register the controller, put the button in the player | Only if SmartTube changes those lines |
+| `scripts/build.sh` | Fetches SmartTube, puts everything together, builds and delivers the APKs | |
+| `.github/workflows/build.yml` | Every day: if there is a new SmartTube version, builds and publishes it | |
 
-O patch:
+The patch:
 
 ```
 settings.gradle         include ':castbridge'
 common/build.gradle     api project(':castbridge')
 PlaybackPresenter.java  mEventListeners.add(new CastController());
 VideoPlayerGlue.java    putAction(new CastAction(context));
-                        adapter.add(mActions.get(R.id.action_cast));   (só com Google Play)
+                        adapter.add(mActions.get(R.id.action_cast));   (only with Google Play)
 ```
 
-O script também acrescenta (no fim do `build.gradle`, sem conflito possível) um identificador próprio, `.cast`, para a
-app se instalar **ao lado** do SmartTube oficial em vez de o substituir. Ao nome da app junta "Cast".
+The script also adds (at the end of `build.gradle`, with no possible conflict) its own application ID, `.cast`, so the
+app installs **next to** the official SmartTube instead of replacing it. It adds "Cast" to the app name.
 
-## Como funciona
+## How it works
 
-1. **Escolher os fluxos.** Da lista de formatos que o SmartTube já recebeu, escolhe a imagem pela qualidade escolhida para
-   o aparelho ligado (por defeito "Chromecast v2": H.264 até 1080p a 30 fps, ou 720p60 em vídeos a 60 fps, que no
-   YouTube só têm 720p/1080p a 60; também 720p30, 720p60 ou 1080p60) e som AAC (de preferência o itag 140, na língua original). Só H.264. Sem par adaptativo, recorre ao ficheiro único de baixa
-   qualidade (itag 18). Formatos SABR não têm endereço direto e ficam de fora.
-2. **Índice.** Descarrega só o início de cada faixa (ftyp + moov + sidx: alguns KB). O `sidx` diz onde começa cada
-   fragmento e quanto dura.
-3. **Plano do MP4 junto.** Com os dois índices, calcula o ficheiro final antes de descarregar qualquer fragmento:
-   `ftyp`, `moov` com as duas faixas, um `sidx` para saltar no tempo e os fragmentos das duas faixas intercalados por
-   tempo. Cada fragmento vai tal e qual; mudam só uns bytes dos cabeçalhos (número da faixa, sequência), nunca um
-   tamanho. Por isso o servidor sabe o tamanho total e responde a qualquer pedido de bytes (avançar e recuar no tempo).
-4. **Cache.** Os fragmentos descarregam-se em pedaços para `cache/castbridge/`, até 90 s à frente do que a TV está a
-   ler. Um pedido da TV que ainda não está em cache passa à frente da fila. Acima de 400 MB, sai primeiro o que já
-   ficou para trás. Ao trocar de vídeo ou parar de transmitir, a pasta é apagada.
-5. **Servidor.** HTTP/1.1 no telemóvel (porta 8090 se estiver livre), com pedidos de bytes, keep-alive, CORS e os
-   cabeçalhos DLNA. O endereço leva um token aleatório.
-6. **Cast.** Abre o recetor padrão do Chromecast (Default Media Receiver) com o endereço local, o título, o canal e a
-   capa. Enquanto transmite, o leitor do SmartTube fica em pausa e passa a ser o comando: reproduzir e pausar, saltar
-   no tempo e as teclas de volume. Quando o vídeo acaba na TV, o SmartTube passa ao seguinte e envia-o também.
-7. **Ecrã do leitor.** Painel opaco (em baixo na vertical, à direita na horizontal) com título, play/pausa, -10 s / +10 s,
-   gosto/não gosto/canal, HQ (lista de qualidade), CC (legendas na TV, WebVTT servido pelo telemóvel; a língua fica guardada)
-   e uma barra de progresso com a posição da TV. As teclas de volume controlam o volume da TV em todos os ecrãs, e nos outros
-   ecrãs aparece "A transmitir · voltar ao vídeo" (o leitor
-   do SmartTube fica parado durante o cast, os controlos dele seguem o telemóvel). Enquanto transmite, o vídeo do telemóvel fica tapado pela capa e por "A transmitir para …";
-   o leitor local só acerta a posição com a da TV quando os controlos estão à vista (e ao parar de transmitir).
-   Em telemóveis e tablets (ecrã tátil, não TV), o botão Transmitir aparece também no canto superior direito, e as
-   duas filas de botões encolhem o espaçamento até caberem na largura do ecrã; na vertical, a qualidade e a hora à
-   direita da primeira fila ficam escondidas. Tudo isto está em `CastPlayerUi`, que encontra as vistas do SmartTube
-   pelo nome; se uma versão futura mudar o layout, simplesmente não ajusta. Na TV, o aspeto não muda.
-8. **Segundo plano.** Enquanto há sessão Cast, um serviço com a notificação "A transmitir para …" mantém a app a
-   servir o vídeo com o ecrã desligado ou noutra app (`CastKeepAliveService`, com bloqueio parcial do CPU). A
-   notificação mostra o título, tem "Parar de transmitir" e, ao tocar, reabre o leitor nesse vídeo (abre o link do
-   YouTube na própria app). A capa do leitor mostra também o que a TV recebe (ex.: "Na TV: 1080p30 H.264 + AAC").
-9. **Barras do sistema.** No primeiro arranque num telemóvel ou tablet, `CastStartupProvider` desliga uma vez o
-   "Modo de ecrã completo (sem barras do sistema)" do SmartTube, para a barra do Android ficar visível. Quem o voltar
-   a ligar nas definições fica com ele ligado. Na TV não mexe.
+1. **Choosing the streams.** From the list of formats SmartTube has already received, it picks the video by the quality
+   chosen for the connected device (by default "Chromecast v2": H.264 up to 1080p at 30 fps, or 720p60 for 60 fps
+   videos, which on YouTube only come in 720p/1080p at 60; also 720p30, 720p60 or 1080p60) and AAC audio (preferably
+   itag 140, in the original language). H.264 only. Without an adaptive pair, it falls back to the low-quality single
+   file (itag 18). SABR formats have no direct URL and are left out.
+2. **Index.** It downloads only the start of each track (ftyp + moov + sidx: a few KB). The `sidx` says where each
+   fragment starts and how long it lasts.
+3. **Plan of the merged MP4.** With the two indexes, it computes the final file before downloading any fragment:
+   `ftyp`, `moov` with both tracks, a `sidx` for seeking, and the fragments of both tracks interleaved by time. Each
+   fragment goes in as is; only a few header bytes change (track number, sequence), never a size. That is why the server
+   knows the total size and can answer any byte-range request (seeking forward and back).
+4. **Cache.** Fragments are downloaded in chunks to `cache/castbridge/`, up to 90 s ahead of what the TV is reading. A
+   TV request that is not cached yet jumps the queue. Above 400 MB, what is already behind the TV goes first.
+   When switching videos or stopping casting, the folder is deleted.
+5. **Server.** HTTP/1.1 on the phone (port 8090 if it is free), with byte-range requests, keep-alive, CORS and the DLNA
+   headers. The URL carries a random token.
+6. **Cast.** Opens the standard Chromecast receiver (Default Media Receiver) with the local URL, the title, the channel
+   and the thumbnail. While casting, the SmartTube player stays paused and becomes the remote: play and pause, seeking
+   and the volume keys. When the video ends on the TV, SmartTube moves on to the next one and sends it too.
+7. **Player screen.** Opaque panel (at the bottom in portrait, on the right in landscape) with title, play/pause,
+   -10 s / +10 s, like/dislike/channel, HQ (quality list), CC (subtitles on the TV, WebVTT served by the phone; the
+   language is remembered) and a progress bar with the TV's position. The volume keys control the TV volume on every
+   screen, and on the other screens "Casting · back to the video" appears (the SmartTube player stays stopped during the
+   cast, its controls follow the phone). While casting, the phone's video is covered by the thumbnail and by
+   "Casting to …"; the local player only syncs its position with the TV's when the controls are visible (and when
+   casting stops). On phones and tablets (touchscreen, not TV), the Cast button also appears in the top-right corner,
+   and the two rows of buttons shrink their spacing until they fit the screen width; in portrait, the quality and the
+   clock to the right of the first row are hidden. All of this is in `CastPlayerUi`, which finds SmartTube's views by
+   name; if a future version changes the layout, it simply does not adjust. On the TV, the look does not change.
+8. **Background.** While there is a Cast session, a service with the "Casting to …" notification keeps the app serving
+   the video with the screen off or in another app (`CastKeepAliveService`, with a partial CPU wake lock). The
+   notification shows the title, has "Stop casting" and, when tapped, reopens the player on that video (it opens the
+   YouTube link in the app itself). The player's thumbnail also shows what the TV receives (e.g. "On the TV: 1080p30
+   H.264 + AAC").
+9. **System bars.** On first launch on a phone or tablet, `CastStartupProvider` turns off SmartTube's "Fullscreen mode
+   (no system bars)" once, so the Android bar stays visible. Anyone who turns it back on in the settings keeps it on.
+   On the TV it leaves it alone.
 
-**Assinatura.** Os APKs são compilados em release e assinados com a chave própria do projeto, guardada só nos
-segredos do repositório (`SIGNING_KEY` = o ficheiro .p12 em base64, `KEY_STORE_PASSWORD`, `KEY_PASSWORD`, `ALIAS`).
-Sem esses segredos a compilação falha de propósito: nunca se publica com uma chave de teste partilhada. A chave e
-a palavra-passe têm de ficar guardadas fora do git (a pasta `signing/` está no `.gitignore`); sem elas não há
-atualizações que instalem por cima.
+**Signing.** The APKs are built in release mode and signed with the project's own key, stored only in the repository
+secrets (`SIGNING_KEY` = the .p12 file in base64, `KEY_STORE_PASSWORD`, `KEY_PASSWORD`, `ALIAS`). Without those
+secrets the build fails on purpose: it never publishes with a shared test key. The key and the password must be kept
+outside git (the `signing/` folder is in `.gitignore`); without them, updates cannot be installed over the existing app.
 
-**Qualidade na TV** (botão do painel, que mostra a resolução em uso, p. ex. "1080p60"; ou toque longo no botão
-Transmitir). O interruptor do modo DASH e quatro resoluções H.264, as únicas vistas a funcionar: 720p30, 720p60,
-"1080p30 ou 720p60" (Chromecast v2, recomendado, a azul) e 1080p60; a atual com ✓. A escolha fica guardada **por
-aparelho Cast** (pelo nome). Na primeira transmissão para um aparelho novo pergunta uma vez, antes de enviar o vídeo;
-fechar sem escolher fica no recomendado. Mudar durante o cast reenvia o vídeo do ponto onde a TV está. O diagnóstico
-(o que o YouTube deu a cada cliente) já não está em menu nenhum: abre-se sozinho quando a TV fica pelos 360p.
+**Quality on the TV** (panel button, which shows the resolution in use, e.g. "1080p60"; or a long press on the Cast
+button). The DASH mode switch and four H.264 resolutions, the only ones seen working: 720p30, 720p60,
+"1080p30 or 720p60" (Chromecast v2, recommended, in blue) and 1080p60; the current one marked with ✓. The choice is
+saved **per Cast device** (by name). On the first cast to a new device it asks once, before sending the video; closing
+without choosing keeps the recommended one. Changing it during the cast resends the video from where the TV is. The
+diagnostic (what YouTube gave each client) is no longer in any menu: it opens on its own when the TV ends up at 360p.
 
-## Configurar no GitHub
+## Setting up on GitHub
 
-1. Cria um repositório com estes ficheiros (branch `main`).
-2. **Chave de assinatura** (uma vez; guarda-a bem: sem a mesma chave, as atualizações não se instalam por cima), por
-   exemplo com o `keytool` do Java:
+1. Create a repository with these files (branch `main`).
+2. **Signing key** (once; keep it safe: without the same key, updates do not install over the existing app), for
+   example with Java's `keytool`:
    ```
    keytool -genkeypair -v -keystore smarttube-cast.jks -alias cast -keyalg RSA -keysize 4096 -validity 36500
    ```
-   (um `.p12` PKCS#12 também serve). Guarda-a fora do git: `signing/`, `*.jks`, `*.p12` estão no `.gitignore`.
-3. Em *Settings → Secrets and variables → Actions*, cria:
-   - `SIGNING_KEY`: o ficheiro da chave em base64 (`base64 -w0 smarttube-cast.jks`)
+   (a PKCS#12 `.p12` also works). Keep it outside git: `signing/`, `*.jks`, `*.p12` are in `.gitignore`.
+3. In *Settings → Secrets and variables → Actions*, create:
+   - `SIGNING_KEY`: the key file in base64 (`base64 -w0 smarttube-cast.jks`)
    - `KEY_STORE_PASSWORD`, `ALIAS` (`cast`), `KEY_PASSWORD`
-4. *Actions → Build SmartTube Cast → Run workflow*. Depois disso corre sozinho todos os dias e publica cada versão nova
-   do SmartTube como *release* `st-<versão>`.
+4. *Actions → Build SmartTube Cast → Run workflow*. After that it runs by itself every day and publishes each new
+   SmartTube version as *release* `st-<version>`.
 
-Sem a chave, a compilação falha de propósito: nunca publica APKs assinados com uma chave partilhada.
+Without the key, the build fails on purpose: it never publishes APKs signed with a shared key.
 
-## Quando o patch falhar
+## When the patch fails
 
-A tarefa abre uma *issue* "o patch precisa de ajuste". Para corrigir:
+The job opens an *issue* "the patch needs updating". To fix it:
 
 ```
-SKIP_GRADLE=1 scripts/build.sh latest        # prepara o código em build/SmartTube e mostra onde falhou
+SKIP_GRADLE=1 scripts/build.sh latest        # prepares the code in build/SmartTube and shows where it failed
 ```
 
-Vê o que o SmartTube mudou à volta das linhas do patch, põe as 5 linhas no sítio novo dentro de `build/SmartTube` e
-regenera o patch:
+Look at what SmartTube changed around the patch lines, put the 5 lines in their new place inside `build/SmartTube` and
+regenerate the patch:
 
 ```
 cd build/SmartTube && git diff -- settings.gradle common/build.gradle \
@@ -129,58 +129,57 @@ cd build/SmartTube && git diff -- settings.gradle common/build.gradle \
   > ../../patches/smarttube-cast.patch
 ```
 
-(O patch tem de ficar byte a byte igual aos ficheiros do SmartTube, alguns com fim de linha CRLF: o `.gitattributes`
-impede o git de o converter.)
+(The patch must stay byte-for-byte identical to SmartTube's files, some of which have CRLF line endings: the
+`.gitattributes` stops git from converting it.)
 
-Se a compilação falhar no `CastController`, é porque o SmartTube mudou uma interface que ele usa. O erro fica num
-ficheiro nosso, não num conflito.
+If the build fails in `CastController`, it is because SmartTube changed an interface it uses. The error shows up in one
+of our files, not as a conflict.
 
-## Limites conhecidos
+## Known limitations
 
-- **Diretos** não são suportados: não têm `sidx`.
-- **SABR:** o cliente principal do SmartTube (TV) recebe cada vez mais vídeos só em SABR, o protocolo próprio do
-  YouTube, sem endereços diretos; aí só sobra o ficheiro de 360p. `CastFormatFallback` pede então o mesmo vídeo aos
-  outros clientes que o próprio SmartTube usa (Samsung TV, Android VR, TV antigo, iOS, Safari, web móvel) e fica com
-  o primeiro que tenha endereços diretos, descarregando com o User-Agent desse cliente. Se nenhum tiver, avisa e
-  transmite os 360p.
-- **Nada acima de 1080p.** Os clientes do YouTube que dão endereços diretos (precisos para o cast) param em 1080p;
-  testado num Chromecast com Google TV numa TV 4K: nunca passou de 1080p60. Só o H.264 funcionou (AV1 e VP9 não);
-  por isso a lista só oferece H.264 até 1080p60. O caminho VP9/WebM em DASH ficou no código, mas não está na lista.
-- **Sem notificação do Cast** por agora: com o targetSdk 34 das variantes do SmartTube, a notificação da biblioteca
-  Cast 21.3 falharia no Android 14. A 21.4+ resolve, mas precisa de uma `androidx.core` mais recente do que a que o
-  SmartTube impõe (1.9).
-- Precisa de **Google Play** e de Android 5+ no telemóvel: em aparelhos sem Play (Fire TV) o botão não aparece.
-- **DLNA**: o servidor já entrega um MP4 único com os cabeçalhos DLNA, mas falta o envio (descoberta SSDP + comandos
-  AVTransport). É o próximo passo: um `MediaRouteProvider` para as TVs DLNA aparecerem na mesma lista.
-- O SmartTube passa a usar `androidx.media` 1.6.0 (pedida pela biblioteca Cast) em vez de 1.2.0: confirmar que o
-  leitor normal continua bem.
+- **Live streams** are not supported: they have no `sidx`.
+- **SABR:** SmartTube's main client (TV) gets more and more videos only in SABR, YouTube's own protocol, without
+  direct URLs; then only the 360p file is left. `CastFormatFallback` then asks for the same video from the other
+  clients SmartTube itself uses (Samsung TV, Android VR, old TV, iOS, Safari, mobile web) and keeps the first one that
+  has direct URLs, downloading with that client's User-Agent. If none has them, it warns and casts the 360p file.
+- **Nothing above 1080p.** The YouTube clients that give direct URLs (needed for casting) stop at 1080p; tested on a
+  Chromecast with Google TV on a 4K TV: it never went above 1080p60. Only H.264 worked (AV1 and VP9 did not); so the
+  list only offers H.264 up to 1080p60. The VP9/WebM DASH path is still in the code, but it is not in the list.
+- **No Cast notification** for now: with the targetSdk 34 of SmartTube's variants, the Cast 21.3 library notification
+  would fail on Android 14. 21.4+ fixes it, but needs a newer `androidx.core` than the one SmartTube enforces (1.9).
+- Needs **Google Play** and Android 5+ on the phone: on devices without Play (Fire TV) the button does not appear.
+- **DLNA**: the server already delivers a single MP4 with the DLNA headers, but the sending part is missing (SSDP
+  discovery + AVTransport commands). It is the next step: a `MediaRouteProvider` so DLNA TVs appear in the same list.
+- SmartTube now uses `androidx.media` 1.6.0 (required by the Cast library) instead of 1.2.0: confirm that the normal
+  player still works fine.
 
-## Línguas
+## Languages
 
-Os textos do cast (36 frases, `castbridge/src/main/res/values-*/strings.xml`) estão nas mesmas línguas do SmartTube
-oficial: inglês (base), português europeu e do Brasil e mais 46. Fora o português, as traduções foram feitas por IA
-e não foram revistas por falantes nativos; correções são só editar o ficheiro da língua. O relatório de diagnóstico
-(o que o YouTube deu a cada cliente) é técnico e fica em português.
+The cast texts (36 strings, `castbridge/src/main/res/values-*/strings.xml`) are in the same languages as the official
+SmartTube: English (base), European and Brazilian Portuguese and 46 more. Apart from Portuguese, the translations were
+made by AI and have not been reviewed by native speakers; a correction is just an edit to that language's file. The
+diagnostic report (what YouTube gave each client) is technical and stays in English.
 
-## Testar
+## Testing
 
-- [x] Compila (GitHub Actions)
-- [ ] Login e recomendações funcionam na app compilada
-- [x] O botão aparece no leitor, abre a lista de dispositivos e liga ao Chromecast v2
-- [ ] Telemóvel: botão no canto superior direito; botões cabem na horizontal e na vertical
-- [ ] Durante o cast o vídeo do telemóvel fica tapado pela capa (sem imagens a mudar)
-- [ ] O vídeo começa na TV a partir do ponto onde estava no telemóvel
-- [ ] Pausa, retoma, avança e recua (e um salto grande para o fim)
-- [ ] Volume pelas teclas do telemóvel
-- [ ] Vídeo seguinte (fim do vídeo e escolha manual) passa para a TV
-- [ ] Parar de transmitir: o telemóvel retoma no ponto onde a TV ia; a pasta da cache fica vazia
-- [ ] O mesmo numa Android TV / Google TV
-- [x] Modo DASH ligado por defeito: sem engasgos no Chromecast
-- [x] Android TV 4K (Chromecast com Google TV, DIGI R2A): só H.264 funciona, até 1080p60; acima de 1080p o YouTube não dá
-- [ ] Pergunta da qualidade na primeira ligação a um aparelho novo; cada aparelho lembra-se da sua
+- [x] Builds (GitHub Actions)
+- [ ] Login and recommendations work in the built app
+- [x] The button appears in the player, opens the device list and connects to the Chromecast v2
+- [ ] Phone: button in the top-right corner; buttons fit in landscape and in portrait
+- [ ] During the cast the phone's video is covered by the thumbnail (no changing images)
+- [ ] The video starts on the TV from the point where it was on the phone
+- [ ] Pause, resume, seek forward and back (and a big jump to the end)
+- [ ] Volume with the phone's keys
+- [ ] Next video (end of the video and manual choice) goes to the TV
+- [ ] Stop casting: the phone resumes from the point the TV had reached; the cache folder is left empty
+- [ ] The same on an Android TV / Google TV
+- [x] DASH mode on by default: no stuttering on the Chromecast
+- [x] 4K Android TV (Chromecast with Google TV, DIGI R2A): only H.264 works, up to 1080p60; YouTube gives nothing
+  above 1080p
+- [ ] Quality question on the first connection to a new device; each device remembers its own
 
-## Licença
+## License
 
-O código deste repositório (`castbridge/`, `overlay/`, `patches/`, `scripts/`) está sob a licença MIT
-([LICENSE](LICENSE)). Os APKs incluem o SmartTube, © 2020-present yuliskov, também MIT
-([LICENSE-SmartTube](LICENSE-SmartTube)), e as bibliotecas Google Cast / Play services, sob os termos da Google.
+The code in this repository (`castbridge/`, `overlay/`, `patches/`, `scripts/`) is under the MIT license
+([LICENSE](LICENSE)). The APKs include SmartTube, © 2020-present yuliskov, also MIT
+([LICENSE-SmartTube](LICENSE-SmartTube)), and the Google Cast / Play services libraries, under Google's terms.

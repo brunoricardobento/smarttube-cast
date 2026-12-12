@@ -94,7 +94,7 @@ final class CastQualityDialog {
         });
     }
 
-    /** "──────  Resolução  ──────", greyed */
+    /** "──────  Resolution  ──────", greyed */
     private static CharSequence separator(String text) {
         String line = "──────";
         return grey(line + "  " + text + "  " + line);

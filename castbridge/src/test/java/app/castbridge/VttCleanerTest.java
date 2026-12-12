@@ -11,15 +11,15 @@ public class VttCleanerTest {
     public void autoCaptionsLoseTimingTagsAndRepeatedLines() {
         String vtt = "WEBVTT\nKind: captions\nLanguage: pt\n\n"
                 + "00:00:00.320 --> 00:00:02.630 align:start position:0%\n"
-                + "olá<00:00:00.640><c> a</c><00:00:00.960><c> todos</c>\n\n"
+                + "hello<00:00:00.640><c> to</c><00:00:00.960><c> all</c>\n\n"
                 + "00:00:02.630 --> 00:00:02.640 align:start position:0%\n"
-                + "olá a todos\n \n\n"
+                + "hello to all\n \n\n"
                 + "00:00:02.640 --> 00:00:05.000 align:start position:0%\n"
-                + "olá a todos\n"
+                + "hello to all\n"
                 + "hoje<00:00:03.000><c> vamos</c>\n";
         String out = VttCleaner.clean(vtt, true);
         assertTrue(out.startsWith("WEBVTT\n\n"));
-        assertTrue(out.contains("00:00:00.320 --> 00:00:02.630\nolá a todos\n"));
+        assertTrue(out.contains("00:00:00.320 --> 00:00:02.630\nhello to all\n"));
         assertTrue(out.contains("00:00:02.640 --> 00:00:05.000\nhoje vamos\n"));
         assertFalse(out.contains("<c>"));
         assertFalse(out.contains("align:"));

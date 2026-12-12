@@ -61,7 +61,7 @@ final class CastFormatFallback {
     }
 
     private static Result find(String videoId, MediaItemFormatInfo info, StringBuilder report) {
-        report.append("TV (principal): ").append(describe(info)).append('\n');
+        report.append("TV (main): ").append(describe(info)).append('\n');
         if (info == null || info.isLive() || plainVideoCount(info) > 0) {
             return new Result(info, null, "TV", false, report.toString());
         }
@@ -75,7 +75,7 @@ final class CastFormatFallback {
                     return new Result(other, client.userAgent, client.name(), false, report.toString());
                 }
             } catch (Throwable e) {
-                report.append("erro ").append(e.getClass().getSimpleName()).append(": ").append(e.getMessage()).append('\n');
+                report.append("error ").append(e.getClass().getSimpleName()).append(": ").append(e.getMessage()).append('\n');
                 Log.w(TAG, client.name() + " failed", e);
             }
         }
@@ -83,14 +83,14 @@ final class CastFormatFallback {
         return new Result(info, null, "TV", true, report.toString());
     }
 
-    /** "SABR 24, diretos 0 (máx 0p), ficheiro 360p, HLS sim" or "não reproduzível: LOGIN_REQUIRED ..." */
+    /** "SABR 24, direct 0, single file 360p, HLS yes" or "NOT playable: LOGIN_REQUIRED ..." */
     private static String describe(MediaItemFormatInfo info) {
         if (info == null) {
-            return "sem resposta";
+            return "no answer";
         }
         StringBuilder sb = new StringBuilder();
         if (info.isUnplayable()) {
-            sb.append("NÃO reproduzível: ").append(info.getPlayabilityReason()).append("; ");
+            sb.append("NOT playable: ").append(info.getPlayabilityReason()).append("; ");
         }
         int sabr = 0, plain = 0, maxPlain = 0;
         if (info.getAdaptiveFormats() != null) {
@@ -115,10 +115,10 @@ final class CastFormatFallback {
             }
         }
         sb.append("SABR ").append(sabr)
-                .append(", diretos ").append(plain).append(plain > 0 ? " (até " + maxPlain + "p)" : "")
-                .append(", ficheiro ").append(maxSingle > 0 ? maxSingle + "p" : "não")
-                .append(", HLS ").append(info.getHlsManifestUrl() != null ? "sim" : "não")
-                .append(", DASH mpd ").append(info.getDashManifestUrl() != null ? "sim" : "não");
+                .append(", direct ").append(plain).append(plain > 0 ? " (up to " + maxPlain + "p)" : "")
+                .append(", single file ").append(maxSingle > 0 ? maxSingle + "p" : "no")
+                .append(", HLS ").append(info.getHlsManifestUrl() != null ? "yes" : "no")
+                .append(", DASH mpd ").append(info.getDashManifestUrl() != null ? "yes" : "no");
         return sb.toString();
     }
 

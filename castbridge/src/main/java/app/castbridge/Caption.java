@@ -4,7 +4,7 @@ package app.castbridge;
 public final class Caption {
     /** e.g. "pt", "en" */
     public final String language;
-    /** What the list shows, e.g. "Português (gerado automaticamente)" */
+    /** What the list shows, e.g. "English (auto-generated)" */
     public final String name;
     public final String url;
     /** Automatic speech recognition */

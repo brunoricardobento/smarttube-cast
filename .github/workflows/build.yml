@@ -95,9 +95,9 @@ jobs:
       - name: Patch no longer fits - open an issue
         if: failure() && (steps.build.outputs.code == '2' || steps.build.outputs.code == '3')
         run: |
-          title="SmartTube ${{ steps.ref.outputs.ref }}: o patch precisa de ajuste"
+          title="SmartTube ${{ steps.ref.outputs.ref }}: the patch needs updating"
           if ! gh issue list --state open --search "$title in:title" --json number --jq '.[0].number' | grep -q .; then
-            gh issue create --title "$title" --body "A compilação de SmartTube ${{ steps.ref.outputs.ref }} falhou ao aplicar o patch (código ${{ steps.build.outputs.code }}). O SmartTube mexeu nas linhas onde o patch encaixa. Ver: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            gh issue create --title "$title" --body "The build of SmartTube ${{ steps.ref.outputs.ref }} failed to apply the patch (code ${{ steps.build.outputs.code }}). SmartTube changed the lines the patch hooks into. See: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           fi
 
       # No Actions artifact: the APKs go to the release below (artifacts filled the 500 MB of a private repo)
@@ -108,5 +108,5 @@ jobs:
           COMMIT="$(cat build/out/UPSTREAM_COMMIT)"
           gh release delete "${{ steps.ref.outputs.tag }}" --yes --cleanup-tag 2>/dev/null || true
           gh release create "${{ steps.ref.outputs.tag }}" build/out/*.apk \
-            --title "SmartTube ${{ steps.ref.outputs.ref }} + Transmitir" \
-            --notes "SmartTube ${{ steps.ref.outputs.ref }} (commit $COMMIT) com o botão Transmitir. Para a maioria dos telemóveis: o APK arm64-v8a. Fork não oficial, sem ligação ao SmartTube, ao YouTube nem à Google. / Unofficial fork with a Cast button, not affiliated with SmartTube, YouTube or Google. SmartTube © yuliskov, MIT."
+            --title "SmartTube ${{ steps.ref.outputs.ref }} + Cast" \
+            --notes "SmartTube ${{ steps.ref.outputs.ref }} (commit $COMMIT) with a Cast button. For most phones: the arm64-v8a APK. Unofficial fork, not affiliated with SmartTube, YouTube or Google. SmartTube © yuliskov, MIT."

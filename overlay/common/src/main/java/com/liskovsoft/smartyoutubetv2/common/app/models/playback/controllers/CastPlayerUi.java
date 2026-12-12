@@ -182,7 +182,7 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
     private static final String[] PLAYER_CONTROLS = {"controls_card", "transport_row"};
     private String mQuality;
 
-    private String mDiag = "ainda não procurou";
+    private String mDiag = "not searched yet";
     private String mFitDiag = "";
     private boolean mControlsShown;
     private boolean mCasting;
@@ -328,7 +328,7 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
      */
     void attach(Activity activity, View playerView) {
         if (activity == null || activity.isFinishing()) {
-            mDiag = "sem atividade";
+            mDiag = "no activity";
             return;
         }
         if (mRoot != null && mActivity.get() == activity && ViewCompat.isAttachedToWindow(mRoot)) {
@@ -343,12 +343,12 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
             found = playerView; // the fragment's view is the root of the player screen
         }
         if (!(found instanceof ViewGroup)) {
-            mDiag = "raiz não encontrada em " + activity.getClass().getSimpleName()
+            mDiag = "root not found in " + activity.getClass().getSimpleName()
                     + (playerView != null ? " / " + playerView.getClass().getSimpleName() : "");
             return;
         }
         ViewGroup root = (ViewGroup) found;
-        mDiag = "raiz " + idName(root) + " em " + activity.getClass().getSimpleName();
+        mDiag = "root " + idName(root) + " in " + activity.getClass().getSimpleName();
         mActivity = new WeakReference<>(activity);
         mRoot = root;
         if (mHandheld) {
@@ -362,8 +362,8 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
 
     /** What was found, for a temporary on-screen diagnostic */
     String diagnose() {
-        return "CastUi: telemóvel=" + (mHandheld ? "sim" : "não") + ", " + mDiag
-                + ", botão=" + (mFloatingButton != null ? "sim" : "não")
+        return "CastUi: handheld=" + (mHandheld ? "yes" : "no") + ", " + mDiag
+                + ", button=" + (mFloatingButton != null ? "yes" : "no")
                 + ", filas=" + mDocks.size() + ", info=" + mInfos.size() + (mFitDiag.isEmpty() ? "" : " | " + mFitDiag);
     }
 
@@ -881,7 +881,7 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
     private void fitRow(View dock) {
         ViewGroup bar = findControlBar(dock);
         if (bar == null || !(dock.getParent() instanceof ViewGroup)) {
-            mFitDiag = idName(dock) + ": sem ControlBar";
+            mFitDiag = idName(dock) + ": no ControlBar";
             return;
         }
         ViewGroup row = (ViewGroup) dock.getParent();
@@ -905,7 +905,7 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
         }
         Integer current = getMargin(bar);
         if (current == null) {
-            mFitDiag = bar.getClass().getName() + ": margem ilegível";
+            mFitDiag = bar.getClass().getName() + ": margin unreadable";
             return;
         }
         Integer def = mDefaultMargins.get(bar);
@@ -921,8 +921,8 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
         if (target != current && set) {
             bar.requestLayout();
         }
-        mFitDiag = idName(dock) + " n=" + n + " larg=" + available + " botão=" + widest + " margem " + current + "→" + target
-                + (set ? "" : " (falhou)");
+        mFitDiag = idName(dock) + " n=" + n + " width=" + available + " button=" + widest + " margin " + current + "→" + target
+                + (set ? "" : " (failed)");
         int width = (n - 1) * target + widest;
         float scale = width > available ? available / (float) width : 1f;
         if (Math.abs(bar.getScaleX() - scale) > 0.01f) {
