@@ -3,3 +3,9 @@ build/
 keystore.properties
 .gradle/
 local.properties
+
+# Release signing key and its secrets: never in git
+signing/
+*.p12
+*.jks
+*.keystore

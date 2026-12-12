@@ -68,8 +68,11 @@ app se instalar **ao lado** do SmartTube oficial em vez de o substituir. Ao nome
    "Modo de ecrã completo (sem barras do sistema)" do SmartTube, para a barra do Android ficar visível. Quem o voltar
    a ligar nas definições fica com ele ligado. Na TV não mexe.
 
-As versões de teste (sem chave própria nos segredos) são assinadas com `scripts/debug.keystore`, uma chave de
-depuração fixa e pública: cada APK novo instala por cima do anterior, sem perder login nem definições.
+**Assinatura.** Os APKs são compilados em release e assinados com a chave própria do projeto, guardada só nos
+segredos do repositório (`SIGNING_KEY` = o ficheiro .p12 em base64, `KEY_STORE_PASSWORD`, `KEY_PASSWORD`, `ALIAS`).
+Sem esses segredos a compilação falha de propósito: nunca se publica com uma chave de teste partilhada. A chave e
+a palavra-passe têm de ficar guardadas fora do git (a pasta `signing/` está no `.gitignore`); sem elas não há
+atualizações que instalem por cima.
 
 **Qualidade na TV** (botão do painel, que mostra a resolução em uso, p. ex. "1080p60"; ou toque longo no botão
 Transmitir). O interruptor do modo DASH e quatro resoluções H.264, as únicas vistas a funcionar: 720p30, 720p60,

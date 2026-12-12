@@ -71,8 +71,9 @@ jobs:
             echo "$SIGNING_KEY" | base64 --decode > "$RUNNER_TEMP/key.jks"
             echo "KEYSTORE_FILE=$RUNNER_TEMP/key.jks" >> "$GITHUB_ENV"
           else
-            echo "::warning::No SIGNING_KEY secret: building a debug APK signed with the fixed test key in scripts/debug.keystore, so updates install over each other."
-            echo "BUILD_TYPE=debug" >> "$GITHUB_ENV"
+            # Never publish with a shared test key: anyone could sign an "update" with it
+            echo "::error::No SIGNING_KEY secret: add the release key secrets (SIGNING_KEY, KEY_STORE_PASSWORD, KEY_PASSWORD, ALIAS) to the repository."
+            exit 1
           fi
 
       - name: Build
