@@ -46,9 +46,47 @@ public final class RoutePicker {
             return;
         }
 
-        MediaRouteChooserDialog dialog = new MediaRouteChooserDialog(themed, 0);
+        MediaRouteChooserDialog dialog = new DedupChooserDialog(themed, activity.getPackageName());
         dialog.setRouteSelector(selector);
         dialog.show();
+    }
+
+    /**
+     * Android 11+ lists each Cast device twice: once from the Cast SDK (in this app) and once from the system's media
+     * router (Google Play services). One per device is kept, the Cast SDK's one when there is a choice.
+     */
+    private static final class DedupChooserDialog extends MediaRouteChooserDialog {
+        private final String mOwnPackage;
+
+        DedupChooserDialog(android.content.Context context, String ownPackage) {
+            super(context, 0);
+            mOwnPackage = ownPackage;
+        }
+
+        @Override
+        public void onFilterRoutes(java.util.List<MediaRouter.RouteInfo> routes) {
+            super.onFilterRoutes(routes);
+            java.util.Map<String, MediaRouter.RouteInfo> byName = new java.util.LinkedHashMap<>();
+            for (MediaRouter.RouteInfo route : routes) {
+                String key = String.valueOf(route.getName()).trim().toLowerCase(java.util.Locale.ROOT);
+                MediaRouter.RouteInfo kept = byName.get(key);
+                if (kept == null || (!isOwn(kept) && isOwn(route))) {
+                    byName.put(key, route);
+                }
+            }
+            if (byName.size() < routes.size()) {
+                routes.clear();
+                routes.addAll(byName.values());
+            }
+        }
+
+        private boolean isOwn(MediaRouter.RouteInfo route) {
+            try {
+                return mOwnPackage.equals(route.getProvider().getPackageName());
+            } catch (RuntimeException e) {
+                return false;
+            }
+        }
     }
 
     /**
