@@ -1,0 +1,78 @@
+package app.castbridge;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+/**
+ * A cast quality favourite: the highest resolution and frame rate in one codec, under a name the user chooses (e.g. the
+ * TV it is meant for). The built-in one is what a Chromecast v2 plays: H.264 up to 1080p at 30 fps.
+ */
+public final class QualityPreset {
+    public enum Codec {
+        /** avc1 in MP4: every Chromecast; YouTube has it up to 1080p */
+        H264("H.264"),
+        /** vp9 in WebM: most 4K Android/Google TVs; sent as DASH */
+        VP9("VP9"),
+        /** av01 in MP4: recent TVs only */
+        AV1("AV1");
+
+        public final String label;
+
+        Codec(String label) {
+            this.label = label;
+        }
+    }
+
+    public static final String BUILT_IN_ID = "chromecast_v2";
+
+    public final String id;
+    public final String name;
+    public final Codec codec;
+    public final int maxHeight;
+    public final int maxFps;
+
+    public QualityPreset(String id, String name, Codec codec, int maxHeight, int maxFps) {
+        this.id = id;
+        this.name = name;
+        this.codec = codec;
+        this.maxHeight = maxHeight;
+        this.maxFps = maxFps;
+    }
+
+    public static QualityPreset builtIn() {
+        return new QualityPreset(BUILT_IN_ID, "Chromecast v2", Codec.H264, 1080, 30);
+    }
+
+    public boolean isBuiltIn() {
+        return BUILT_IN_ID.equals(id);
+    }
+
+    /** "2160p60 VP9" */
+    public String qualityLabel() {
+        return maxHeight + "p" + maxFps + " " + codec.label;
+    }
+
+    public QualityPreset renamed(String newName) {
+        return new QualityPreset(id, newName, codec, maxHeight, maxFps);
+    }
+
+    JSONObject toJson() throws JSONException {
+        return new JSONObject().put("id", id).put("name", name).put("codec", codec.name())
+                .put("maxHeight", maxHeight).put("maxFps", maxFps);
+    }
+
+    static QualityPreset fromJson(JSONObject o) {
+        Codec codec;
+        try {
+            codec = Codec.valueOf(o.optString("codec", Codec.H264.name()));
+        } catch (IllegalArgumentException e) {
+            codec = Codec.H264;
+        }
+        return new QualityPreset(o.optString("id"), o.optString("name"), codec, o.optInt("maxHeight", 1080), o.optInt("maxFps", 30));
+    }
+
+    @Override
+    public String toString() {
+        return name + " (" + qualityLabel() + ")";
+    }
+}

@@ -61,6 +61,9 @@ public final class CastBridge {
         void onRemoteProgress(boolean playing, long positionMs, long durationMs);
 
         void onCastError(String message);
+
+        /** The streams picked for the device, e.g. "2160p60 VP9 + AAC (DASH)" */
+        void onStreamsChosen(String quality);
     }
 
     private final Context mContext;
@@ -165,8 +168,30 @@ public final class CastBridge {
         }
     };
 
+    private final QualityPrefs mQualityPrefs;
+
     private CastBridge(Context context) {
         mContext = context.getApplicationContext();
+        mQualityPrefs = new QualityPrefs(mContext);
+    }
+
+    /** Quality favourites, and which one each device uses */
+    public QualityPrefs getQualityPrefs() {
+        return mQualityPrefs;
+    }
+
+    /** The favourite the connected device uses (the built-in one before any device) */
+    public QualityPreset currentPreset() {
+        return mQualityPrefs.forDevice(getDeviceName());
+    }
+
+    /** Sends the current video again (new quality favourite or mode), from where the TV is */
+    public void recast() {
+        MediaSpec spec = mCurrentSpec;
+        if (spec != null && isConnected()) {
+            long position = getRemotePositionMs();
+            cast(spec.startingAt(position > 0 ? position : spec.startPositionMs));
+        }
     }
 
     public static synchronized CastBridge get(Context context) {
@@ -292,12 +317,23 @@ public final class CastBridge {
             return;
         }
 
+        // The streams for this device's quality favourite (H.264 1080p30 for a Chromecast v2 by default)
+        final MediaSpec picked = spec.pickedFor(currentPreset());
+        if (picked.streams.isEmpty()) {
+            error(mContext.getString(R.string.castbridge_no_stream));
+            return;
+        }
+        // WebM (VP9) cannot go as one MP4: DASH
+        final StreamSession.Mode mode = picked.streams.needsDash() ? StreamSession.Mode.DASH : mMode;
+        if (mListener != null) {
+            mListener.onStreamsChosen(picked.streams.label() + (mode == StreamSession.Mode.DASH ? " (DASH)" : ""));
+        }
+
         closeStream();
-        mCurrentSpec = spec;
+        mCurrentSpec = picked;
         mFinishedReported = false;
         CastKeepAliveService.showVideo(mContext, getDeviceName(), spec.id, spec.title); // tap: back to this video
         final int generation = ++mGeneration;
-        final StreamSession.Mode mode = mMode;
         final Fetcher fetcher = mFetcher;
         final File cacheRoot = new File(mContext.getCacheDir(), "castbridge");
 
@@ -306,7 +342,7 @@ public final class CastBridge {
             String failure = null;
             try {
                 mServer.start();
-                stream = StreamSession.open(spec, mode, fetcher, mServer, cacheRoot, host);
+                stream = StreamSession.open(picked, mode, fetcher, mServer, cacheRoot, host);
             } catch (IOException | RuntimeException e) {
                 Log.e(TAG, "Prepare failed", e);
                 failure = e.getMessage() != null ? e.getMessage() : e.toString();
@@ -325,7 +361,7 @@ public final class CastBridge {
                     return;
                 }
                 mStream = ready;
-                load(ready, spec);
+                load(ready, picked);
             });
         });
     }

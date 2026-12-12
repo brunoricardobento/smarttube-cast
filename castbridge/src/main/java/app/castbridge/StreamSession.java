@@ -31,6 +31,8 @@ public final class StreamSession {
     private static final long MAX_CACHE_BYTES = 400L * 1024 * 1024;
     /** Block size for the single-file fallback */
     private static final long PROGRESSIVE_BLOCK = 2L * 1024 * 1024;
+    /** Block size for a WebM (VP9) video track served as it is: big streams (4K) */
+    private static final long WEBM_BLOCK = 4L * 1024 * 1024;
 
     public enum Mode {
         /** Video and sound joined into one fragmented MP4 (also what DLNA renderers need) */
@@ -87,6 +89,10 @@ public final class StreamSession {
 
         StreamPicker.Selection sel = spec.streams;
 
+        if (sel.isAdaptive() && sel.video.isWebm()) {
+            return openWebmDash(spec, sel, fetcher, server, prefix, base, dir, startSec);
+        }
+
         if (sel.isAdaptive()) {
             TrackIndex video = readIndex(fetcher, sel.video, spec.headers);
             TrackIndex audio = readIndex(fetcher, sel.audio, spec.headers);
@@ -99,7 +105,8 @@ public final class StreamSession {
             segments.put("v", segmentsOf("v", video));
             segments.put("a", segmentsOf("a", audio));
 
-            SegmentCache cache = new SegmentCache(dir, fetcher, spec.headers, urls, segments, AHEAD_SEC, MAX_CACHE_BYTES);
+            SegmentCache cache = new SegmentCache(dir, fetcher, spec.headers, urls, segments,
+                    aheadSec(video.totalLength + audio.totalLength, durationMs), MAX_CACHE_BYTES);
 
             try {
                 StreamSession session;
@@ -164,6 +171,69 @@ public final class StreamSession {
         }
 
         throw new IOException("No stream to cast");
+    }
+
+    /**
+     * VP9 comes in WebM, which is not joined into one MP4: the video file is served as it is (in cached blocks), the
+     * AAC track as in DASH mode, and a manifest points to both with the init / Cues ranges YouTube gives.
+     */
+    private static StreamSession openWebmDash(MediaSpec spec, StreamPicker.Selection sel, Fetcher fetcher,
+                                              LocalHttpServer server, String prefix, String base, File dir,
+                                              double startSec) throws IOException {
+        TrackIndex audio = readIndex(fetcher, sel.audio, spec.headers);
+        long videoLength = sel.video.contentLength > 0 ? sel.video.contentLength : probeLength(fetcher, sel.video.url, spec.headers);
+        long durationMs = spec.durationMs > 0 ? spec.durationMs : audio.durationUs() / 1000;
+        double totalSec = durationMs > 0 ? durationMs / 1000.0 : 3600;
+
+        List<Segment> videoBlocks = blocks("v", videoLength, WEBM_BLOCK, totalSec);
+        Map<String, String> urls = new HashMap<>();
+        urls.put("v", sel.video.url);
+        urls.put("a", sel.audio.url);
+        Map<String, List<Segment>> segments = new LinkedHashMap<>();
+        segments.put("v", videoBlocks);
+        segments.put("a", segmentsOf("a", audio));
+        SegmentCache cache = new SegmentCache(dir, fetcher, spec.headers, urls, segments,
+                aheadSec(videoLength + audio.totalLength, durationMs), MAX_CACHE_BYTES);
+        try {
+            PieceResource.Builder v = new PieceResource.Builder();
+            for (Segment s : videoBlocks) {
+                v.segment(cache, s, null);
+            }
+            server.register(prefix + "v.webm", v.build("video/webm"));
+            server.register(prefix + "a.mp4", rawTrack(cache, audio, segments.get("a"), "audio/mp4"));
+            String mpd = DashManifest.build(sel.video, DashManifest.Ranges.of(sel.video), "v.webm",
+                    sel.audio, DashManifest.Ranges.of(audio), "a.mp4", durationMs);
+            server.register(prefix + "manifest.mpd", PieceResource.ofText(mpd, "application/dash+xml"));
+            cache.prefetchFrom(startSec);
+            StreamSession session = new StreamSession(server, prefix, cache, base + "manifest.mpd", "application/dash+xml", durationMs);
+            Log.d(TAG, "WebM DASH: " + sel + " -> " + session.getUrl());
+            return session;
+        } catch (RuntimeException e) {
+            server.unregisterPrefix(prefix);
+            cache.close();
+            throw e;
+        }
+    }
+
+    /** A file cut in blocks, each given the share of the duration its bytes have (good enough to prefetch ahead) */
+    private static List<Segment> blocks(String source, long length, long blockSize, double totalSec) {
+        List<Segment> blocks = new ArrayList<>();
+        int i = 0;
+        for (long pos = 0; pos < length; pos += blockSize, i++) {
+            long end = Math.min(length, pos + blockSize);
+            blocks.add(new Segment(source, i, pos, end, totalSec * pos / length, totalSec * end / length));
+        }
+        return blocks;
+    }
+
+    /** How far ahead to download: 90 s, less for big streams so that it stays well inside the cache */
+    private static double aheadSec(long totalBytes, long durationMs) {
+        if (totalBytes <= 0 || durationMs <= 0) {
+            return AHEAD_SEC;
+        }
+        double bytesPerSec = totalBytes / (durationMs / 1000.0);
+        double fit = MAX_CACHE_BYTES * 0.4 / bytesPerSec;
+        return Math.max(20, Math.min(AHEAD_SEC, fit));
     }
 
     private static PieceResource rawTrack(SegmentCache cache, TrackIndex index, List<Segment> segments, String type) {

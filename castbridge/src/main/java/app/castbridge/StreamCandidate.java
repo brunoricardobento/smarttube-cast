@@ -43,8 +43,34 @@ public final class StreamCandidate {
         return mimeType != null && (mimeType.startsWith("video/mp4") || mimeType.startsWith("audio/mp4"));
     }
 
+    public boolean isWebm() {
+        return mimeType != null && (mimeType.startsWith("video/webm") || mimeType.startsWith("audio/webm"));
+    }
+
     public boolean isH264() {
         return mimeType != null && mimeType.contains("avc1");
+    }
+
+    public boolean isVp9() {
+        return mimeType != null && (mimeType.contains("vp9") || mimeType.contains("vp09"));
+    }
+
+    public boolean isAv1() {
+        return mimeType != null && mimeType.contains("av01");
+    }
+
+    /** The codec family of a video stream, or null */
+    public QualityPreset.Codec videoCodec() {
+        if (isH264() && isMp4Container()) {
+            return QualityPreset.Codec.H264;
+        }
+        if (isVp9() && isWebm()) {
+            return QualityPreset.Codec.VP9;
+        }
+        if (isAv1() && isMp4Container()) {
+            return QualityPreset.Codec.AV1;
+        }
+        return null;
     }
 
     public boolean isAac() {

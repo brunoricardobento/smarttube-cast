@@ -31,8 +31,9 @@ app se instalar **ao lado** do SmartTube oficial em vez de o substituir. Ao nome
 
 ## Como funciona
 
-1. **Escolher os fluxos.** Da lista de formatos que o SmartTube já recebeu, escolhe imagem H.264 até 1080p a 30 fps
-   e som AAC (de preferência o itag 140, na língua original). Sem par adaptativo, recorre ao ficheiro único de baixa
+1. **Escolher os fluxos.** Da lista de formatos que o SmartTube já recebeu, escolhe a imagem pelo favorito de
+   qualidade do aparelho ligado (por defeito "Chromecast v2": H.264 até 1080p a 30 fps; também VP9 ou AV1 até 4K) e
+   som AAC (de preferência o itag 140, na língua original). Se o vídeo não tiver o codec do favorito, usa H.264. Sem par adaptativo, recorre ao ficheiro único de baixa
    qualidade (itag 18). Formatos SABR não têm endereço direto e ficam de fora.
 2. **Índice.** Descarrega só o início de cada faixa (ftyp + moov + sidx: alguns KB). O `sidx` diz onde começa cada
    fragmento e quanto dura.
@@ -65,8 +66,14 @@ app se instalar **ao lado** do SmartTube oficial em vez de o substituir. Ao nome
 As versões de teste (sem chave própria nos segredos) são assinadas com `scripts/debug.keystore`, uma chave de
 depuração fixa e pública: cada APK novo instala por cima do anterior, sem perder login nem definições.
 
-**Toque longo no botão:** alterna entre "um só MP4" (o normal) e "DASH" (as duas faixas separadas, com um manifesto),
-para comparar se alguma TV salta mal no tempo com o MP4.
+**Toque longo no botão: qualidade na TV.** Lista de favoritos (o "Chromecast v2" a azul, recomendado, e os teus),
+cada um com nome, resolução máxima, fps e codec. "Novo favorito…" escolhe resolução e codec e pede um nome (vem o do
+aparelho ligado); também se podem mudar de nome e apagar. O favorito escolhido fica guardado **por aparelho Cast**
+(pelo nome dele); aparelhos sem escolha própria usam o escolhido antes de ligar. Mudar de favorito durante a
+transmissão reenvia o vídeo a partir de onde a TV está. Na mesma lista, o interruptor "Modo DASH" (faixas separadas
+com manifesto, em vez de um só MP4). **VP9 vem em WebM** e vai sempre em DASH: o ficheiro de imagem é servido tal
+como está, em blocos de 4 MB da cache, e o manifesto usa os intervalos de init/Cues que o YouTube dá. AV1 vem em MP4
+e junta-se como o H.264.
 
 ## Configurar no GitHub
 
@@ -110,6 +117,8 @@ ficheiro nosso, não num conflito.
 ## Limites conhecidos
 
 - **Diretos** não são suportados: não têm `sidx`.
+- **4K / VP9 / AV1** dependem da TV: um Chromecast v2 só faz H.264 até 1080p30. Se a TV não aguentar o favorito, o
+  vídeo não arranca: escolhe outro na lista. VP9 HDR só é usado se não houver o mesmo em SDR.
 - **Sem notificação do Cast** por agora: com o targetSdk 34 das variantes do SmartTube, a notificação da biblioteca
   Cast 21.3 falharia no Android 14. A 21.4+ resolve, mas precisa de uma `androidx.core` mais recente do que a que o
   SmartTube impõe (1.9).
@@ -132,4 +141,6 @@ ficheiro nosso, não num conflito.
 - [ ] Vídeo seguinte (fim do vídeo e escolha manual) passa para a TV
 - [ ] Parar de transmitir: o telemóvel retoma no ponto onde a TV ia; a pasta da cache fica vazia
 - [ ] O mesmo numa Android TV / Google TV
-- [ ] Modo DASH (toque longo) nos dois aparelhos
+- [ ] Modo DASH (toque longo → interruptor) nos dois aparelhos
+- [ ] Favorito 2160p VP9 numa Android TV 4K: arranca, salta no tempo, capa diz "2160p… VP9 + AAC (DASH)"
+- [ ] Favoritos: criar, mudar o nome, apagar; cada aparelho lembra-se do seu

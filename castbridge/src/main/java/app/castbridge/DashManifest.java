@@ -12,15 +12,43 @@ final class DashManifest {
     private DashManifest() {
     }
 
+    /** Where the init segment and the index (sidx / WebM Cues) are in a track file */
+    static final class Ranges {
+        final long initEnd, indexStart, indexEnd;
+
+        Ranges(long initEnd, long indexStart, long indexEnd) {
+            this.initEnd = initEnd;
+            this.indexStart = indexStart;
+            this.indexEnd = indexEnd;
+        }
+
+        /** MP4 we parsed: init = ftyp+moov, then the sidx up to the first fragment */
+        static Ranges of(TrackIndex index) {
+            return new Ranges(index.init.length - 1, index.init.length, index.header.length - 1);
+        }
+
+        /** As YouTube gives them (WebM: init = EBML+Segment info+Tracks, index = Cues) */
+        static Ranges of(StreamCandidate c) {
+            return new Ranges(c.initEnd, c.indexStart, c.indexEnd);
+        }
+    }
+
     static String build(StreamCandidate video, TrackIndex videoIndex, String videoUrl,
                         StreamCandidate audio, TrackIndex audioIndex, String audioUrl, long durationMs) {
+        return build(video, Ranges.of(videoIndex), videoUrl, audio, Ranges.of(audioIndex), audioUrl, durationMs);
+    }
+
+    static String build(StreamCandidate video, Ranges videoRanges, String videoUrl,
+                        StreamCandidate audio, Ranges audioRanges, String audioUrl, long durationMs) {
+        String videoMime = video.isWebm() ? "video/webm" : "video/mp4";
         StringBuilder sb = new StringBuilder(2048);
         sb.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
         sb.append("<MPD xmlns=\"urn:mpeg:dash:schema:mpd:2011\" type=\"static\" profiles=\"urn:mpeg:dash:profile:isoff-on-demand:2011\"")
                 .append(" minBufferTime=\"PT2S\" mediaPresentationDuration=\"").append(duration(durationMs)).append("\">\n");
         sb.append(" <Period>\n");
 
-        sb.append("  <AdaptationSet contentType=\"video\" mimeType=\"video/mp4\" segmentAlignment=\"true\" startWithSAP=\"1\">\n");
+        sb.append("  <AdaptationSet contentType=\"video\" mimeType=\"").append(videoMime)
+                .append("\" segmentAlignment=\"true\" startWithSAP=\"1\">\n");
         sb.append("   <Representation id=\"v\" bandwidth=\"").append(Math.max(video.bitrate, 1)).append('"')
                 .append(" codecs=\"").append(orDefault(video.codecs(), "avc1.640028")).append('"')
                 .append(" width=\"").append(video.width).append("\" height=\"").append(video.height).append('"');
@@ -28,7 +56,7 @@ final class DashManifest {
             sb.append(" frameRate=\"").append(video.fps).append('"');
         }
         sb.append(">\n");
-        segmentBase(sb, videoIndex, videoUrl);
+        segmentBase(sb, videoRanges, videoUrl);
         sb.append("   </Representation>\n  </AdaptationSet>\n");
 
         sb.append("  <AdaptationSet contentType=\"audio\" mimeType=\"audio/mp4\" segmentAlignment=\"true\" startWithSAP=\"1\"");
@@ -43,17 +71,17 @@ final class DashManifest {
         }
         sb.append(">\n");
         sb.append("    <AudioChannelConfiguration schemeIdUri=\"urn:mpeg:dash:23003:3:audio_channel_configuration:2011\" value=\"2\"/>\n");
-        segmentBase(sb, audioIndex, audioUrl);
+        segmentBase(sb, audioRanges, audioUrl);
         sb.append("   </Representation>\n  </AdaptationSet>\n");
 
         sb.append(" </Period>\n</MPD>\n");
         return sb.toString();
     }
 
-    private static void segmentBase(StringBuilder sb, TrackIndex index, String url) {
-        int initEnd = index.init.length - 1;
-        long indexStart = index.init.length;
-        long indexEnd = index.header.length - 1;
+    private static void segmentBase(StringBuilder sb, Ranges ranges, String url) {
+        long initEnd = ranges.initEnd;
+        long indexStart = ranges.indexStart;
+        long indexEnd = ranges.indexEnd;
         sb.append("    <BaseURL>").append(escape(url)).append("</BaseURL>\n");
         sb.append("    <SegmentBase indexRange=\"").append(indexStart).append('-').append(indexEnd).append("\">\n");
         sb.append("     <Initialization range=\"0-").append(initEnd).append("\"/>\n");

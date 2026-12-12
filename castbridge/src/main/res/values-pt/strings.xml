@@ -12,4 +12,14 @@
     <string name="castbridge_stop">Parar de transmitir</string>
     <string name="castbridge_on_tv">Na TV: %1$s</string>
     <string name="castbridge_casting_to">A transmitir para %1$s</string>
+    <string name="castbridge_quality_title">Qualidade na TV</string>
+    <string name="castbridge_favorites">Favoritos</string>
+    <string name="castbridge_recommended">recomendado</string>
+    <string name="castbridge_new_favorite">Novo favorito…</string>
+    <string name="castbridge_resolution_codec">Resolução e codec</string>
+    <string name="castbridge_favorite_name">Nome do favorito (por ex. a TV)</string>
+    <string name="castbridge_rename_favorite">Mudar o nome de um favorito…</string>
+    <string name="castbridge_delete_favorite">Apagar um favorito…</string>
+    <string name="castbridge_dash_mode">Modo DASH (imagem e som separados)</string>
+    <string name="castbridge_next_device">próximo aparelho</string>
 </resources>

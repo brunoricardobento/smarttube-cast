@@ -53,13 +53,12 @@ public class CastController extends BasePlayerController implements CastBridge.L
     private CastPlayerUi mUi;
     private boolean mControlsShown;
     private long mRemotePositionMs = -1;
-    private String mSpecQuality;
 
     @Override
     public void onInit() {
         if (mUi == null) {
             mUi = new CastPlayerUi(getContext(), CastBridge.isAvailable(getContext()),
-                    v -> onCastButton(), v -> { toggleMode(); return true; });
+                    v -> onCastButton(), v -> { showQualityDialog(); return true; });
         }
         if (mBridge != null || !CastBridge.isAvailable(getContext())) {
             return;
@@ -173,21 +172,25 @@ public class CastController extends BasePlayerController implements CastBridge.L
         loadSpec(video, position, spec -> mBridge.requestCast(activity, spec));
     }
 
-    /** Long press: switches between one MP4 file and DASH (to test what the TV handles better) */
+    /** Long press: quality on the TV (favourites per device, MP4 / DASH) */
     @Override
     public void onButtonLongClicked(int buttonId, int buttonState) {
         if (buttonId == app.castbridge.R.id.action_cast) {
-            toggleMode();
+            showQualityDialog();
         }
     }
 
-    private void toggleMode() {
+    private void showQualityDialog() {
         if (mBridge == null) {
+            onInit();
+        }
+        Activity activity = getActivity();
+        if (mBridge == null || activity == null) {
+            message(app.castbridge.R.string.castbridge_unavailable);
             return;
         }
-        boolean toDash = mBridge.getMode() == StreamSession.Mode.MUXED_MP4;
-        mBridge.setMode(toDash ? StreamSession.Mode.DASH : StreamSession.Mode.MUXED_MP4);
-        message(toDash ? app.castbridge.R.string.castbridge_mode_dash : app.castbridge.R.string.castbridge_mode_mp4);
+        // A change re-sends the video being cast, from where the TV is
+        CastQualityDialog.show(activity, mBridge, getAppDialogPresenter(), () -> mBridge.recast());
     }
 
     // --- following the player while casting ---
@@ -319,6 +322,13 @@ public class CastController extends BasePlayerController implements CastBridge.L
     }
 
     @Override
+    public void onStreamsChosen(String quality) {
+        if (mUi != null) {
+            mUi.setQuality(quality);
+        }
+    }
+
+    @Override
     public void onCastError(String message) {
         MessageHelpers.showMessage(getContext(), getContext().getString(app.castbridge.R.string.castbridge_error, message));
     }
@@ -342,9 +352,6 @@ public class CastController extends BasePlayerController implements CastBridge.L
                     MediaSpec spec = buildSpec(video, info, positionMs);
                     if (spec != null) {
                         mCastVideoId = videoId;
-                        if (mUi != null) {
-                            mUi.setQuality(mSpecQuality);
-                        }
                         callback.onSpec(spec);
                     }
                 }, error -> onCastError(error.getMessage() != null ? error.getMessage() : error.toString()));
@@ -378,35 +385,17 @@ public class CastController extends BasePlayerController implements CastBridge.L
             }
         }
 
-        StreamPicker.Selection selection = StreamPicker.pick(adaptive, progressive);
-        if (selection.isEmpty()) {
+        // Something castable at all? (the streams are picked for the device's favourite when casting)
+        if (StreamPicker.pick(adaptive, progressive).isEmpty()) {
             message(app.castbridge.R.string.castbridge_no_stream);
             return null;
         }
-        mSpecQuality = qualityOf(selection);
 
         Map<String, String> headers = new HashMap<>();
         headers.put("User-Agent", DefaultHeaders.APP_USER_AGENT); // the same SmartTube's player sends
 
-        return new MediaSpec(video.videoId, selection, video.title, video.getAuthor(), imageFor(video),
+        return new MediaSpec(video.videoId, adaptive, progressive, video.title, video.getAuthor(), imageFor(video),
                 info.getMediaDurationMs(), Math.max(0, positionMs), headers);
-    }
-
-    /** What the TV gets, for the cover: "1080p30 H.264 + AAC" */
-    private String qualityOf(StreamPicker.Selection selection) {
-        String quality;
-        if (selection.video != null) {
-            quality = selection.video.height + "p" + (selection.video.fps > 0 ? selection.video.fps : "") + " H.264"
-                    + (selection.audio != null ? " + AAC" : "");
-        } else if (selection.progressive != null) {
-            quality = selection.progressive.height + "p MP4";
-        } else {
-            return null;
-        }
-        if (mBridge != null && mBridge.getMode() == StreamSession.Mode.DASH && selection.video != null) {
-            quality += " (DASH)";
-        }
-        return quality;
     }
 
     private static String imageFor(Video video) {
