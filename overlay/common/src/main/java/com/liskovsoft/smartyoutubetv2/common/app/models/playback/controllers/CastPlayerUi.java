@@ -386,9 +386,15 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
         image.setAlpha(0.4f);
         cover.addView(image, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
+        // Opaque panel: at the bottom in portrait, on the right in landscape; the rest of the screen stays for the
+        // suggestions (applyPanelLayout)
         LinearLayout label = new LinearLayout(context);
         label.setOrientation(LinearLayout.VERTICAL);
-        label.setGravity(Gravity.CENTER_HORIZONTAL);
+        label.setGravity(Gravity.CENTER);
+        label.setBackgroundColor(0xFF101010);
+        label.setClickable(true); // touches on the panel do not reach the rows behind it
+        int pad = dp(context, 16);
+        label.setPadding(pad, dp(context, 12), pad, dp(context, 12));
         ImageView icon = new ImageView(context);
         icon.setImageResource(app.castbridge.R.drawable.action_cast);
         icon.setColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN);
@@ -399,20 +405,19 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
         title.setMaxLines(2);
         title.setEllipsize(android.text.TextUtils.TruncateAt.END);
         title.setShadowLayer(4, 0, 1, Color.BLACK);
-        int titleWidth = Math.min(dp(context, 520), (int) (context.getResources().getDisplayMetrics().widthPixels * 0.9f));
-        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(titleWidth, ViewGroup.LayoutParams.WRAP_CONTENT);
-        tlp.bottomMargin = dp(context, 8);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tlp.bottomMargin = dp(context, 6);
         label.addView(title, tlp);
-        label.addView(icon, new LinearLayout.LayoutParams(dp(context, 56), dp(context, 56)));
+        label.addView(icon, new LinearLayout.LayoutParams(dp(context, 36), dp(context, 36)));
         TextView text = new TextView(context);
         text.setTextColor(Color.WHITE);
-        text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+        text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         text.setGravity(Gravity.CENTER);
         text.setShadowLayer(4, 0, 1, Color.BLACK);
         label.addView(text, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         TextView quality = new TextView(context);
         quality.setTextColor(0xFFDDDDDD);
-        quality.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        quality.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         quality.setGravity(Gravity.CENTER);
         quality.setShadowLayer(4, 0, 1, Color.BLACK);
         label.addView(quality, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -464,8 +469,9 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
                 }
             }
         });
-        int width = Math.min(dp(context, 420), (int) (context.getResources().getDisplayMetrics().widthPixels * 0.85f));
-        label.addView(seekBar, new LinearLayout.LayoutParams(width, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        slp.topMargin = dp(context, 4);
+        label.addView(seekBar, slp);
         TextView time = new TextView(context);
         time.setTextColor(0xFFDDDDDD);
         time.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
@@ -524,9 +530,11 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
         root.addView(cover, index, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         // The texts and buttons go on top of everything (the player's own touch handling would take the touches)
         int panelIndex = mFloatingButton != null && mFloatingButton.getParent() == root ? root.indexOfChild(mFloatingButton) : root.getChildCount();
-        root.addView(label, panelIndex, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+        root.addView(label, panelIndex, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
         mPanel = label;
+        mPanelPortrait = null;
+        applyPanelLayout(root.getHeight() >= root.getWidth());
         mTitle = title;
         mLike = like;
         mDislike = dislike;
@@ -557,6 +565,25 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
         button.setFocusable(false); // d-pad focus stays in SmartTube's rows
         button.setOnClickListener(onClick);
         return button;
+    }
+
+    private Boolean mPanelPortrait;
+
+    /** Portrait: full width at the bottom. Landscape: a column on the right, below the floating Cast button. */
+    private void applyPanelLayout(boolean portrait) {
+        if (mPanel == null || mRoot == null || (mPanelPortrait != null && mPanelPortrait == portrait)) {
+            return;
+        }
+        mPanelPortrait = portrait;
+        Context context = mPanel.getContext();
+        FrameLayout.LayoutParams lp;
+        if (portrait) {
+            lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
+        } else {
+            int width = Math.max(dp(context, 300), Math.round(Math.max(mRoot.getWidth(), mRoot.getHeight()) * 0.42f));
+            lp = new FrameLayout.LayoutParams(width, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END);
+        }
+        mPanel.setLayoutParams(lp);
     }
 
     /** One of SmartTube's icons by name (they are in the app module, out of reach at compile time) */
@@ -613,6 +640,7 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
             scanRows();
         }
         boolean portrait = mRoot.getHeight() > mRoot.getWidth();
+        applyPanelLayout(portrait);
         for (WeakReference<View> ref : mInfos) {
             View info = ref.get();
             float alpha = portrait ? 0f : 1f; // quality + clock: hidden in portrait, the buttons need the room
