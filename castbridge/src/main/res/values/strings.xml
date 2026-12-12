@@ -17,7 +17,7 @@
     <string name="castbridge_recommended">recommended</string>
     <string name="castbridge_new_favorite">New favourite (choose resolution)…</string>
     <string name="castbridge_resolution_codec">Resolution and codec</string>
-    <string name="castbridge_favorite_name">Favourite name (you can add the TV's name)</string>
+    <string name="castbridge_favorite_name">Favourite name (you can add the TV\'s name)</string>
     <string name="castbridge_rename_favorite">Rename a favourite…</string>
     <string name="castbridge_delete_favorite">Delete a favourite…</string>
     <string name="castbridge_dash_mode">DASH mode: on for Chromecast and Android TV · off only to send via DLNA</string>
