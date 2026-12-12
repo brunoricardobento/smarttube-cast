@@ -199,7 +199,15 @@ public final class CastBridge {
                 : sel.progressive != null ? sel.progressive.bitrate : 0;
         String stats = String.format(java.util.Locale.getDefault(), format,
                 s.bytesPerSec / 1e6, bits / 8e6, (int) Math.round(s.aheadSec));
-        return mCommands > 0 ? stats + " · cmd " + mCommands : stats;
+        return stats; // (mCommands: kept for debugging, no longer shown)
+    }
+
+    /** Sends the current video again from positionMs (repeat one) */
+    public void recastFrom(long positionMs) {
+        MediaSpec spec = mCurrentSpec;
+        if (spec != null && isConnected()) {
+            cast(spec.startingAt(positionMs));
+        }
     }
 
     /** Sends the current video again (new quality favourite or mode), from where the TV is */
@@ -469,6 +477,42 @@ public final class CastBridge {
     }
 
     /** delta in 0..1 steps, e.g. 0.05 */
+    /** Playback speed on the TV (the Chromecast takes 0.5 to 2) */
+    public void setPlaybackRate(double rate) {
+        RemoteMediaClient c = getClient();
+        if (c != null) {
+            mCommands++;
+            c.setPlaybackRate(Math.max(0.5, Math.min(2.0, rate)));
+        }
+    }
+
+    public double getPlaybackRate() {
+        RemoteMediaClient c = getClient();
+        MediaStatus status = c != null ? c.getMediaStatus() : null;
+        return status != null && status.getPlaybackRate() > 0 ? status.getPlaybackRate() : 1.0;
+    }
+
+    public boolean isMuted() {
+        CastSession s = currentSession();
+        try {
+            return s != null && s.isMute();
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public void setMuted(boolean muted) {
+        CastSession s = currentSession();
+        if (s == null) {
+            return;
+        }
+        try {
+            s.setMute(muted);
+        } catch (Exception e) {
+            Log.w(TAG, "Mute: " + e);
+        }
+    }
+
     /** @return the TV's new volume (0..1), or -1 when not casting */
     public double adjustVolume(double delta) {
         CastSession s = currentSession();

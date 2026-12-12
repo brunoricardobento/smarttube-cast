@@ -31,4 +31,11 @@
     <string name="castbridge_captions">Subtitles on the TV</string>
     <string name="castbridge_captions_off">Off</string>
     <string name="castbridge_no_captions">This video has no subtitles</string>
+    <string name="castbridge_more">More</string>
+    <string name="castbridge_speed">Speed on the TV: %1$s</string>
+    <string name="castbridge_mute_tv">Mute the TV</string>
+    <string name="castbridge_unmute_tv">Unmute the TV</string>
+    <string name="castbridge_sponsorblock_on">SponsorBlock on the TV: on (tap to turn off)</string>
+    <string name="castbridge_sponsorblock_off">SponsorBlock on the TV: off (tap to turn on)</string>
+    <string name="castbridge_skipped">Skipped: %1$s</string>
 </resources>

@@ -109,6 +109,30 @@ public class CastController extends BasePlayerController implements CastBridge.L
                 public void captions() {
                     showCaptionsDialog();
                 }
+
+                @Override
+                public void previous() {
+                    if (getMainController() != null) {
+                        getMainController().onPreviousClicked(); // SmartTube opens it, onVideoLoaded sends it to the TV
+                    }
+                }
+
+                @Override
+                public void next() {
+                    if (getMainController() != null) {
+                        getMainController().onNextClicked();
+                    }
+                }
+
+                @Override
+                public void subscribe() {
+                    clickPlayerButton(com.liskovsoft.smartyoutubetv2.common.R.id.action_subscribe);
+                }
+
+                @Override
+                public void more() {
+                    showMoreDialog();
+                }
             });
         }
         if (mBridge != null || !CastBridge.isAvailable(getContext())) {
@@ -247,8 +271,172 @@ public class CastController extends BasePlayerController implements CastBridge.L
     private void updateThumbs() {
         PlaybackView player = getPlayer();
         if (player != null && mUi != null) {
+            mUi.setSubscribed(player.getButtonState(com.liskovsoft.smartyoutubetv2.common.R.id.action_subscribe) == PlayerUI.BUTTON_ON);
             mUi.setThumbs(player.getButtonState(com.liskovsoft.smartyoutubetv2.common.R.id.action_thumbs_up) == PlayerUI.BUTTON_ON,
                     player.getButtonState(com.liskovsoft.smartyoutubetv2.common.R.id.action_thumbs_down) == PlayerUI.BUTTON_ON);
+        }
+    }
+
+    // --- ⋯: the rest of SmartTube's player buttons that make sense while casting ---
+
+    private static final double[] SPEEDS = {0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0};
+
+    private void showMoreDialog() {
+        if (mBridge == null) {
+            return;
+        }
+        AppDialogPresenter dialog = getAppDialogPresenter();
+        android.content.Context c = getContext();
+        dialog.appendSingleButton(UiOptionItem.from(c.getString(app.castbridge.R.string.castbridge_speed,
+                speedLabel(mBridge.getPlaybackRate())), option -> {
+                    dialog.closeDialog();
+                    showSpeedDialog();
+                }));
+        // SmartTube's own playback mode list (repeat one / all / pause after each video...): applied when the TV ends
+        dialog.appendSingleButton(UiOptionItem.from(c.getString(com.liskovsoft.smartyoutubetv2.common.R.string.action_repeat_mode), option -> {
+            dialog.closeDialog();
+            longClickPlayerButton(com.liskovsoft.smartyoutubetv2.common.R.id.action_repeat);
+        }));
+        boolean muted = mBridge.isMuted();
+        dialog.appendSingleButton(UiOptionItem.from(c.getString(muted ? app.castbridge.R.string.castbridge_unmute_tv
+                : app.castbridge.R.string.castbridge_mute_tv), option -> {
+                    dialog.closeDialog();
+                    mBridge.setMuted(!muted);
+                }));
+        boolean sponsorOn = isSponsorBlockOn(getVideo());
+        dialog.appendSingleButton(UiOptionItem.from(c.getString(sponsorOn ? app.castbridge.R.string.castbridge_sponsorblock_on
+                : app.castbridge.R.string.castbridge_sponsorblock_off), option -> {
+                    dialog.closeDialog();
+                    getSponsorBlockData().setSponsorBlockEnabled(!sponsorOn);
+                    Video video = getVideo();
+                    if (video != null) {
+                        getSponsorBlockData().stopExcludingChannel(video.channelId);
+                    }
+                    mSegmentsVideoId = null; // fetched again (or cleared) at the next progress tick
+                }));
+        moreButton(dialog, com.liskovsoft.smartyoutubetv2.common.R.string.action_playlist_add, com.liskovsoft.smartyoutubetv2.common.R.id.action_playlist_add);
+        moreButton(dialog, com.liskovsoft.smartyoutubetv2.common.R.string.action_video_info, com.liskovsoft.smartyoutubetv2.common.R.id.action_info);
+        moreButton(dialog, com.liskovsoft.smartyoutubetv2.common.R.string.action_playback_queue, com.liskovsoft.smartyoutubetv2.common.R.id.action_playback_queue);
+        moreButton(dialog, com.liskovsoft.smartyoutubetv2.common.R.string.share_link, com.liskovsoft.smartyoutubetv2.common.R.id.action_share);
+        moreButton(dialog, com.liskovsoft.smartyoutubetv2.common.R.string.action_search, com.liskovsoft.smartyoutubetv2.common.R.id.action_search);
+        if (CastFormatFallback.sLastReport != null) {
+            dialog.appendSingleButton(UiOptionItem.from(c.getString(app.castbridge.R.string.castbridge_report), option -> {
+                dialog.closeDialog();
+                CastQualityDialog.showReport(getActivity(), null);
+            }));
+        }
+        dialog.showDialog(c.getString(app.castbridge.R.string.castbridge_more));
+    }
+
+    private void moreButton(AppDialogPresenter dialog, int titleRes, int buttonId) {
+        dialog.appendSingleButton(UiOptionItem.from(getContext().getString(titleRes), option -> {
+            dialog.closeDialog();
+            clickPlayerButton(buttonId);
+        }));
+    }
+
+    private void showSpeedDialog() {
+        AppDialogPresenter dialog = getAppDialogPresenter();
+        double current = mBridge.getPlaybackRate();
+        for (double speed : SPEEDS) {
+            boolean selected = Math.abs(speed - current) < 0.01;
+            dialog.appendSingleButton(UiOptionItem.from((selected ? "✓ " : "") + speedLabel(speed), option -> {
+                dialog.closeDialog();
+                mBridge.setPlaybackRate(speed);
+            }));
+        }
+        dialog.showDialog(getContext().getString(com.liskovsoft.smartyoutubetv2.common.R.string.action_video_speed));
+    }
+
+    private static String speedLabel(double speed) {
+        return (speed == Math.rint(speed) ? String.valueOf((int) speed) : String.valueOf(speed)).replace('.', ',') + "×";
+    }
+
+    private void longClickPlayerButton(int buttonId) {
+        PlaybackView player = getPlayer();
+        if (player != null && getMainController() != null) {
+            getMainController().onButtonLongClicked(buttonId, player.getButtonState(buttonId));
+        }
+    }
+
+    // --- SponsorBlock on the TV (SmartTube's own watcher moves the paused phone player, not the TV) ---
+
+    private String mSegmentsVideoId;
+    private List<com.liskovsoft.mediaserviceinterfaces.data.SponsorSegment> mSponsorSegments;
+    private Disposable mSegmentsAction;
+
+    private com.liskovsoft.smartyoutubetv2.common.prefs.SponsorBlockData getSponsorBlockData() {
+        return com.liskovsoft.smartyoutubetv2.common.prefs.SponsorBlockData.instance(getContext());
+    }
+
+    private boolean isSponsorBlockOn(Video video) {
+        com.liskovsoft.smartyoutubetv2.common.prefs.SponsorBlockData data = getSponsorBlockData();
+        return data.isSponsorBlockEnabled() && video != null && !video.isLive
+                && (video.channelId == null || !data.isChannelExcluded(video.channelId))
+                && !data.getEnabledCategories().isEmpty();
+    }
+
+    /** Once per video on the TV: SmartTube's segments for its enabled categories */
+    private void updateSegments() {
+        String videoId = mCastVideoId;
+        if (videoId == null || videoId.equals(mSegmentsVideoId)) {
+            return;
+        }
+        mSegmentsVideoId = videoId;
+        mSponsorSegments = null;
+        if (mSegmentsAction != null) {
+            mSegmentsAction.dispose();
+            mSegmentsAction = null;
+        }
+        if (mUi != null) {
+            mUi.setSegments(null);
+        }
+        Video video = getVideo();
+        if (!isSponsorBlockOn(video)) {
+            return;
+        }
+        mSegmentsAction = com.liskovsoft.youtubeapi.service.YouTubeServiceManager.instance().getMediaItemService()
+                .getSponsorSegmentsObserve(videoId, getSponsorBlockData().getEnabledCategories())
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(segments -> {
+                    if (!videoId.equals(mSegmentsVideoId)) {
+                        return;
+                    }
+                    mSponsorSegments = new ArrayList<>(segments);
+                    List<CastPlayerUi.Segment> painted = new ArrayList<>();
+                    for (com.liskovsoft.mediaserviceinterfaces.data.SponsorSegment seg : segments) {
+                        Integer color = getSponsorBlockData().getColorRes(seg.getCategory());
+                        painted.add(new CastPlayerUi.Segment(seg.getStartMs(), seg.getEndMs(), color != null
+                                ? androidx.core.content.ContextCompat.getColor(getContext(), color) : 0xFF00D400));
+                    }
+                    if (mUi != null) {
+                        mUi.setSegments(painted);
+                    }
+                }, error -> { /* nothing to skip in this video */ });
+    }
+
+    /** The TV is inside a segment to skip: send it to the end (once per segment, so seeking back into it stays) */
+    private void skipSegments(long positionMs) {
+        List<com.liskovsoft.mediaserviceinterfaces.data.SponsorSegment> segments = mSponsorSegments;
+        if (segments == null || mBridge == null) {
+            return;
+        }
+        for (com.liskovsoft.mediaserviceinterfaces.data.SponsorSegment seg : new ArrayList<>(segments)) {
+            if (positionMs >= seg.getStartMs() && positionMs < seg.getEndMs() - 1000) {
+                int action = getSponsorBlockData().getAction(seg.getCategory());
+                if (action == com.liskovsoft.smartyoutubetv2.common.prefs.SponsorBlockData.ACTION_DO_NOTHING) {
+                    continue;
+                }
+                segments.remove(seg);
+                mBridge.seekTo(seg.getEndMs());
+                if (action != com.liskovsoft.smartyoutubetv2.common.prefs.SponsorBlockData.ACTION_SKIP_ONLY) {
+                    Integer name = getSponsorBlockData().getLocalizedRes(seg.getCategory());
+                    MessageHelpers.showMessage(getContext(), getContext().getString(app.castbridge.R.string.castbridge_skipped,
+                            name != null ? getContext().getString(name) : seg.getCategory()));
+                }
+                return;
+            }
         }
     }
 
@@ -397,6 +585,12 @@ public class CastController extends BasePlayerController implements CastBridge.L
     public void onCastDisconnected(long lastPositionMs) {
         mCasting = false;
         mCastVideoId = null;
+        mSegmentsVideoId = null;
+        mSponsorSegments = null;
+        if (mSegmentsAction != null) {
+            mSegmentsAction.dispose();
+            mSegmentsAction = null;
+        }
         if (mUi != null) {
             mUi.setCasting(false, null, null);
         }
@@ -407,7 +601,21 @@ public class CastController extends BasePlayerController implements CastBridge.L
 
     @Override
     public void onRemoteFinished() {
-        if (getPlayer() != null) {
+        if (getPlayer() == null || getMainController() == null) {
+            return;
+        }
+        // SmartTube's playback mode, applied to the TV
+        int mode = com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData.instance(getContext()).getPlaybackMode();
+        Video video = getVideo();
+        if (mode == com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants.PLAYBACK_MODE_ONE && mBridge != null) {
+            mSegmentsVideoId = null; // skip the segments again
+            mBridge.recastFrom(0);
+        } else if (mode == com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants.PLAYBACK_MODE_PAUSE) {
+            // stop after each video: the TV stays on its last frame
+        } else if (mode == com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants.PLAYBACK_MODE_REVERSE_LIST
+                && video != null && (video.hasPlaylist() || video.belongsToChannelUploads() || video.belongsToChannel())) {
+            getMainController().onPreviousClicked();
+        } else {
             getMainController().onNextClicked();
         }
     }
@@ -419,6 +627,10 @@ public class CastController extends BasePlayerController implements CastBridge.L
         }
         mRemotePositionMs = positionMs;
         mRemotePlaying = playing;
+        updateSegments();
+        if (playing) {
+            skipSegments(positionMs);
+        }
         if (mUi != null) {
             mUi.setRemoteState(playing, positionMs, durationMs);
             updateThumbs();

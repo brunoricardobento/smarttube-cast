@@ -88,9 +88,86 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
 
         /** CC: subtitles on the TV */
         void captions();
+
+        void previous();
+
+        void next();
+
+        void subscribe();
+
+        /** ⋯: everything else */
+        void more();
     }
 
     private TextView mTitle;
+    private ImageView mSubscribe;
+    private boolean mSubscribed;
+    private SegmentsView mSegments;
+    private List<Segment> mSegmentList = new ArrayList<>();
+
+    /** A part of the video painted on the progress bar (SponsorBlock), in ms */
+    static final class Segment {
+        final long startMs;
+        final long endMs;
+        final int color;
+
+        Segment(long startMs, long endMs, int color) {
+            this.startMs = startMs;
+            this.endMs = endMs;
+            this.color = color;
+        }
+    }
+
+    /** The coloured segments right above the progress bar */
+    private static final class SegmentsView extends View {
+        private final android.graphics.Paint mPaint = new android.graphics.Paint();
+        private List<Segment> mList = new ArrayList<>();
+        private long mDurationMs;
+
+        SegmentsView(Context context) {
+            super(context);
+        }
+
+        void set(List<Segment> list, long durationMs) {
+            mList = list != null ? list : new ArrayList<>();
+            mDurationMs = durationMs;
+            invalidate();
+        }
+
+        @Override
+        protected void onDraw(android.graphics.Canvas canvas) {
+            if (mDurationMs <= 0 || mList.isEmpty()) {
+                return;
+            }
+            float width = getWidth();
+            for (Segment s : mList) {
+                mPaint.setColor(s.color);
+                float left = width * s.startMs / mDurationMs;
+                float right = Math.max(left + 2, width * s.endMs / mDurationMs);
+                canvas.drawRect(left, 0, Math.min(width, right), getHeight(), mPaint);
+            }
+        }
+    }
+
+    void setSegments(List<Segment> segments) {
+        mSegmentList = segments != null ? segments : new ArrayList<>();
+        if (mSegments != null) {
+            mSegments.set(mSegmentList, mRemoteDurationMs);
+        }
+    }
+
+    void setSubscribed(boolean subscribed) {
+        if (subscribed != mSubscribed) {
+            mSubscribed = subscribed;
+            tintSubscribe();
+        }
+    }
+
+    private void tintSubscribe() {
+        if (mSubscribe != null) {
+            mSubscribe.setColorFilter(mSubscribed ? 0xFF4FC3F7 : Color.WHITE, PorterDuff.Mode.SRC_IN);
+        }
+    }
     private TextView mCc;
     private boolean mCaptionsOn;
     private ImageView mLike;
@@ -217,6 +294,9 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
     void setRemoteState(boolean playing, long positionMs, long durationMs) {
         mRemotePlaying = playing;
         mRemotePositionMs = positionMs;
+        if (durationMs != mRemoteDurationMs && mSegments != null) {
+            mSegments.set(mSegmentList, durationMs);
+        }
         mRemoteDurationMs = durationMs;
         updateRemote();
     }
@@ -302,6 +382,8 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
         mPanel = null;
         mTitle = null;
         mCc = null;
+        mSubscribe = null;
+        mSegments = null;
         mLike = null;
         mDislike = null;
         mPlayPause = null;
@@ -444,12 +526,14 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
         quality.setShadowLayer(4, 0, 1, Color.BLACK);
         label.addView(quality, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        // The TV's controls: -10 s, play / pause, +10 s, then its progress bar and time
-        LinearLayout buttons = new LinearLayout(context);
-        buttons.setOrientation(LinearLayout.HORIZONTAL);
-        buttons.setGravity(Gravity.CENTER);
-        int big = dp(context, 64);
-        ImageView back = remoteButton(context, android.R.drawable.ic_media_rew, v -> skip(-10_000));
+        // The TV's controls: previous, -N s, play / pause, +N s, next (N = SmartTube's seek interval)
+        LinearLayout buttons = evenRow(context);
+        ImageView previous = remoteButton(context, android.R.drawable.ic_media_previous, v -> {
+            if (mRemote != null) {
+                mRemote.previous();
+            }
+        });
+        ImageView back = remoteButton(context, android.R.drawable.ic_media_rew, v -> skip(-seekStepMs(v.getContext())));
         ImageView playPause = remoteButton(context, android.R.drawable.ic_media_play, v -> {
             if (mRemote != null) {
                 mRemotePlaying = !mRemotePlaying; // answer the touch now, the TV confirms within a second
@@ -457,16 +541,33 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
                 mRemote.playPause();
             }
         });
-        ImageView forward = remoteButton(context, android.R.drawable.ic_media_ff, v -> skip(10_000));
-        buttons.addView(back, new LinearLayout.LayoutParams(big, big));
-        buttons.addView(playPause, new LinearLayout.LayoutParams(big, big));
-        buttons.addView(forward, new LinearLayout.LayoutParams(big, big));
-        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        blp.topMargin = dp(context, 8);
+        ImageView forward = remoteButton(context, android.R.drawable.ic_media_ff, v -> skip(seekStepMs(v.getContext())));
+        ImageView next = remoteButton(context, android.R.drawable.ic_media_next, v -> {
+            if (mRemote != null) {
+                mRemote.next();
+            }
+        });
+        int big = dp(context, 56);
+        addCell(buttons, previous, big, big);
+        addCell(buttons, back, big, big);
+        addCell(buttons, playPause, big, big);
+        addCell(buttons, forward, big, big);
+        addCell(buttons, next, big, big);
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        blp.topMargin = dp(context, 6);
         label.addView(buttons, blp);
 
+        // Progress bar, with SponsorBlock segments painted right above it
+        SegmentsView segments = new SegmentsView(context);
+        LinearLayout.LayoutParams sglp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(context, 4));
+        sglp.topMargin = dp(context, 4);
+        int thumb = dp(context, 16); // SeekBar's own side padding: the segments line up with its track
+        sglp.leftMargin = thumb;
+        sglp.rightMargin = thumb;
+        label.addView(segments, sglp);
         SeekBar seekBar = new SeekBar(context);
         seekBar.setFocusable(false);
+        seekBar.setPadding(thumb, seekBar.getPaddingTop(), thumb, seekBar.getPaddingBottom());
         seekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
@@ -491,20 +592,15 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
                 }
             }
         });
-        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        slp.topMargin = dp(context, 4);
-        label.addView(seekBar, slp);
+        label.addView(seekBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         TextView time = new TextView(context);
         time.setTextColor(0xFFDDDDDD);
         time.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        time.setShadowLayer(4, 0, 1, Color.BLACK);
         label.addView(time, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        // Like, dislike, channel (SmartTube's own actions) and HQ (the cast quality list)
-        LinearLayout extras = new LinearLayout(context);
-        extras.setOrientation(LinearLayout.HORIZONTAL);
-        extras.setGravity(Gravity.CENTER);
-        int small = dp(context, 56);
+        // Like, dislike, subscribe, channel (SmartTube's own actions), CC, HQ and ⋯ (everything else)
+        LinearLayout extras = evenRow(context);
+        int small = dp(context, 44);
         ImageView like = remoteButton(context, drawable(context, "lb_ic_thumb_up", android.R.drawable.btn_star_big_off), v -> {
             if (mRemote != null) {
                 mRemote.like();
@@ -515,50 +611,44 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
                 mRemote.dislike();
             }
         });
+        ImageView subscribe = remoteButton(context, drawable(context, "action_subscribe", android.R.drawable.ic_menu_add), v -> {
+            if (mRemote != null) {
+                mRemote.subscribe();
+            }
+        });
         ImageView channel = remoteButton(context, drawable(context, "action_channel", android.R.drawable.ic_menu_myplaces), v -> {
             if (mRemote != null) {
                 mRemote.channel();
             }
         });
-        TextView hq = new TextView(context);
-        hq.setText("HQ");
-        hq.setTextColor(Color.WHITE);
-        hq.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        hq.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        hq.setGravity(Gravity.CENTER);
-        android.graphics.drawable.GradientDrawable box = new android.graphics.drawable.GradientDrawable();
-        box.setStroke(dp(context, 2), Color.WHITE);
-        box.setCornerRadius(dp(context, 5));
-        hq.setBackground(box);
-        hq.setFocusable(false);
-        hq.setOnClickListener(v -> {
-            if (mRemote != null) {
-                mRemote.quality();
-            }
-        });
-        extras.addView(like, new LinearLayout.LayoutParams(small, small));
-        extras.addView(dislike, new LinearLayout.LayoutParams(small, small));
-        extras.addView(channel, new LinearLayout.LayoutParams(small, small));
-        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(dp(context, 44), dp(context, 32));
-        hlp.leftMargin = dp(context, 12);
-        extras.addView(hq, hlp);
-        TextView cc = new TextView(context);
-        cc.setText("CC");
-        cc.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        cc.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        cc.setGravity(Gravity.CENTER);
-        cc.setFocusable(false);
-        cc.setOnClickListener(v -> {
+        TextView cc = boxButton(context, "CC", v -> {
             if (mRemote != null) {
                 mRemote.captions();
             }
         });
-        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(dp(context, 44), dp(context, 32));
-        clp.leftMargin = dp(context, 12);
-        extras.addView(cc, clp);
-        LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        elp.topMargin = dp(context, 6);
+        TextView hq = boxButton(context, "HQ", v -> {
+            if (mRemote != null) {
+                mRemote.quality();
+            }
+        });
+        TextView more = boxButton(context, "•••", v -> {
+            if (mRemote != null) {
+                mRemote.more();
+            }
+        });
+        more.setBackground(null);
+        addCell(extras, like, small, small);
+        addCell(extras, dislike, small, small);
+        addCell(extras, subscribe, small, small);
+        addCell(extras, channel, small, small);
+        addCell(extras, cc, dp(context, 40), dp(context, 30));
+        addCell(extras, hq, dp(context, 40), dp(context, 30));
+        addCell(extras, more, dp(context, 44), dp(context, 30));
+        LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        elp.topMargin = dp(context, 4);
         label.addView(extras, elp);
+        mSubscribe = subscribe;
+        mSegments = segments;
 
         // Right above the video surface: subtitles, controls and suggestions stay on top
         View surface = findByName(root, "surface_root");
@@ -574,6 +664,8 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
         mTitle = title;
         mCc = cc;
         tintCaptions();
+        tintSubscribe();
+        mSegments.set(mSegmentList, mRemoteDurationMs);
         mLike = like;
         mDislike = dislike;
         setVideoTitle(mVideoTitle);
@@ -594,7 +686,7 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
         button.setImageResource(icon);
         button.setColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN);
         button.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-        int pad = dp(context, 12);
+        int pad = dp(context, 10);
         button.setPadding(pad, pad, pad, pad);
         TypedValue ripple = new TypedValue();
         if (context.getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, ripple, true)) {
@@ -628,6 +720,47 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
     private static int drawable(Context context, String name, int fallback) {
         int id = context.getResources().getIdentifier(name, "drawable", context.getPackageName());
         return id != 0 ? id : fallback;
+    }
+
+    /** SmartTube's seek interval (Player settings), 10 s if unset */
+    private static long seekStepMs(Context context) {
+        try {
+            int ms = com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData.instance(context).getSeekIncrementMs();
+            return ms > 0 ? ms : 10_000;
+        } catch (RuntimeException e) {
+            return 10_000;
+        }
+    }
+
+    /** A row whose cells share the width: it always fits, portrait or landscape */
+    private static LinearLayout evenRow(Context context) {
+        LinearLayout row = new LinearLayout(context);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER);
+        return row;
+    }
+
+    private static void addCell(LinearLayout row, View child, int width, int height) {
+        FrameLayout cell = new FrameLayout(row.getContext());
+        cell.addView(child, new FrameLayout.LayoutParams(width, height, Gravity.CENTER));
+        row.addView(cell, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+    }
+
+    /** A boxed text button (CC, HQ) */
+    private TextView boxButton(Context context, String text, View.OnClickListener onClick) {
+        TextView button = new TextView(context);
+        button.setText(text);
+        button.setTextColor(Color.WHITE);
+        button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        button.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        button.setGravity(Gravity.CENTER);
+        android.graphics.drawable.GradientDrawable box = new android.graphics.drawable.GradientDrawable();
+        box.setStroke(dp(context, 2), Color.WHITE);
+        box.setCornerRadius(dp(context, 5));
+        button.setBackground(box);
+        button.setFocusable(false);
+        button.setOnClickListener(onClick);
+        return button;
     }
 
     private void skip(long deltaMs) {
