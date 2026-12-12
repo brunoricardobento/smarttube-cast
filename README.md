@@ -109,6 +109,13 @@ ficheiro nosso, não num conflito.
 - O SmartTube passa a usar `androidx.media` 1.6.0 (pedida pela biblioteca Cast) em vez de 1.2.0: confirmar que o
   leitor normal continua bem.
 
+## Por fazer
+
+- **Barras do sistema visíveis por defeito no telemóvel:** em telemóveis e tablets, a opção do SmartTube "Modo de
+  ecrã completo (sem barras do sistema)" (*Definições → Interface de utilizador*) deve vir desligada, para a barra do
+  Android (voltar, início, recentes) ficar sempre visível. Fazer no nosso módulo, sem tocar no código oficial nem
+  acrescentar linhas ao patch; na TV fica como está.
+
 ## Testar
 
 - [x] Compila (GitHub Actions)
