@@ -71,8 +71,9 @@ cat >> "$SRC/smarttubetv/build.gradle" <<'EOF'
 // smarttube-cast: own app id, installs next to the official SmartTube
 android.productFlavors.ststable.applicationIdSuffix = '.cast'
 android.productFlavors.stbeta.applicationIdSuffix = '.cast'
-android.defaultConfig.versionNameSuffix = '-cast'
 EOF
+# Version name (and APK file name) carry the build number when there is one: 32.93-cast.8
+echo "android.defaultConfig.versionNameSuffix = '-cast${BUILD_NUMBER:+.$BUILD_NUMBER}'" >> "$SRC/smarttubetv/build.gradle"
 for strings in "$SRC/smarttubetv/src/ststable/res/values/strings.xml" "$SRC/smarttubetv/src/stbeta/res/values/strings.xml"; do
     [ -f "$strings" ] && sed -i.bak -E 's#(name="app_name"><!\[CDATA\[)([^]]*)(\]\]>)#\1\2 Cast\3#' "$strings" && rm -f "$strings.bak" || true
 done
