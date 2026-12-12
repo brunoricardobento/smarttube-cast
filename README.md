@@ -105,7 +105,7 @@ ficheiro nosso, não num conflito.
 
 ## Testar
 
-- [ ] Compila (GitHub Actions)
+- [x] Compila (GitHub Actions)
 - [ ] Login e recomendações funcionam na app compilada
 - [ ] O botão aparece no leitor, abre a lista de dispositivos e liga ao Chromecast v2
 - [ ] O vídeo começa na TV a partir do ponto onde estava no telemóvel
