@@ -169,7 +169,8 @@ diagnostic report (what YouTube gave each client) is technical and stays in Engl
 - [x] During the cast the phone's video is covered by the thumbnail (no changing images)
 - [x] The video starts on the TV from the point where it was on the phone
 - [x] Pause, resume, seek forward and back
-- [ ] A big jump, close to the end of the video
+- [x] A big jump, close to the end of the video (26-minute video: ~2-3 s to resume, then the next video in
+  the queue starts on its own)
 - [x] Volume with the phone's keys
 - [x] Next video (end of the video and manual choice) goes to the TV
 - [x] Stop casting: the phone resumes from the point the TV had reached
