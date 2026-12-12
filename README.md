@@ -31,10 +31,10 @@ app se instalar **ao lado** do SmartTube oficial em vez de o substituir. Ao nome
 
 ## Como funciona
 
-1. **Escolher os fluxos.** Da lista de formatos que o SmartTube já recebeu, escolhe a imagem pelo favorito de
+1. **Escolher os fluxos.** Da lista de formatos que o SmartTube já recebeu, escolhe a imagem pela qualidade escolhida para
    qualidade do aparelho ligado (por defeito "Chromecast v2": H.264 até 1080p a 30 fps, ou 720p60 em vídeos a 60 fps, que no YouTube só têm 720p/1080p a 60; também H.264 1080p60 ou
    AV1 1080p60) e
-   som AAC (de preferência o itag 140, na língua original). Se o vídeo não tiver o codec do favorito, usa H.264. Sem par adaptativo, recorre ao ficheiro único de baixa
+   som AAC (de preferência o itag 140, na língua original). Só H.264. Sem par adaptativo, recorre ao ficheiro único de baixa
    qualidade (itag 18). Formatos SABR não têm endereço direto e ficam de fora.
 2. **Índice.** Descarrega só o início de cada faixa (ftyp + moov + sidx: alguns KB). O `sidx` diz onde começa cada
    fragmento e quanto dura.
@@ -71,14 +71,12 @@ app se instalar **ao lado** do SmartTube oficial em vez de o substituir. Ao nome
 As versões de teste (sem chave própria nos segredos) são assinadas com `scripts/debug.keystore`, uma chave de
 depuração fixa e pública: cada APK novo instala por cima do anterior, sem perder login nem definições.
 
-**Toque longo no botão: qualidade na TV.** Lista de favoritos (o "Chromecast v2" a azul, recomendado, e os teus),
-cada um com nome, resolução máxima, fps e codec, todos como botões diretos (o atual com ✓). "Novo favorito…" escolhe resolução e codec e pede um nome (vem o do
-aparelho ligado); também se podem mudar de nome e apagar. O favorito escolhido fica guardado **por aparelho Cast**
-(pelo nome dele); aparelhos sem escolha própria usam o escolhido antes de ligar. Mudar de favorito durante a
-transmissão reenvia o vídeo a partir de onde a TV está. Na mesma lista, o interruptor "Modo DASH" (faixas separadas
-com manifesto), **ligado por defeito**: no Chromecast o MP4 único engasga e o DASH não. Desligar só para DLNA. **VP9 vem em WebM** e vai sempre em DASH: o ficheiro de imagem é servido tal
-como está, em blocos de 4 MB da cache, e o manifesto usa os intervalos de init/Cues que o YouTube dá. AV1 vem em MP4
-e junta-se como o H.264.
+**Qualidade na TV** (botão do painel, que mostra a resolução em uso, p. ex. "1080p60"; ou toque longo no botão
+Transmitir). O interruptor do modo DASH e quatro resoluções H.264, as únicas vistas a funcionar: 720p30, 720p60,
+"1080p30 ou 720p60" (Chromecast v2, recomendado, a azul) e 1080p60; a atual com ✓. A escolha fica guardada **por
+aparelho Cast** (pelo nome). Na primeira transmissão para um aparelho novo pergunta uma vez, antes de enviar o vídeo;
+fechar sem escolher fica no recomendado. Mudar durante o cast reenvia o vídeo do ponto onde a TV está. O diagnóstico
+(o que o YouTube deu a cada cliente) já não está em menu nenhum: abre-se sozinho quando a TV fica pelos 360p.
 
 ## Configurar no GitHub
 
@@ -152,6 +150,6 @@ ficheiro nosso, não num conflito.
 - [ ] Vídeo seguinte (fim do vídeo e escolha manual) passa para a TV
 - [ ] Parar de transmitir: o telemóvel retoma no ponto onde a TV ia; a pasta da cache fica vazia
 - [ ] O mesmo numa Android TV / Google TV
-- [ ] Modo DASH (toque longo → interruptor) nos dois aparelhos
+- [x] Modo DASH ligado por defeito: sem engasgos no Chromecast
 - [x] Android TV 4K (Chromecast com Google TV, DIGI R2A): 1080p60 H.264 e AV1 funcionam; acima de 1080p o YouTube não dá
-- [ ] Favoritos: criar, mudar o nome, apagar; cada aparelho lembra-se do seu
+- [ ] Pergunta da qualidade na primeira ligação a um aparelho novo; cada aparelho lembra-se da sua

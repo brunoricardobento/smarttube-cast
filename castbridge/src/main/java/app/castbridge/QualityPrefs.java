@@ -7,14 +7,11 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.UUID;
 
 /**
- * The quality favourites and which one each Cast device uses (remembered by the device's name). Unknown devices get
- * the built-in Chromecast v2 one.
+ * The quality each Cast device uses (one of QualityPreset.choices(), remembered by the device's name). Unknown devices
+ * get the Chromecast v2 one.
  */
 public final class QualityPrefs {
     private static final String PREFS = "castbridge_quality";
@@ -50,74 +47,43 @@ public final class QualityPrefs {
         mPrefs.edit().putString(KEY_CAPTIONS, language != null ? language : "").apply();
     }
 
-    /** The built-in one first, then the user's in the order they were made */
-    public synchronized List<QualityPreset> list() {
-        List<QualityPreset> list = new ArrayList<>();
-        list.add(QualityPreset.builtIn());
-        try {
-            JSONArray array = new JSONArray(mPrefs.getString(KEY_PRESETS, "[]"));
-            for (int i = 0; i < array.length(); i++) {
-                QualityPreset p = QualityPreset.fromJson(array.getJSONObject(i));
-                if (!p.id.isEmpty() && !p.isBuiltIn()) {
-                    list.add(p);
-                }
-            }
-        } catch (JSONException e) {
-            // broken: start over with the built-in one
-        }
-        return Collections.unmodifiableList(list);
+    /** The fixed choices (QualityPreset.choices()), lowest first */
+    public List<QualityPreset> list() {
+        return QualityPreset.choices();
     }
 
+    /**
+     * The choice with this id. An id from an older version (a user favourite) becomes the choice with the same codec,
+     * height and frame rate, or the Chromecast v2 one.
+     */
     public synchronized QualityPreset get(String id) {
         for (QualityPreset p : list()) {
             if (p.id.equals(id)) {
                 return p;
             }
         }
+        try {
+            JSONArray old = new JSONArray(mPrefs.getString(KEY_PRESETS, "[]"));
+            for (int i = 0; i < old.length(); i++) {
+                QualityPreset o = QualityPreset.fromJson(old.getJSONObject(i));
+                if (!o.id.equals(id)) {
+                    continue;
+                }
+                for (QualityPreset p : list()) {
+                    if (p.codec == o.codec && p.maxHeight == o.maxHeight && p.maxFps == o.maxFps) {
+                        return p;
+                    }
+                }
+            }
+        } catch (JSONException e) {
+            // ignore
+        }
         return QualityPreset.builtIn();
     }
 
-    public synchronized QualityPreset add(String name, QualityPreset.Codec codec, int maxHeight, int maxFps) {
-        QualityPreset p = new QualityPreset(UUID.randomUUID().toString(), name, codec, maxHeight, maxFps);
-        List<QualityPreset> list = new ArrayList<>(list());
-        list.add(p);
-        save(list);
-        return p;
-    }
-
-    public synchronized void rename(String id, String name) {
-        List<QualityPreset> list = new ArrayList<>(list());
-        for (int i = 0; i < list.size(); i++) {
-            if (list.get(i).id.equals(id) && !list.get(i).isBuiltIn()) {
-                list.set(i, list.get(i).renamed(name));
-            }
-        }
-        save(list);
-    }
-
-    public synchronized void delete(String id) {
-        if (QualityPreset.BUILT_IN_ID.equals(id)) {
-            return;
-        }
-        List<QualityPreset> list = new ArrayList<>(list());
-        for (int i = list.size() - 1; i >= 0; i--) {
-            if (list.get(i).id.equals(id)) {
-                list.remove(i);
-            }
-        }
-        save(list);
-        // Devices that used it go back to the built-in one
-        JSONObject devices = devices();
-        List<String> names = new ArrayList<>();
-        for (java.util.Iterator<String> it = devices.keys(); it.hasNext(); ) {
-            names.add(it.next());
-        }
-        for (String device : names) {
-            if (id.equals(devices.optString(device))) {
-                devices.remove(device);
-            }
-        }
-        mPrefs.edit().putString(KEY_DEVICES, devices.toString()).apply();
+    /** Whether this device already has a choice of its own (else it is asked once, the first time) */
+    public synchronized boolean hasChoice(String deviceName) {
+        return deviceName != null && !deviceName.isEmpty() && devices().has(deviceName);
     }
 
     /**
@@ -146,21 +112,6 @@ public final class QualityPrefs {
         } catch (JSONException e) {
             return new JSONObject();
         }
-    }
-
-    private void save(List<QualityPreset> list) {
-        JSONArray array = new JSONArray();
-        for (QualityPreset p : list) {
-            if (p.isBuiltIn()) {
-                continue;
-            }
-            try {
-                array.put(p.toJson());
-            } catch (JSONException e) {
-                // skip
-            }
-        }
-        mPrefs.edit().putString(KEY_PRESETS, array.toString()).apply();
     }
 
     private static String key(String deviceName) {

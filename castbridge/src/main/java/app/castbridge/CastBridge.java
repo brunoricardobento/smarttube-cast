@@ -66,6 +66,12 @@ public final class CastBridge {
 
         /** The streams picked for the device, e.g. "2160p60 VP9 + AAC (DASH)" */
         void onStreamsChosen(String quality);
+
+        /**
+         * First time on this device: the app may ask which quality to use. Returns true when it asks; it then calls
+         * {@link #castPending()} once a choice is saved (or the question is closed).
+         */
+        boolean onQualityNeeded(String deviceName);
     }
 
     private final Context mContext;
@@ -80,6 +86,8 @@ public final class CastBridge {
     private Listener mListener;
     private Fetcher mFetcher = new HttpUrlFetcher();
     private MediaSpec mPending;
+    /** The first-time quality question is open */
+    private boolean mAskingQuality;
     private MediaSpec mCurrentSpec;
     private StreamSession mStream;
     private int mGeneration;
@@ -403,6 +411,19 @@ public final class CastBridge {
             mPending = spec;
             return;
         }
+        String device = getDeviceName();
+        if (mAskingQuality) {
+            mPending = spec; // still asking: the latest video waits
+            return;
+        }
+        if (!device.isEmpty() && !mQualityPrefs.hasChoice(device) && mListener != null) {
+            mPending = spec;
+            mAskingQuality = mListener.onQualityNeeded(device);
+            if (mAskingQuality) {
+                return; // sent once the user chose
+            }
+            mPending = null;
+        }
         String host = NetUtils.lanAddress();
         if (host == null) {
             error(mContext.getString(R.string.castbridge_no_network));
@@ -560,6 +581,19 @@ public final class CastBridge {
         }
     }
 
+    /** After the first-time quality question: sends the video that was waiting */
+    public void castPending() {
+        mAskingQuality = false;
+        if (mPending != null && isConnected()) {
+            MediaSpec spec = mPending;
+            mPending = null;
+            if (!mQualityPrefs.hasChoice(getDeviceName())) {
+                mQualityPrefs.setForDevice(getDeviceName(), QualityPreset.BUILT_IN_ID); // closed without a choice
+            }
+            cast(spec);
+        }
+    }
+
     // --- internals ---
 
     private void onConnected(CastSession session) {
@@ -579,6 +613,7 @@ public final class CastBridge {
 
     private void onDisconnected() {
         mGeneration++;
+        mAskingQuality = false;
         closeStream();
         mServer.stop();
         releaseWifiLock();

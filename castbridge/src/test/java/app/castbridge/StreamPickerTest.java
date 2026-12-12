@@ -147,4 +147,17 @@ public class StreamPickerTest {
         org.junit.Assert.assertEquals("720p30 H.264",
                 new QualityPreset("x", "x", QualityPreset.Codec.H264, 720, 30).ruleLabel("ou"));
     }
+
+    @Test
+    public void choicesAreTheFourH264OnesWithTheChromecastV2One() {
+        List<QualityPreset> c = QualityPreset.choices();
+        assertEquals(4, c.size());
+        assertEquals("720p30 H.264", c.get(0).ruleLabel("ou"));
+        assertEquals("720p60 H.264", c.get(1).ruleLabel("ou"));
+        assertTrue(c.get(2).isBuiltIn());
+        assertEquals("1080p60 H.264", c.get(3).ruleLabel("ou"));
+        for (QualityPreset p : c) {
+            assertEquals(QualityPreset.Codec.H264, p.codec);
+        }
+    }
 }

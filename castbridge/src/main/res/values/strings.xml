@@ -13,13 +13,7 @@
     <string name="castbridge_on_tv">On the TV: %1$s</string>
     <string name="castbridge_casting_to">Casting to %1$s</string>
     <string name="castbridge_quality_title">Quality on the TV</string>
-    <string name="castbridge_favorites">Favourites</string>
     <string name="castbridge_recommended">recommended</string>
-    <string name="castbridge_new_favorite">New favourite (choose resolution)…</string>
-    <string name="castbridge_resolution_codec">Resolution and codec</string>
-    <string name="castbridge_favorite_name">Favourite name (you can add the TV\'s name)</string>
-    <string name="castbridge_rename_favorite">Rename a favourite…</string>
-    <string name="castbridge_delete_favorite">Delete a favourite…</string>
     <string name="castbridge_dash_mode">DASH mode: on for Chromecast and Android TV · off only to send via DLNA</string>
     <string name="castbridge_next_device">next device</string>
     <string name="castbridge_sabr_only">YouTube only gave the 360p file for this video: no HD stream to cast</string>
@@ -39,4 +33,7 @@
     <string name="castbridge_sponsorblock_off">SponsorBlock on the TV: off (tap to turn on)</string>
     <string name="castbridge_skipped">Skipped: %1$s</string>
     <string name="castbridge_or">or</string>
+    <string name="castbridge_resolution">Resolution</string>
+    <string name="castbridge_quality_for">Quality for \"%1$s\"</string>
+    <string name="castbridge_change_later">(you can change it later with the HQ button)</string>
 </resources>

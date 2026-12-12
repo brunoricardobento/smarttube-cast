@@ -319,12 +319,6 @@ public class CastController extends BasePlayerController implements CastBridge.L
         moreButton(dialog, com.liskovsoft.smartyoutubetv2.common.R.string.action_playback_queue, com.liskovsoft.smartyoutubetv2.common.R.id.action_playback_queue);
         moreButton(dialog, com.liskovsoft.smartyoutubetv2.common.R.string.share_link, com.liskovsoft.smartyoutubetv2.common.R.id.action_share);
         moreButton(dialog, com.liskovsoft.smartyoutubetv2.common.R.string.action_search, com.liskovsoft.smartyoutubetv2.common.R.id.action_search);
-        if (CastFormatFallback.sLastReport != null) {
-            dialog.appendSingleButton(UiOptionItem.from(c.getString(app.castbridge.R.string.castbridge_report), option -> {
-                dialog.closeDialog();
-                CastQualityDialog.showReport(getActivity(), null);
-            }));
-        }
         dialog.showDialog(c.getString(app.castbridge.R.string.castbridge_more));
     }
 
@@ -663,6 +657,16 @@ public class CastController extends BasePlayerController implements CastBridge.L
 
     /** What the TV gets, for the cover */
     private String mQualityLabel;
+
+    @Override
+    public boolean onQualityNeeded(String deviceName) {
+        Activity activity = getActivity();
+        if (mBridge == null || activity == null || activity.isFinishing()) {
+            return false; // no screen to ask on: the Chromecast v2 choice
+        }
+        CastQualityDialog.askFirst(activity, mBridge, getAppDialogPresenter(), deviceName, () -> mBridge.castPending());
+        return true;
+    }
 
     @Override
     public void onCastError(String message) {

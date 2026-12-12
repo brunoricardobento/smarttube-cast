@@ -169,6 +169,8 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
         }
     }
     private TextView mCc;
+    /** The HQ button, labelled with the resolution on the TV */
+    private TextView mHq;
     private boolean mCaptionsOn;
     private ImageView mLike;
     private ImageView mDislike;
@@ -397,7 +399,21 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
     /** What the TV receives, e.g. "1080p30 H.264 + AAC" (null: unknown yet) */
     void setQuality(String quality) {
         mQuality = quality;
+        if (mHq != null) {
+            mHq.setText(shortQuality(quality));
+        }
         update();
+    }
+
+    /** The HQ button shows what the TV gets: "1080p60 H.264 + AAC (DASH)" → "1080p60"; "HQ" until known */
+    static String shortQuality(String quality) {
+        if (quality != null) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("^(\\d+p\\d*)").matcher(quality.trim());
+            if (m.find()) {
+                return m.group(1);
+            }
+        }
+        return "HQ";
     }
 
     void setControlsShown(boolean shown) {
@@ -626,11 +642,16 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
                 mRemote.captions();
             }
         });
-        TextView hq = boxButton(context, "HQ", v -> {
+        TextView hq = boxButton(context, shortQuality(mQuality), v -> {
             if (mRemote != null) {
                 mRemote.quality();
             }
         });
+        mHq = hq;
+        // Wide enough for "1080p60"
+        hq.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        hq.setMinWidth(dp(context, 40));
+        hq.setPadding(dp(context, 6), 0, dp(context, 6), 0);
         TextView more = boxButton(context, "•••", v -> {
             if (mRemote != null) {
                 mRemote.more();
@@ -642,7 +663,7 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
         addCell(extras, subscribe, small, small);
         addCell(extras, channel, small, small);
         addCell(extras, cc, dp(context, 40), dp(context, 30));
-        addCell(extras, hq, dp(context, 40), dp(context, 30));
+        addCell(extras, hq, ViewGroup.LayoutParams.WRAP_CONTENT, dp(context, 30));
         addCell(extras, more, dp(context, 44), dp(context, 30));
         LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         elp.topMargin = dp(context, 4);

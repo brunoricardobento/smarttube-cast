@@ -43,6 +43,18 @@ public final class QualityPreset {
         return new QualityPreset(BUILT_IN_ID, "Chromecast v2", Codec.H264, 1080, 30);
     }
 
+    /**
+     * The only choices offered: what was seen working on real TVs (H.264; the clients with plain addresses stop at
+     * 1080p, AV1/VP9 never played), lowest first. The Chromecast v2 one is the default.
+     */
+    public static java.util.List<QualityPreset> choices() {
+        return java.util.Arrays.asList(
+                new QualityPreset("h264_720p30", "720p30 H.264", Codec.H264, 720, 30),
+                new QualityPreset("h264_720p60", "720p60 H.264", Codec.H264, 720, 60),
+                builtIn(),
+                new QualityPreset("h264_1080p60", "1080p60 H.264", Codec.H264, 1080, 60));
+    }
+
     public boolean isBuiltIn() {
         return BUILT_IN_ID.equals(id);
     }
