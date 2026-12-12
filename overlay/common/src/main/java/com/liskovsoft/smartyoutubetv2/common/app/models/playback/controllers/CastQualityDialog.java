@@ -88,7 +88,7 @@ final class CastQualityDialog {
         }
 
         if (CastFormatFallback.sLastReport != null) {
-            mDialog.appendSingleButton(UiOptionItem.from(separator(str(R.string.castbridge_report)), option -> {
+            mDialog.appendSingleButton(UiOptionItem.from(str(R.string.castbridge_report), option -> {
                 mDialog.closeDialog();
                 showReport(mActivity, null);
             }));
@@ -115,7 +115,8 @@ final class CastQualityDialog {
             int fps = (Integer) o[2];
             QualityPreset sample = new QualityPreset("", "", codec, height, fps);
             boolean chromecastV2 = codec == Codec.H264 && height == 1080 && fps == 30;
-            CharSequence title = chromecastV2 ? highlight(sample.qualityLabel() + " · Chromecast v2") : sample.qualityLabel();
+            String rule = sample.ruleLabel(str(R.string.castbridge_or));
+            CharSequence title = chromecastV2 ? highlight(rule + " · Chromecast v2") : rule;
             mDialog.appendSingleButton(UiOptionItem.from(title, option -> {
                 mDialog.closeDialog();
                 String device = device();
@@ -173,7 +174,10 @@ final class CastQualityDialog {
 
     /** "✓ Sala · 2160p60 VP9"; the built-in one coloured: "Chromecast v2 · 1080p30 H.264 (recommended)" */
     private CharSequence title(QualityPreset p, boolean isCurrent) {
-        String text = (isCurrent ? "✓ " : "") + p.name + " · " + p.qualityLabel();
+        String rule = p.ruleLabel(str(R.string.castbridge_or));
+        // A name that is just the resolution ("1080p60 H.264") is not shown twice
+        boolean plainName = p.name == null || p.name.trim().isEmpty() || p.name.trim().equalsIgnoreCase(p.qualityLabel());
+        String text = (isCurrent ? "✓ " : "") + (plainName ? rule : p.name + " · " + rule);
         if (p.isBuiltIn()) {
             return highlight(text + " (" + str(R.string.castbridge_recommended) + ")");
         }

@@ -134,4 +134,17 @@ public class StreamPickerTest {
         assertTrue(mpd, mpd.contains("<Initialization range=\"0-700\"/>"));
         assertTrue(mpd, mpd.contains("indexRange=\"632-1500\""));
     }
+
+    @Test
+    public void ruleLabelsShowTheSixtyFpsEquivalent() {
+        org.junit.Assert.assertEquals("1080p30 ou 720p60 H.264", QualityPreset.builtIn().ruleLabel("ou"));
+        org.junit.Assert.assertEquals("2160p30 ou 1440p60 VP9",
+                new QualityPreset("x", "x", QualityPreset.Codec.VP9, 2160, 30).ruleLabel("ou"));
+        org.junit.Assert.assertEquals("1440p30 ou 720p60 VP9",
+                new QualityPreset("x", "x", QualityPreset.Codec.VP9, 1440, 30).ruleLabel("ou"));
+        org.junit.Assert.assertEquals("1080p60 H.264",
+                new QualityPreset("x", "x", QualityPreset.Codec.H264, 1080, 60).ruleLabel("ou"));
+        org.junit.Assert.assertEquals("720p30 H.264",
+                new QualityPreset("x", "x", QualityPreset.Codec.H264, 720, 30).ruleLabel("ou"));
+    }
 }

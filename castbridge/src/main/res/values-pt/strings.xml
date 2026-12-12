@@ -38,4 +38,5 @@
     <string name="castbridge_sponsorblock_on">SponsorBlock na TV: ligado (toca para desligar)</string>
     <string name="castbridge_sponsorblock_off">SponsorBlock na TV: desligado (toca para ligar)</string>
     <string name="castbridge_skipped">Saltado: %1$s</string>
+    <string name="castbridge_or">ou</string>
 </resources>

@@ -52,6 +52,25 @@ public final class QualityPreset {
         return maxHeight + "p" + maxFps + " " + codec.label;
     }
 
+    /** YouTube's heights with 60 fps streams */
+    private static final int[] HIGH_FPS_HEIGHTS = {4320, 2160, 1440, 1080, 720};
+
+    /**
+     * The whole rule, as StreamPicker applies it: at 30 fps the same effort also allows a lower height at 60 fps,
+     * e.g. "1080p30 or 720p60 H.264" (or = the word in the user's language). 60 fps favourites: as qualityLabel().
+     */
+    public String ruleLabel(String or) {
+        if (maxFps < 60) {
+            long budget = (long) maxHeight * maxHeight * maxFps;
+            for (int h : HIGH_FPS_HEIGHTS) {
+                if (h < maxHeight && (long) h * h * 60 <= budget) {
+                    return maxHeight + "p" + maxFps + " " + or + " " + h + "p60 " + codec.label;
+                }
+            }
+        }
+        return qualityLabel();
+    }
+
     public QualityPreset renamed(String newName) {
         return new QualityPreset(id, newName, codec, maxHeight, maxFps);
     }
