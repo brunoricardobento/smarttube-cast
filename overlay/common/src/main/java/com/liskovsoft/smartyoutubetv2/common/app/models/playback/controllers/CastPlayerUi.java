@@ -18,6 +18,7 @@ import android.view.ViewTreeObserver;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.SeekBar;
 import android.widget.TextView;
 
 import androidx.core.view.ViewCompat;
@@ -59,6 +60,23 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
     private ImageView mCoverImage;
     private TextView mCoverText;
     private TextView mCoverQuality;
+    /** Texts and the TV's controls: above everything, so that its buttons get the touches */
+    private View mPanel;
+    private ImageView mPlayPause;
+    private SeekBar mSeekBar;
+    private TextView mTime;
+    private boolean mSeeking;
+    private boolean mRemotePlaying;
+    private long mRemotePositionMs = -1;
+    private long mRemoteDurationMs = -1;
+    private RemoteControls mRemote;
+
+    /** The TV's own controls on the cover (SmartTube's player is paused while casting, its controls follow the phone) */
+    interface RemoteControls {
+        void playPause();
+
+        void seekTo(long positionMs);
+    }
     private String mQuality;
 
     private String mDiag = "ainda não procurou";
@@ -97,6 +115,37 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
     }
 
     // --- state from CastController ---
+
+    void setRemoteControls(RemoteControls remote) {
+        mRemote = remote;
+    }
+
+    /** What the TV is doing: shown on the cover's own progress bar and play / pause button */
+    void setRemoteState(boolean playing, long positionMs, long durationMs) {
+        mRemotePlaying = playing;
+        mRemotePositionMs = positionMs;
+        mRemoteDurationMs = durationMs;
+        updateRemote();
+    }
+
+    private void updateRemote() {
+        if (mPlayPause == null) {
+            return;
+        }
+        mPlayPause.setImageResource(mRemotePlaying ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play);
+        if (mRemoteDurationMs > 0 && !mSeeking) {
+            mSeekBar.setMax((int) (mRemoteDurationMs / 1000));
+            mSeekBar.setProgress((int) (Math.max(0, mRemotePositionMs) / 1000));
+        }
+        long shown = mSeeking ? mSeekBar.getProgress() * 1000L : mRemotePositionMs;
+        mTime.setText(mRemoteDurationMs > 0 ? time(shown) + " / " + time(mRemoteDurationMs) : "");
+    }
+
+    private static String time(long ms) {
+        long s = Math.max(0, ms) / 1000;
+        return s >= 3600 ? String.format(java.util.Locale.US, "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60)
+                : String.format(java.util.Locale.US, "%d:%02d", s / 60, s % 60);
+    }
 
     /**
      * Finds the player's views (again only when the activity or its views changed).
@@ -148,6 +197,7 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
             mRoot.getViewTreeObserver().removeOnGlobalLayoutListener(this);
             removeView(mFloatingButton);
             removeView(mCover);
+            removeView(mPanel);
         }
         mRoot = null;
         mFloatingButton = null;
@@ -155,6 +205,10 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
         mCoverImage = null;
         mCoverText = null;
         mCoverQuality = null;
+        mPanel = null;
+        mPlayPause = null;
+        mSeekBar = null;
+        mTime = null;
         mDocks.clear();
         mInfos.clear();
         mActivity = new WeakReference<>(null);
@@ -208,8 +262,11 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
                 mCoverQuality.setVisibility(View.GONE);
             }
             mCover.setVisibility(View.VISIBLE);
+            mPanel.setVisibility(View.VISIBLE);
+            updateRemote();
         } else if (mCover != null) {
             mCover.setVisibility(View.GONE);
+            mPanel.setVisibility(View.GONE);
         }
     }
 
@@ -268,19 +325,109 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
         quality.setGravity(Gravity.CENTER);
         quality.setShadowLayer(4, 0, 1, Color.BLACK);
         label.addView(quality, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        cover.addView(label, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+
+        // The TV's controls: -10 s, play / pause, +10 s, then its progress bar and time
+        LinearLayout buttons = new LinearLayout(context);
+        buttons.setOrientation(LinearLayout.HORIZONTAL);
+        buttons.setGravity(Gravity.CENTER);
+        int big = dp(context, 64);
+        ImageView back = remoteButton(context, android.R.drawable.ic_media_rew, v -> skip(-10_000));
+        ImageView playPause = remoteButton(context, android.R.drawable.ic_media_play, v -> {
+            if (mRemote != null) {
+                mRemotePlaying = !mRemotePlaying; // answer the touch now, the TV confirms within a second
+                updateRemote();
+                mRemote.playPause();
+            }
+        });
+        ImageView forward = remoteButton(context, android.R.drawable.ic_media_ff, v -> skip(10_000));
+        buttons.addView(back, new LinearLayout.LayoutParams(big, big));
+        buttons.addView(playPause, new LinearLayout.LayoutParams(big, big));
+        buttons.addView(forward, new LinearLayout.LayoutParams(big, big));
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        blp.topMargin = dp(context, 8);
+        label.addView(buttons, blp);
+
+        SeekBar seekBar = new SeekBar(context);
+        seekBar.setFocusable(false);
+        seekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                if (fromUser) {
+                    updateRemote();
+                }
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar bar) {
+                mSeeking = true;
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar bar) {
+                mSeeking = false;
+                long target = bar.getProgress() * 1000L;
+                mRemotePositionMs = target;
+                updateRemote();
+                if (mRemote != null) {
+                    mRemote.seekTo(target);
+                }
+            }
+        });
+        int width = Math.min(dp(context, 420), (int) (context.getResources().getDisplayMetrics().widthPixels * 0.85f));
+        label.addView(seekBar, new LinearLayout.LayoutParams(width, ViewGroup.LayoutParams.WRAP_CONTENT));
+        TextView time = new TextView(context);
+        time.setTextColor(0xFFDDDDDD);
+        time.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        time.setShadowLayer(4, 0, 1, Color.BLACK);
+        label.addView(time, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         // Right above the video surface: subtitles, controls and suggestions stay on top
         View surface = findByName(root, "surface_root");
         int index = surface != null && surface.getParent() == root ? root.indexOfChild(surface) + 1 : Math.min(1, root.getChildCount());
         root.addView(cover, index, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        // The texts and buttons go on top of everything (the player's own touch handling would take the touches)
+        int panelIndex = mFloatingButton != null && mFloatingButton.getParent() == root ? root.indexOfChild(mFloatingButton) : root.getChildCount();
+        root.addView(label, panelIndex, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+        mPanel = label;
+        mPlayPause = playPause;
+        mSeekBar = seekBar;
+        mTime = time;
 
         mCover = cover;
         mCoverImage = image;
         mCoverText = text;
         mCoverQuality = quality;
         loadImage();
+    }
+
+    private ImageView remoteButton(Context context, int icon, View.OnClickListener onClick) {
+        ImageView button = new ImageView(context);
+        button.setImageResource(icon);
+        button.setColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN);
+        button.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        int pad = dp(context, 12);
+        button.setPadding(pad, pad, pad, pad);
+        TypedValue ripple = new TypedValue();
+        if (context.getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, ripple, true)) {
+            button.setBackgroundResource(ripple.resourceId);
+        }
+        button.setFocusable(false); // d-pad focus stays in SmartTube's rows
+        button.setOnClickListener(onClick);
+        return button;
+    }
+
+    private void skip(long deltaMs) {
+        if (mRemote == null || mRemotePositionMs < 0) {
+            return;
+        }
+        long target = Math.max(0, mRemotePositionMs + deltaMs);
+        if (mRemoteDurationMs > 0) {
+            target = Math.min(target, mRemoteDurationMs - 1000);
+        }
+        mRemotePositionMs = target;
+        updateRemote();
+        mRemote.seekTo(target);
     }
 
     private void loadImage() {

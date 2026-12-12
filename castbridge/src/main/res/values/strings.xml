@@ -17,13 +17,13 @@
     <string name="castbridge_recommended">recommended</string>
     <string name="castbridge_new_favorite">New favourite (choose resolution)…</string>
     <string name="castbridge_resolution_codec">Resolution and codec</string>
-    <string name="castbridge_favorite_name">Favourite name (e.g. the TV)</string>
+    <string name="castbridge_favorite_name">Favourite name (you can add the TV's name)</string>
     <string name="castbridge_rename_favorite">Rename a favourite…</string>
     <string name="castbridge_delete_favorite">Delete a favourite…</string>
-    <string name="castbridge_dash_mode">DASH mode (video and sound apart)</string>
+    <string name="castbridge_dash_mode">DASH mode: on for Chromecast and Android TV · off only to send via DLNA</string>
     <string name="castbridge_next_device">next device</string>
     <string name="castbridge_sabr_only">YouTube only gave the 360p file for this video: no HD stream to cast</string>
-    <string name="castbridge_report">What YouTube gave (diagnostic)</string>
+    <string name="castbridge_report">Diagnostic of the last video</string>
     <string name="castbridge_copy">Copy</string>
     <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (needs %2$.1f) · %3$d s ready</string>
 </resources>

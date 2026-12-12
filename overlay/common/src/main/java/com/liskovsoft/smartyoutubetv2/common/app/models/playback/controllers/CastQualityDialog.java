@@ -54,13 +54,27 @@ final class CastQualityDialog {
     }
 
     /**
-     * Every row is a plain button (a radio list would show as one row that must be opened first): the favourites,
-     * the current one ticked, then "new", "rename", "delete" and the DASH switch.
+     * Every row is a plain button (a radio list would show as one row that must be opened first). On top the actions
+     * (new, rename, delete, DASH), then a separator line, then the favourites with the current one ticked, and last the
+     * diagnostic of the last video.
      */
     private void showMain() {
         QualityPrefs prefs = mBridge.getQualityPrefs();
         String device = device();
         QualityPreset current = prefs.forDevice(device);
+
+        mDialog.appendSingleButton(UiOptionItem.from(str(R.string.castbridge_new_favorite), option -> showNew()));
+        if (prefs.list().size() > 1) {
+            mDialog.appendSingleButton(UiOptionItem.from(str(R.string.castbridge_rename_favorite), option -> showRename()));
+            mDialog.appendSingleButton(UiOptionItem.from(str(R.string.castbridge_delete_favorite), option -> showDelete()));
+        }
+        mDialog.appendSingleSwitch(UiOptionItem.from(str(R.string.castbridge_dash_mode), option -> {
+            mBridge.setMode(option.isSelected() ? StreamSession.Mode.DASH : StreamSession.Mode.MUXED_MP4);
+            mOnChanged.run();
+        }, mBridge.getMode() == StreamSession.Mode.DASH));
+
+        // Separator: a row that does nothing
+        mDialog.appendSingleButton(UiOptionItem.from(separator(str(R.string.castbridge_favorites)), option -> { }));
 
         for (QualityPreset p : prefs.list()) {
             boolean isCurrent = p.id.equals(current.id);
@@ -73,24 +87,24 @@ final class CastQualityDialog {
             }));
         }
 
-        mDialog.appendSingleButton(UiOptionItem.from(str(R.string.castbridge_new_favorite), option -> showNew()));
-        if (prefs.list().size() > 1) {
-            mDialog.appendSingleButton(UiOptionItem.from(str(R.string.castbridge_rename_favorite), option -> showRename()));
-            mDialog.appendSingleButton(UiOptionItem.from(str(R.string.castbridge_delete_favorite), option -> showDelete()));
-        }
         if (CastFormatFallback.sLastReport != null) {
-            mDialog.appendSingleButton(UiOptionItem.from(str(R.string.castbridge_report), option -> {
+            mDialog.appendSingleButton(UiOptionItem.from(separator(str(R.string.castbridge_report)), option -> {
                 mDialog.closeDialog();
                 showReport(mActivity, null);
             }));
         }
-        mDialog.appendSingleSwitch(UiOptionItem.from(str(R.string.castbridge_dash_mode), option -> {
-            mBridge.setMode(option.isSelected() ? StreamSession.Mode.DASH : StreamSession.Mode.MUXED_MP4);
-            mOnChanged.run();
-        }, mBridge.getMode() == StreamSession.Mode.DASH));
 
         String forWhom = device.isEmpty() ? str(R.string.castbridge_next_device) : device;
         mDialog.showDialog(str(R.string.castbridge_quality_title) + " · " + forWhom);
+    }
+
+    /** "──────  Favoritos  ──────", greyed */
+    private static CharSequence separator(String text) {
+        String line = "──────";
+        String full = line + "  " + text + "  " + line;
+        SpannableString s = new SpannableString(full);
+        s.setSpan(new ForegroundColorSpan(0xFF9E9E9E), 0, full.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return s;
     }
 
     /** New favourite: pick resolution + codec, then a name (the device's, ready to change) */
@@ -105,8 +119,8 @@ final class CastQualityDialog {
             mDialog.appendSingleButton(UiOptionItem.from(title, option -> {
                 mDialog.closeDialog();
                 String device = device();
-                SimpleEditDialog.show(mActivity, str(R.string.castbridge_favorite_name),
-                        device.isEmpty() ? sample.qualityLabel() : device, name -> {
+                // Pre-filled with the resolution ("1080p60 H.264"): the user adds the TV's name if they want
+                SimpleEditDialog.show(mActivity, str(R.string.castbridge_favorite_name), sample.qualityLabel(), name -> {
                             if (name == null || name.trim().isEmpty()) {
                                 return false;
                             }

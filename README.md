@@ -50,7 +50,8 @@ app se instalar **ao lado** do SmartTube oficial em vez de o substituir. Ao nome
 6. **Cast.** Abre o recetor padrão do Chromecast (Default Media Receiver) com o endereço local, o título, o canal e a
    capa. Enquanto transmite, o leitor do SmartTube fica em pausa e passa a ser o comando: reproduzir e pausar, saltar
    no tempo e as teclas de volume. Quando o vídeo acaba na TV, o SmartTube passa ao seguinte e envia-o também.
-7. **Ecrã do leitor.** Enquanto transmite, o vídeo do telemóvel fica tapado pela capa e por "A transmitir para …";
+7. **Ecrã do leitor.** Na capa: play/pausa, -10 s / +10 s e uma barra de progresso com a posição da TV (o leitor
+   do SmartTube fica parado durante o cast, os controlos dele seguem o telemóvel). Enquanto transmite, o vídeo do telemóvel fica tapado pela capa e por "A transmitir para …";
    o leitor local só acerta a posição com a da TV quando os controlos estão à vista (e ao parar de transmitir).
    Em telemóveis e tablets (ecrã tátil, não TV), o botão Transmitir aparece também no canto superior direito, e as
    duas filas de botões encolhem o espaçamento até caberem na largura do ecrã; na vertical, a qualidade e a hora à
@@ -72,7 +73,7 @@ cada um com nome, resolução máxima, fps e codec, todos como botões diretos (
 aparelho ligado); também se podem mudar de nome e apagar. O favorito escolhido fica guardado **por aparelho Cast**
 (pelo nome dele); aparelhos sem escolha própria usam o escolhido antes de ligar. Mudar de favorito durante a
 transmissão reenvia o vídeo a partir de onde a TV está. Na mesma lista, o interruptor "Modo DASH" (faixas separadas
-com manifesto, em vez de um só MP4). **VP9 vem em WebM** e vai sempre em DASH: o ficheiro de imagem é servido tal
+com manifesto), **ligado por defeito**: no Chromecast o MP4 único engasga e o DASH não. Desligar só para DLNA. **VP9 vem em WebM** e vai sempre em DASH: o ficheiro de imagem é servido tal
 como está, em blocos de 4 MB da cache, e o manifesto usa os intervalos de init/Cues que o YouTube dá. AV1 vem em MP4
 e junta-se como o H.264.
 

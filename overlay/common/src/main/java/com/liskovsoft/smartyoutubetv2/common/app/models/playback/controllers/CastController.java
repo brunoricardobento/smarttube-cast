@@ -53,12 +53,33 @@ public class CastController extends BasePlayerController implements CastBridge.L
     private CastPlayerUi mUi;
     private boolean mControlsShown;
     private long mRemotePositionMs = -1;
+    private boolean mRemotePlaying;
 
     @Override
     public void onInit() {
         if (mUi == null) {
             mUi = new CastPlayerUi(getContext(), CastBridge.isAvailable(getContext()),
                     v -> onCastButton(), v -> { showQualityDialog(); return true; });
+            mUi.setRemoteControls(new CastPlayerUi.RemoteControls() {
+                @Override
+                public void playPause() {
+                    if (mBridge != null) {
+                        if (mRemotePlaying) {
+                            mBridge.pause();
+                        } else {
+                            mBridge.play();
+                        }
+                        mRemotePlaying = !mRemotePlaying;
+                    }
+                }
+
+                @Override
+                public void seekTo(long positionMs) {
+                    if (mBridge != null) {
+                        mBridge.seekTo(positionMs);
+                    }
+                }
+            });
         }
         if (mBridge != null || !CastBridge.isAvailable(getContext())) {
             return;
@@ -304,6 +325,10 @@ public class CastController extends BasePlayerController implements CastBridge.L
             return;
         }
         mRemotePositionMs = positionMs;
+        mRemotePlaying = playing;
+        if (mUi != null) {
+            mUi.setRemoteState(playing, positionMs, durationMs);
+        }
         // Second line of the cover: download speed vs what the streams need, and what is ready ahead of the TV
         if (mUi != null && mQualityLabel != null && mBridge != null) {
             String stats = mBridge.streamStats(getContext().getString(app.castbridge.R.string.castbridge_stats));

@@ -77,7 +77,6 @@ public final class CastBridge {
     private CastContext mCastContext;
     private Listener mListener;
     private Fetcher mFetcher = new HttpUrlFetcher();
-    private StreamSession.Mode mMode = StreamSession.Mode.MUXED_MP4;
     private MediaSpec mPending;
     private MediaSpec mCurrentSpec;
     private StreamSession mStream;
@@ -260,12 +259,13 @@ public final class CastBridge {
         mFetcher = fetcher != null ? fetcher : new HttpUrlFetcher();
     }
 
+    /** Remembered: DASH unless the user turned it off (for DLNA) */
     public StreamSession.Mode getMode() {
-        return mMode;
+        return mQualityPrefs.isDash() ? StreamSession.Mode.DASH : StreamSession.Mode.MUXED_MP4;
     }
 
     public void setMode(StreamSession.Mode mode) {
-        mMode = mode;
+        mQualityPrefs.setDash(mode == StreamSession.Mode.DASH);
     }
 
     public boolean isConnected() {
@@ -339,7 +339,7 @@ public final class CastBridge {
             return;
         }
         // WebM (VP9) cannot go as one MP4: DASH
-        final StreamSession.Mode mode = picked.streams.needsDash() ? StreamSession.Mode.DASH : mMode;
+        final StreamSession.Mode mode = picked.streams.needsDash() ? StreamSession.Mode.DASH : getMode();
         if (mListener != null) {
             mListener.onStreamsChosen(picked.streams.label() + (mode == StreamSession.Mode.DASH ? " (DASH)" : ""));
         }

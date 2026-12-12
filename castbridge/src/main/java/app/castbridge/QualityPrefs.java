@@ -20,11 +20,24 @@ public final class QualityPrefs {
     private static final String PREFS = "castbridge_quality";
     private static final String KEY_PRESETS = "presets";
     private static final String KEY_DEVICES = "devices";
+    private static final String KEY_DASH = "dash";
 
     private final SharedPreferences mPrefs;
 
     public QualityPrefs(Context context) {
         mPrefs = context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    /**
+     * DASH (tracks apart + manifest) for Chromecast / Android TV: on by default, it plays without stalls where the
+     * single MP4 stalls. Off only for DLNA renderers, which need the single file.
+     */
+    public boolean isDash() {
+        return mPrefs.getBoolean(KEY_DASH, true);
+    }
+
+    public void setDash(boolean dash) {
+        mPrefs.edit().putBoolean(KEY_DASH, dash).apply();
     }
 
     /** The built-in one first, then the user's in the order they were made */
