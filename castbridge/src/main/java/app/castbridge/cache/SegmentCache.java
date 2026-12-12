@@ -67,6 +67,16 @@ public final class SegmentCache {
     private final long mMaxBytes;
     private volatile boolean mClosed;
     private volatile double mPlayheadSec;
+    /**
+     * Download speed cap in bytes per second (0 = none). Full-speed bursts on the phone's Wi-Fi leave little airtime
+     * for serving the TV, which then stalls: once enough is ready, download steadily instead.
+     */
+    private volatile long mRateLimit;
+    /** Less than {@link #LOW_BUFFER_SEC} ready ahead (start, after a seek): no cap */
+    private volatile boolean mLowBuffer = true;
+    private static final double LOW_BUFFER_SEC = 20;
+    private final Object mThrottleLock = new Object();
+    private long mThrottleNextNs;
     private long mCachedBytes;
 
     /**
@@ -147,6 +157,36 @@ public final class SegmentCache {
         return mPlayheadSec;
     }
 
+    /** Caps the download speed once enough is ready ahead (0 = no cap) */
+    public void setRateLimit(long bytesPerSec) {
+        mRateLimit = bytesPerSec;
+    }
+
+    private void updateLowBuffer() {
+        mLowBuffer = bufferedAheadSec() < LOW_BUFFER_SEC;
+    }
+
+    /** Sleeps so that all download threads together stay under the cap */
+    private void throttle(int bytes) throws InterruptedIOException {
+        long limit = mRateLimit;
+        if (limit <= 0 || mLowBuffer) {
+            return;
+        }
+        long sleepNs;
+        synchronized (mThrottleLock) {
+            long now = System.nanoTime();
+            mThrottleNextNs = Math.max(mThrottleNextNs, now) + bytes * 1_000_000_000L / limit;
+            sleepNs = mThrottleNextNs - now;
+        }
+        if (sleepNs > 1_000_000) {
+            try {
+                Thread.sleep(sleepNs / 1_000_000);
+            } catch (InterruptedException e) {
+                throw new InterruptedIOException("closed");
+            }
+        }
+    }
+
     public long getDownloadedBytes() {
         return mDownloadedBytes.get();
     }
@@ -217,6 +257,7 @@ public final class SegmentCache {
                     }
                 }
             }
+            updateLowBuffer();
         }
     }
 
@@ -274,6 +315,7 @@ public final class SegmentCache {
                     entry.state = State.DONE;
                     mCachedBytes += entry.segment.length();
                     evictIfNeeded();
+                    updateLowBuffer();
                 } else {
                     entry.error = error;
                     entry.state = State.FAILED;
@@ -303,6 +345,7 @@ public final class SegmentCache {
                 out.write(buf, 0, n);
                 written += n;
                 mDownloadedBytes.addAndGet(n);
+                throttle(n);
             }
         } finally {
             response.close();

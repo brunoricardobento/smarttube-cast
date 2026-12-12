@@ -158,6 +158,7 @@ public final class StreamSession {
                     server.register(prefix + "video.mp4", b.build("video/mp4"));
                     session = new StreamSession(server, prefix, cache, base + "video.mp4", "video/mp4", durationMs);
                 }
+                cache.setRateLimit(rateLimit(sel));
                 cache.prefetchFrom(startSec);
                 Log.d(TAG, "Adaptive " + mode + ": " + sel + " -> " + session.getUrl());
                 return session;
@@ -193,6 +194,7 @@ public final class StreamSession {
                 b.segment(cache, s, null);
             }
             server.register(prefix + "video.mp4", b.build("video/mp4"));
+            cache.setRateLimit(rateLimit(sel));
             cache.prefetchFrom(0); // the moov is at the start (or the end): the TV reads it first
             Log.d(TAG, "Progressive: " + sel.progressive);
             return new StreamSession(server, prefix, cache, base + "video.mp4", "video/mp4", durationMs);
@@ -232,6 +234,7 @@ public final class StreamSession {
             String mpd = DashManifest.build(sel.video, DashManifest.Ranges.of(sel.video), "v.webm",
                     sel.audio, DashManifest.Ranges.of(audio), "a.mp4", durationMs);
             server.register(prefix + "manifest.mpd", PieceResource.ofText(mpd, "application/dash+xml"));
+            cache.setRateLimit(rateLimit(sel));
             cache.prefetchFrom(startSec);
             StreamSession session = new StreamSession(server, prefix, cache, base + "manifest.mpd", "application/dash+xml", durationMs);
             Log.d(TAG, "WebM DASH: " + sel + " -> " + session.getUrl());
@@ -252,6 +255,13 @@ public final class StreamSession {
             blocks.add(new Segment(source, i, pos, end, totalSec * pos / length, totalSec * end / length));
         }
         return blocks;
+    }
+
+    /** 3x what the streams need, at least 2.5 MB/s (bitrates are in bits per second) */
+    private static long rateLimit(StreamPicker.Selection sel) {
+        long bits = sel.isAdaptive() ? sel.video.bitrate + sel.audio.bitrate
+                : sel.progressive != null ? sel.progressive.bitrate : 0;
+        return Math.max(2_500_000L, bits / 8 * 3);
     }
 
     /** How far ahead to download: 90 s, less for big streams so that it stays well inside the cache */
