@@ -58,6 +58,19 @@ public class StreamPickerTest {
     }
 
     @Test
+    public void sixtyFpsVideoGets720p60NotSd() {
+        // A 60 fps video: YouTube has 720p / 1080p only at 60 fps, lower ones at 30
+        List<StreamCandidate> list = new ArrayList<>(Arrays.asList(
+                video("299", "video/mp4; codecs=\"avc1.64002a\"", 1080, 60, 6_000_000),
+                video("298", "video/mp4; codecs=\"avc1.4d4020\"", 720, 60, 3_500_000),
+                video("135", "video/mp4; codecs=\"avc1.4d401e\"", 480, 30, 1_000_000),
+                aac()));
+        StreamPicker.Selection s = StreamPicker.pick(list, null);
+        assertEquals("298", s.video.itag);
+        assertEquals("720p60 H.264 + AAC", s.label());
+    }
+
+    @Test
     public void vp9FavouritePicks4kWebmAsDashAndAvoidsHdr() {
         QualityPreset vp9 = new QualityPreset("x", "Sala", QualityPreset.Codec.VP9, 2160, 60);
         StreamPicker.Selection s = StreamPicker.pick(youtubeLike(), null, vp9);

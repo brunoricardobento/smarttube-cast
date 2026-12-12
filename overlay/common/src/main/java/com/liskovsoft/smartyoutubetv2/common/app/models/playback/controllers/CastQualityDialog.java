@@ -5,13 +5,9 @@ import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 
-import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
-
-import java.util.ArrayList;
-import java.util.List;
 
 import app.castbridge.CastBridge;
 import app.castbridge.QualityPrefs;
@@ -57,19 +53,25 @@ final class CastQualityDialog {
         return mBridge.isConnected() ? mBridge.getDeviceName() : "";
     }
 
+    /**
+     * Every row is a plain button (a radio list would show as one row that must be opened first): the favourites,
+     * the current one ticked, then "new", "rename", "delete" and the DASH switch.
+     */
     private void showMain() {
         QualityPrefs prefs = mBridge.getQualityPrefs();
         String device = device();
         QualityPreset current = prefs.forDevice(device);
 
-        List<OptionItem> favourites = new ArrayList<>();
         for (QualityPreset p : prefs.list()) {
-            favourites.add(UiOptionItem.from(title(p), option -> {
-                prefs.setForDevice(device, p.id);
-                mOnChanged.run();
-            }, p.id.equals(current.id)));
+            boolean isCurrent = p.id.equals(current.id);
+            mDialog.appendSingleButton(UiOptionItem.from(title(p, isCurrent), option -> {
+                mDialog.closeDialog();
+                if (!p.id.equals(mBridge.getQualityPrefs().forDevice(device).id)) {
+                    mBridge.getQualityPrefs().setForDevice(device, p.id);
+                    mOnChanged.run();
+                }
+            }));
         }
-        mDialog.appendRadioCategory(str(R.string.castbridge_favorites), favourites);
 
         mDialog.appendSingleButton(UiOptionItem.from(str(R.string.castbridge_new_favorite), option -> showNew()));
         if (prefs.list().size() > 1) {
@@ -87,7 +89,6 @@ final class CastQualityDialog {
 
     /** New favourite: pick resolution + codec, then a name (the device's, ready to change) */
     private void showNew() {
-        List<OptionItem> options = new ArrayList<>();
         for (Object[] o : OPTIONS) {
             Codec codec = (Codec) o[0];
             int height = (Integer) o[1];
@@ -95,7 +96,7 @@ final class CastQualityDialog {
             QualityPreset sample = new QualityPreset("", "", codec, height, fps);
             boolean chromecastV2 = codec == Codec.H264 && height == 1080 && fps == 30;
             CharSequence title = chromecastV2 ? highlight(sample.qualityLabel() + " · Chromecast v2") : sample.qualityLabel();
-            options.add(UiOptionItem.from(title, option -> {
+            mDialog.appendSingleButton(UiOptionItem.from(title, option -> {
                 mDialog.closeDialog();
                 String device = device();
                 SimpleEditDialog.show(mActivity, str(R.string.castbridge_favorite_name),
@@ -109,19 +110,17 @@ final class CastQualityDialog {
                             mOnChanged.run();
                             return true;
                         });
-            }, false));
+            }));
         }
-        mDialog.appendRadioCategory(str(R.string.castbridge_resolution_codec), options);
-        mDialog.showDialog(str(R.string.castbridge_new_favorite));
+        mDialog.showDialog(str(R.string.castbridge_resolution_codec));
     }
 
     private void showRename() {
-        List<OptionItem> options = new ArrayList<>();
         for (QualityPreset p : mBridge.getQualityPrefs().list()) {
             if (p.isBuiltIn()) {
                 continue;
             }
-            options.add(UiOptionItem.from(title(p), option -> {
+            mDialog.appendSingleButton(UiOptionItem.from(title(p, false), option -> {
                 mDialog.closeDialog();
                 SimpleEditDialog.show(mActivity, str(R.string.castbridge_favorite_name), p.name, name -> {
                     if (name == null || name.trim().isEmpty()) {
@@ -130,34 +129,31 @@ final class CastQualityDialog {
                     mBridge.getQualityPrefs().rename(p.id, name.trim());
                     return true;
                 });
-            }, false));
+            }));
         }
-        mDialog.appendRadioCategory(str(R.string.castbridge_rename_favorite), options);
         mDialog.showDialog(str(R.string.castbridge_rename_favorite));
     }
 
     private void showDelete() {
-        List<OptionItem> options = new ArrayList<>();
         for (QualityPreset p : mBridge.getQualityPrefs().list()) {
             if (p.isBuiltIn()) {
                 continue;
             }
-            options.add(UiOptionItem.from(title(p), option -> {
+            mDialog.appendSingleButton(UiOptionItem.from(title(p, false), option -> {
                 boolean wasCurrent = mBridge.getQualityPrefs().forDevice(device()).id.equals(p.id);
                 mBridge.getQualityPrefs().delete(p.id);
                 mDialog.closeDialog();
                 if (wasCurrent) {
                     mOnChanged.run();
                 }
-            }, false));
+            }));
         }
-        mDialog.appendRadioCategory(str(R.string.castbridge_delete_favorite), options);
         mDialog.showDialog(str(R.string.castbridge_delete_favorite));
     }
 
-    /** "Sala · 2160p60 VP9"; the built-in one coloured: "Chromecast v2 · 1080p30 H.264 (recommended)" */
-    private CharSequence title(QualityPreset p) {
-        String text = p.name + " · " + p.qualityLabel();
+    /** "✓ Sala · 2160p60 VP9"; the built-in one coloured: "Chromecast v2 · 1080p30 H.264 (recommended)" */
+    private CharSequence title(QualityPreset p, boolean isCurrent) {
+        String text = (isCurrent ? "✓ " : "") + p.name + " · " + p.qualityLabel();
         if (p.isBuiltIn()) {
             return highlight(text + " (" + str(R.string.castbridge_recommended) + ")");
         }

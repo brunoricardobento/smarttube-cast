@@ -15,7 +15,7 @@
     <string name="castbridge_quality_title">Quality on the TV</string>
     <string name="castbridge_favorites">Favourites</string>
     <string name="castbridge_recommended">recommended</string>
-    <string name="castbridge_new_favorite">New favourite…</string>
+    <string name="castbridge_new_favorite">New favourite (choose resolution)…</string>
     <string name="castbridge_resolution_codec">Resolution and codec</string>
     <string name="castbridge_favorite_name">Favourite name (e.g. the TV)</string>
     <string name="castbridge_rename_favorite">Rename a favourite…</string>

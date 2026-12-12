@@ -32,7 +32,8 @@ app se instalar **ao lado** do SmartTube oficial em vez de o substituir. Ao nome
 ## Como funciona
 
 1. **Escolher os fluxos.** Da lista de formatos que o SmartTube já recebeu, escolhe a imagem pelo favorito de
-   qualidade do aparelho ligado (por defeito "Chromecast v2": H.264 até 1080p a 30 fps; também VP9 ou AV1 até 4K) e
+   qualidade do aparelho ligado (por defeito "Chromecast v2": H.264 até 1080p a 30 fps, ou 720p60 em vídeos a 60 fps, que no YouTube só têm 720p/1080p a 60; também VP9 ou
+   AV1 até 4K) e
    som AAC (de preferência o itag 140, na língua original). Se o vídeo não tiver o codec do favorito, usa H.264. Sem par adaptativo, recorre ao ficheiro único de baixa
    qualidade (itag 18). Formatos SABR não têm endereço direto e ficam de fora.
 2. **Índice.** Descarrega só o início de cada faixa (ftyp + moov + sidx: alguns KB). O `sidx` diz onde começa cada
@@ -67,7 +68,7 @@ As versões de teste (sem chave própria nos segredos) são assinadas com `scrip
 depuração fixa e pública: cada APK novo instala por cima do anterior, sem perder login nem definições.
 
 **Toque longo no botão: qualidade na TV.** Lista de favoritos (o "Chromecast v2" a azul, recomendado, e os teus),
-cada um com nome, resolução máxima, fps e codec. "Novo favorito…" escolhe resolução e codec e pede um nome (vem o do
+cada um com nome, resolução máxima, fps e codec, todos como botões diretos (o atual com ✓). "Novo favorito…" escolhe resolução e codec e pede um nome (vem o do
 aparelho ligado); também se podem mudar de nome e apagar. O favorito escolhido fica guardado **por aparelho Cast**
 (pelo nome dele); aparelhos sem escolha própria usam o escolhido antes de ligar. Mudar de favorito durante a
 transmissão reenvia o vídeo a partir de onde a TV está. Na mesma lista, o interruptor "Modo DASH" (faixas separadas

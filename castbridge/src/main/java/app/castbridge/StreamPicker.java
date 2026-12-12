@@ -106,7 +106,7 @@ public final class StreamPicker {
             if (!usable(c) || !c.isVideo() || c.videoCodec() != codec) {
                 continue;
             }
-            if (c.height <= 0 || c.height > maxHeight || (c.fps > 0 && c.fps > maxFps)) {
+            if (c.height <= 0 || c.height > maxHeight || !withinFrameRate(c, maxHeight, maxFps)) {
                 continue;
             }
             if (best == null || betterVideo(c, best)) {
@@ -114,6 +114,18 @@ public final class StreamPicker {
             }
         }
         return best;
+    }
+
+    /**
+     * Within the fps limit, or a smaller picture at a higher rate that needs no more pixels per second: a Chromecast v2
+     * does 1080p30 and also 720p60. Matters for 60 fps videos, whose 720p and 1080p exist only at 60 fps on YouTube
+     * (with a plain fps limit they would drop to 480p30).
+     */
+    private static boolean withinFrameRate(StreamCandidate c, int maxHeight, int maxFps) {
+        if (c.fps <= 0 || c.fps <= maxFps) {
+            return true;
+        }
+        return (long) c.height * c.height * c.fps <= (long) maxHeight * maxHeight * maxFps;
     }
 
     private static StreamCandidate bestAudio(List<StreamCandidate> adaptive) {
