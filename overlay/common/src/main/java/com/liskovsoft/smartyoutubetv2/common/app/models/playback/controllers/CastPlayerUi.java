@@ -76,7 +76,26 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
         void playPause();
 
         void seekTo(long positionMs);
+
+        void like();
+
+        void dislike();
+
+        void channel();
+
+        /** HQ: the cast quality list */
+        void quality();
     }
+
+    private TextView mTitle;
+    private ImageView mLike;
+    private ImageView mDislike;
+    private String mVideoTitle;
+    private boolean mLiked;
+    private boolean mDisliked;
+    /** SmartTube's own controls, hidden while casting (they follow the paused phone player): view -> its visibility */
+    private final Map<View, Integer> mHidden = new WeakHashMap<>();
+    private static final String[] PLAYER_CONTROLS = {"controls_card", "transport_row"};
     private String mQuality;
 
     private String mDiag = "ainda não procurou";
@@ -118,6 +137,59 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
 
     void setRemoteControls(RemoteControls remote) {
         mRemote = remote;
+    }
+
+    void setVideoTitle(String title) {
+        mVideoTitle = title;
+        if (mTitle != null) {
+            mTitle.setText(title != null ? title : "");
+            mTitle.setVisibility(title != null && !title.isEmpty() ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    /** Like / dislike as SmartTube has them for the video */
+    void setThumbs(boolean liked, boolean disliked) {
+        if (liked == mLiked && disliked == mDisliked) {
+            return;
+        }
+        mLiked = liked;
+        mDisliked = disliked;
+        tintThumbs();
+    }
+
+    private void tintThumbs() {
+        if (mLike != null) {
+            mLike.setColorFilter(mLiked ? 0xFF4FC3F7 : Color.WHITE, PorterDuff.Mode.SRC_IN);
+        }
+        if (mDislike != null) {
+            mDislike.setColorFilter(mDisliked ? 0xFF4FC3F7 : Color.WHITE, PorterDuff.Mode.SRC_IN);
+        }
+    }
+
+    /** SmartTube's title card, buttons and progress bar: hidden while casting (the cover has the TV's), back after */
+    private void showPlayerControls(boolean show) {
+        if (show) {
+            for (Map.Entry<View, Integer> e : mHidden.entrySet()) {
+                e.getKey().setVisibility(e.getValue());
+            }
+            mHidden.clear();
+            return;
+        }
+        if (mRoot == null) {
+            return;
+        }
+        for (String name : PLAYER_CONTROLS) {
+            List<View> found = new ArrayList<>();
+            collectByName(mRoot, name, found);
+            for (View v : found) {
+                if (!mHidden.containsKey(v)) {
+                    mHidden.put(v, v.getVisibility());
+                }
+                if (v.getVisibility() != View.INVISIBLE) {
+                    v.setVisibility(View.INVISIBLE);
+                }
+            }
+        }
     }
 
     /** What the TV is doing: shown on the cover's own progress bar and play / pause button */
@@ -205,7 +277,11 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
         mCoverImage = null;
         mCoverText = null;
         mCoverQuality = null;
+        showPlayerControls(true);
         mPanel = null;
+        mTitle = null;
+        mLike = null;
+        mDislike = null;
         mPlayPause = null;
         mSeekBar = null;
         mTime = null;
@@ -264,9 +340,13 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
             mCover.setVisibility(View.VISIBLE);
             mPanel.setVisibility(View.VISIBLE);
             updateRemote();
-        } else if (mCover != null) {
-            mCover.setVisibility(View.GONE);
-            mPanel.setVisibility(View.GONE);
+            showPlayerControls(false);
+        } else {
+            if (mCover != null) {
+                mCover.setVisibility(View.GONE);
+                mPanel.setVisibility(View.GONE);
+            }
+            showPlayerControls(true);
         }
     }
 
@@ -312,6 +392,17 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
         ImageView icon = new ImageView(context);
         icon.setImageResource(app.castbridge.R.drawable.action_cast);
         icon.setColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN);
+        TextView title = new TextView(context);
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
+        title.setGravity(Gravity.CENTER);
+        title.setMaxLines(2);
+        title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        title.setShadowLayer(4, 0, 1, Color.BLACK);
+        int titleWidth = Math.min(dp(context, 520), (int) (context.getResources().getDisplayMetrics().widthPixels * 0.9f));
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(titleWidth, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tlp.bottomMargin = dp(context, 8);
+        label.addView(title, tlp);
         label.addView(icon, new LinearLayout.LayoutParams(dp(context, 56), dp(context, 56)));
         TextView text = new TextView(context);
         text.setTextColor(Color.WHITE);
@@ -381,6 +472,52 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
         time.setShadowLayer(4, 0, 1, Color.BLACK);
         label.addView(time, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
+        // Like, dislike, channel (SmartTube's own actions) and HQ (the cast quality list)
+        LinearLayout extras = new LinearLayout(context);
+        extras.setOrientation(LinearLayout.HORIZONTAL);
+        extras.setGravity(Gravity.CENTER);
+        int small = dp(context, 56);
+        ImageView like = remoteButton(context, drawable(context, "lb_ic_thumb_up", android.R.drawable.btn_star_big_off), v -> {
+            if (mRemote != null) {
+                mRemote.like();
+            }
+        });
+        ImageView dislike = remoteButton(context, drawable(context, "lb_ic_thumb_down", android.R.drawable.btn_star_big_off), v -> {
+            if (mRemote != null) {
+                mRemote.dislike();
+            }
+        });
+        ImageView channel = remoteButton(context, drawable(context, "action_channel", android.R.drawable.ic_menu_myplaces), v -> {
+            if (mRemote != null) {
+                mRemote.channel();
+            }
+        });
+        TextView hq = new TextView(context);
+        hq.setText("HQ");
+        hq.setTextColor(Color.WHITE);
+        hq.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        hq.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        hq.setGravity(Gravity.CENTER);
+        android.graphics.drawable.GradientDrawable box = new android.graphics.drawable.GradientDrawable();
+        box.setStroke(dp(context, 2), Color.WHITE);
+        box.setCornerRadius(dp(context, 5));
+        hq.setBackground(box);
+        hq.setFocusable(false);
+        hq.setOnClickListener(v -> {
+            if (mRemote != null) {
+                mRemote.quality();
+            }
+        });
+        extras.addView(like, new LinearLayout.LayoutParams(small, small));
+        extras.addView(dislike, new LinearLayout.LayoutParams(small, small));
+        extras.addView(channel, new LinearLayout.LayoutParams(small, small));
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(dp(context, 44), dp(context, 32));
+        hlp.leftMargin = dp(context, 12);
+        extras.addView(hq, hlp);
+        LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        elp.topMargin = dp(context, 6);
+        label.addView(extras, elp);
+
         // Right above the video surface: subtitles, controls and suggestions stay on top
         View surface = findByName(root, "surface_root");
         int index = surface != null && surface.getParent() == root ? root.indexOfChild(surface) + 1 : Math.min(1, root.getChildCount());
@@ -390,6 +527,11 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
         root.addView(label, panelIndex, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
         mPanel = label;
+        mTitle = title;
+        mLike = like;
+        mDislike = dislike;
+        setVideoTitle(mVideoTitle);
+        tintThumbs();
         mPlayPause = playPause;
         mSeekBar = seekBar;
         mTime = time;
@@ -415,6 +557,12 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
         button.setFocusable(false); // d-pad focus stays in SmartTube's rows
         button.setOnClickListener(onClick);
         return button;
+    }
+
+    /** One of SmartTube's icons by name (they are in the app module, out of reach at compile time) */
+    private static int drawable(Context context, String name, int fallback) {
+        int id = context.getResources().getIdentifier(name, "drawable", context.getPackageName());
+        return id != 0 ? id : fallback;
     }
 
     private void skip(long deltaMs) {
@@ -452,6 +600,9 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
     public void onGlobalLayout() {
         if (mRoot == null || mRoot.getWidth() == 0) {
             return;
+        }
+        if (mCasting) {
+            showPlayerControls(false); // SmartTube may show or rebuild its rows: keep them hidden
         }
         if (needsRescan()) {
             long now = System.currentTimeMillis();

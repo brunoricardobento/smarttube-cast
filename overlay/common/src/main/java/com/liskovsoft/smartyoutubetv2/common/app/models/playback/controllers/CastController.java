@@ -10,6 +10,7 @@ import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 
 import java.io.IOException;
@@ -79,6 +80,26 @@ public class CastController extends BasePlayerController implements CastBridge.L
                         mBridge.seekTo(positionMs);
                     }
                 }
+
+                @Override
+                public void like() {
+                    clickPlayerButton(com.liskovsoft.smartyoutubetv2.common.R.id.action_thumbs_up);
+                }
+
+                @Override
+                public void dislike() {
+                    clickPlayerButton(com.liskovsoft.smartyoutubetv2.common.R.id.action_thumbs_down);
+                }
+
+                @Override
+                public void channel() {
+                    clickPlayerButton(com.liskovsoft.smartyoutubetv2.common.R.id.action_channel);
+                }
+
+                @Override
+                public void quality() {
+                    showQualityDialog();
+                }
             });
         }
         if (mBridge != null || !CastBridge.isAvailable(getContext())) {
@@ -93,7 +114,9 @@ public class CastController extends BasePlayerController implements CastBridge.L
         mBridge.setFetcher(new OkHttpFetcher());
         mCasting = mBridge.isConnected();
         if (mCasting) {
-            mUi.setCasting(true, mBridge.getDeviceName(), imageFor(getVideo()));
+            Video video = getVideo();
+            mUi.setVideoTitle(video != null ? video.title : null);
+            mUi.setCasting(true, mBridge.getDeviceName(), imageFor(video));
         }
     }
 
@@ -201,6 +224,24 @@ public class CastController extends BasePlayerController implements CastBridge.L
         }
     }
 
+    /** As if SmartTube's own button was pressed (its controllers like, dislike, open the channel) */
+    private void clickPlayerButton(int buttonId) {
+        PlaybackView player = getPlayer();
+        if (player == null || getMainController() == null) {
+            return;
+        }
+        getMainController().onButtonClicked(buttonId, player.getButtonState(buttonId));
+        updateThumbs();
+    }
+
+    private void updateThumbs() {
+        PlaybackView player = getPlayer();
+        if (player != null && mUi != null) {
+            mUi.setThumbs(player.getButtonState(com.liskovsoft.smartyoutubetv2.common.R.id.action_thumbs_up) == PlayerUI.BUTTON_ON,
+                    player.getButtonState(com.liskovsoft.smartyoutubetv2.common.R.id.action_thumbs_down) == PlayerUI.BUTTON_ON);
+        }
+    }
+
     private void showQualityDialog() {
         if (mBridge == null) {
             onInit();
@@ -223,6 +264,7 @@ public class CastController extends BasePlayerController implements CastBridge.L
         }
         pauseLocal();
         attachUi();
+        mUi.setVideoTitle(item.title);
         mUi.setCasting(true, mBridge.getDeviceName(), imageFor(item));
         if (!item.videoId.equals(mCastVideoId)) {
             mUi.setQuality(null); // until the new streams are picked
@@ -296,7 +338,9 @@ public class CastController extends BasePlayerController implements CastBridge.L
         pauseLocal();
         if (mUi != null) {
             attachUi();
-            mUi.setCasting(true, deviceName, imageFor(getVideo()));
+            Video video = getVideo();
+            mUi.setVideoTitle(video != null ? video.title : null);
+            mUi.setCasting(true, deviceName, imageFor(video));
         }
     }
 
@@ -328,6 +372,7 @@ public class CastController extends BasePlayerController implements CastBridge.L
         mRemotePlaying = playing;
         if (mUi != null) {
             mUi.setRemoteState(playing, positionMs, durationMs);
+            updateThumbs();
         }
         // Second line of the cover: download speed vs what the streams need, and what is ready ahead of the TV
         if (mUi != null && mQualityLabel != null && mBridge != null) {

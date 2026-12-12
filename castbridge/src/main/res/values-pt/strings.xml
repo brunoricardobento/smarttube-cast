@@ -26,4 +26,5 @@
     <string name="castbridge_report">Diagnóstico do último vídeo</string>
     <string name="castbridge_copy">Copiar</string>
     <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (precisa %2$.1f) · %3$d s prontos</string>
+    <string name="castbridge_back_to_video">A transmitir · voltar ao vídeo</string>
 </resources>

@@ -77,6 +77,25 @@ public class CastKeepAliveService extends Service {
         }
     }
 
+    /** Opens the player of videoId again (the app opens YouTube links itself), else the app */
+    static Intent openIntent(Context context, String videoId) {
+        Intent open = null;
+        if (videoId != null) {
+            open = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/watch?v=" + videoId))
+                    .setPackage(context.getPackageName()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            if (context.getPackageManager().resolveActivity(open, 0) == null) {
+                open = null;
+            }
+        }
+        if (open == null) {
+            open = context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
+        }
+        if (open == null) {
+            open = context.getPackageManager().getLeanbackLaunchIntentForPackage(context.getPackageName());
+        }
+        return open;
+    }
+
     static void stop(Context context) {
         try {
             context.stopService(new Intent(context, CastKeepAliveService.class));
@@ -134,21 +153,7 @@ public class CastKeepAliveService extends Service {
         }
 
         int immutable = Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0;
-        Intent open = null;
-        if (mVideoId != null) {
-            // The app opens YouTube links itself: this brings back the player of the video being cast
-            open = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/watch?v=" + mVideoId))
-                    .setPackage(getPackageName()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            if (getPackageManager().resolveActivity(open, 0) == null) {
-                open = null;
-            }
-        }
-        if (open == null) {
-            open = getPackageManager().getLaunchIntentForPackage(getPackageName());
-        }
-        if (open == null) {
-            open = getPackageManager().getLeanbackLaunchIntentForPackage(getPackageName());
-        }
+        Intent open = openIntent(this, mVideoId);
         PendingIntent openApp = open == null ? null
                 : PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_UPDATE_CURRENT | immutable);
         PendingIntent stop = PendingIntent.getService(this, 1,

@@ -172,6 +172,7 @@ public final class CastBridge {
     private CastBridge(Context context) {
         mContext = context.getApplicationContext();
         mQualityPrefs = new QualityPrefs(mContext);
+        CastReturnChip.install(mContext);
     }
 
     /** Quality favourites, and which one each device uses */
@@ -348,6 +349,7 @@ public final class CastBridge {
         mCurrentSpec = picked;
         mFinishedReported = false;
         CastKeepAliveService.showVideo(mContext, getDeviceName(), spec.id, spec.title); // tap: back to this video
+        CastReturnChip.update(true, spec.id, spec.title); // and on the app's other screens
         final int generation = ++mGeneration;
         final Fetcher fetcher = mFetcher;
         final File cacheRoot = new File(mContext.getCacheDir(), "castbridge");
@@ -456,6 +458,7 @@ public final class CastBridge {
         mServer.stop();
         releaseWifiLock();
         CastKeepAliveService.stop(mContext);
+        CastReturnChip.update(false, null, null);
         mCurrentSpec = null;
         long last = mLastPositionMs;
         mLastPositionMs = -1;
