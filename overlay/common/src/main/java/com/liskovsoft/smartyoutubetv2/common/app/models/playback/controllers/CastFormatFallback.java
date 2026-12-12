@@ -13,31 +13,37 @@ import com.liskovsoft.youtubeapi.videoinfo.models.VideoInfo;
  * A file of this fork. SmartTube's main (TV) client now often gets SABR streams: no plain address, only YouTube's own
  * streaming protocol, which a Chromecast cannot be given. All that is left then is the 360p single file. This asks
  * the other clients SmartTube itself falls back to, one by one, for the same video, and keeps the first whose
- * video streams have plain addresses. Runs on a background thread.
+ * video streams have plain addresses. It also writes down what each client got, to show when none worked.
+ * Runs on a background thread.
  */
 final class CastFormatFallback {
     private static final String TAG = "CastFormatFallback";
+    /** What the clients got for the last video cast (shown in the quality list) */
+    static volatile String sLastReport;
 
-    /** The ones SmartTube's own list notes as still giving DASH (plain) formats, best first */
+    /** Every client SmartTube's own list has, best first for casting */
     private static final AppClient[] CLIENTS = {
             AppClient.TV_SAMSUNG, AppClient.ANDROID_VR, AppClient.TV_DOWNGRADED, AppClient.IOS,
-            AppClient.WEB_SAFARI, AppClient.MWEB,
+            AppClient.WEB_SAFARI, AppClient.MWEB, AppClient.VISIONOS, AppClient.WEB_EMBED, AppClient.GEO,
     };
 
     static final class Result {
         final MediaItemFormatInfo info;
         /** User-Agent to download its streams with (the client's own), or null for SmartTube's default */
         final String userAgent;
-        /** Which client gave it, for the log */
+        /** Which client gave it */
         final String client;
         /** No client had plain video streams: only the single file (360p) can be cast */
         final boolean sabrOnly;
+        /** One line per client: what YouTube gave it */
+        final String report;
 
-        Result(MediaItemFormatInfo info, String userAgent, String client, boolean sabrOnly) {
+        Result(MediaItemFormatInfo info, String userAgent, String client, boolean sabrOnly, String report) {
             this.info = info;
             this.userAgent = userAgent;
             this.client = client;
             this.sabrOnly = sabrOnly;
+            this.report = report;
         }
     }
 
@@ -46,26 +52,74 @@ final class CastFormatFallback {
 
     /** info itself when it has plain video streams, else the first other client's that has, else info */
     static Result withPlainStreams(String videoId, MediaItemFormatInfo info) {
+        StringBuilder report = new StringBuilder();
+        try {
+            return find(videoId, info, report);
+        } finally {
+            sLastReport = report.toString();
+        }
+    }
+
+    private static Result find(String videoId, MediaItemFormatInfo info, StringBuilder report) {
+        report.append("TV (principal): ").append(describe(info)).append('\n');
         if (info == null || info.isLive() || plainVideoCount(info) > 0) {
-            return new Result(info, null, "main", false);
+            return new Result(info, null, "TV", false, report.toString());
         }
         for (AppClient client : CLIENTS) {
+            report.append(client.name()).append(": ");
             try {
                 VideoInfo videoInfo = VideoInfoService.instance().getVideoInfo(client, videoId, null);
-                if (videoInfo == null) {
-                    continue;
-                }
-                MediaItemFormatInfo other = YouTubeMediaItemFormatInfo.from(videoInfo);
-                int count = other != null && !other.isUnplayable() ? plainVideoCount(other) : 0;
-                Log.d(TAG, client.name() + ": " + count + " plain video streams");
-                if (count > 0) {
-                    return new Result(other, client.userAgent, client.name(), false);
+                MediaItemFormatInfo other = videoInfo != null ? YouTubeMediaItemFormatInfo.from(videoInfo) : null;
+                report.append(describe(other)).append('\n');
+                if (other != null && !other.isUnplayable() && plainVideoCount(other) > 0) {
+                    return new Result(other, client.userAgent, client.name(), false, report.toString());
                 }
             } catch (Throwable e) {
-                Log.w(TAG, client.name() + " failed: " + e);
+                report.append("erro ").append(e.getClass().getSimpleName()).append(": ").append(e.getMessage()).append('\n');
+                Log.w(TAG, client.name() + " failed", e);
             }
         }
-        return new Result(info, null, "main (SABR only)", true);
+        Log.d(TAG, report.toString());
+        return new Result(info, null, "TV", true, report.toString());
+    }
+
+    /** "SABR 24, diretos 0 (máx 0p), ficheiro 360p, HLS sim" or "não reproduzível: LOGIN_REQUIRED ..." */
+    private static String describe(MediaItemFormatInfo info) {
+        if (info == null) {
+            return "sem resposta";
+        }
+        StringBuilder sb = new StringBuilder();
+        if (info.isUnplayable()) {
+            sb.append("NÃO reproduzível: ").append(info.getPlayabilityReason()).append("; ");
+        }
+        int sabr = 0, plain = 0, maxPlain = 0;
+        if (info.getAdaptiveFormats() != null) {
+            for (MediaFormat f : info.getAdaptiveFormats()) {
+                if (f == null || f.getMimeType() == null || !f.getMimeType().startsWith("video/")) {
+                    continue;
+                }
+                if (f.getFormatType() == MediaFormat.FORMAT_TYPE_DASH && f.getUrl() != null) {
+                    plain++;
+                    maxPlain = Math.max(maxPlain, f.getHeight());
+                } else {
+                    sabr++;
+                }
+            }
+        }
+        int maxSingle = 0;
+        if (info.getUrlFormats() != null) {
+            for (MediaFormat f : info.getUrlFormats()) {
+                if (f != null && f.getUrl() != null) {
+                    maxSingle = Math.max(maxSingle, f.getHeight());
+                }
+            }
+        }
+        sb.append("SABR ").append(sabr)
+                .append(", diretos ").append(plain).append(plain > 0 ? " (até " + maxPlain + "p)" : "")
+                .append(", ficheiro ").append(maxSingle > 0 ? maxSingle + "p" : "não")
+                .append(", HLS ").append(info.getHlsManifestUrl() != null ? "sim" : "não")
+                .append(", DASH mpd ").append(info.getDashManifestUrl() != null ? "sim" : "não");
+        return sb.toString();
     }
 
     /** Video streams with a plain address (not SABR) */

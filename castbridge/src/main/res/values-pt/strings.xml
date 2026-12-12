@@ -23,4 +23,6 @@
     <string name="castbridge_dash_mode">Modo DASH (imagem e som separados)</string>
     <string name="castbridge_next_device">próximo aparelho</string>
     <string name="castbridge_sabr_only">O YouTube só deu o ficheiro de 360p para este vídeo: não há fluxo HD para transmitir</string>
+    <string name="castbridge_report">O que o YouTube deu (diagnóstico)</string>
+    <string name="castbridge_copy">Copiar</string>
 </resources>

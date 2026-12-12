@@ -78,6 +78,12 @@ final class CastQualityDialog {
             mDialog.appendSingleButton(UiOptionItem.from(str(R.string.castbridge_rename_favorite), option -> showRename()));
             mDialog.appendSingleButton(UiOptionItem.from(str(R.string.castbridge_delete_favorite), option -> showDelete()));
         }
+        if (CastFormatFallback.sLastReport != null) {
+            mDialog.appendSingleButton(UiOptionItem.from(str(R.string.castbridge_report), option -> {
+                mDialog.closeDialog();
+                showReport(mActivity, null);
+            }));
+        }
         mDialog.appendSingleSwitch(UiOptionItem.from(str(R.string.castbridge_dash_mode), option -> {
             mBridge.setMode(option.isSelected() ? StreamSession.Mode.DASH : StreamSession.Mode.MUXED_MP4);
             mOnChanged.run();
@@ -158,6 +164,27 @@ final class CastQualityDialog {
             return highlight(text + " (" + str(R.string.castbridge_recommended) + ")");
         }
         return text;
+    }
+
+    /** What YouTube gave each client for the last video (to see why there is no HD) */
+    static void showReport(Activity activity, String headline) {
+        String report = CastFormatFallback.sLastReport;
+        if (activity == null || activity.isFinishing() || report == null) {
+            return;
+        }
+        String text = (headline != null ? headline + "\n\n" : "") + report;
+        new android.app.AlertDialog.Builder(activity)
+                .setTitle(R.string.castbridge_report)
+                .setMessage(text)
+                .setPositiveButton(android.R.string.ok, null)
+                .setNeutralButton(R.string.castbridge_copy, (d, w) -> {
+                    android.content.ClipboardManager cm =
+                            (android.content.ClipboardManager) activity.getSystemService(android.content.Context.CLIPBOARD_SERVICE);
+                    if (cm != null) {
+                        cm.setPrimaryClip(android.content.ClipData.newPlainText("cast", text));
+                    }
+                })
+                .show();
     }
 
     private static CharSequence highlight(String text) {
