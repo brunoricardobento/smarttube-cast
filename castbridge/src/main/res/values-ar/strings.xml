@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">إرسال</string>
+    <string name="castbridge_unavailable">يتطلب الإرسال خدمات Google Play (Android 5 أو أحدث)</string>
+    <string name="castbridge_no_stream">لا يوجد بث متوافق مع Chromecast لهذا الفيديو</string>
+    <string name="castbridge_live_unsupported">لا يمكن إرسال البث المباشر بعد</string>
+    <string name="castbridge_no_network">اتصل بشبكة Wi-Fi نفسها المتصل بها التلفزيون</string>
+    <string name="castbridge_preparing">جارٍ تجهيز %1$s إلى %2$s…</string>
+    <string name="castbridge_error">خطأ في الإرسال: %1$s</string>
+    <string name="castbridge_mode_mp4">وضع الإرسال: ملف MP4 واحد</string>
+    <string name="castbridge_mode_dash">وضع الإرسال: DASH (فيديو وصوت منفصلان)</string>
+    <string name="castbridge_stop">إيقاف الإرسال</string>
+    <string name="castbridge_on_tv">على التلفزيون: %1$s</string>
+    <string name="castbridge_casting_to">جارٍ الإرسال إلى %1$s</string>
+    <string name="castbridge_quality_title">الجودة على التلفزيون</string>
+    <string name="castbridge_recommended">موصى بها</string>
+    <string name="castbridge_dash_mode">وضع DASH: مفعّل لـ Chromecast وAndroid TV · أوقفه فقط للإرسال عبر DLNA</string>
+    <string name="castbridge_next_device">الجهاز التالي</string>
+    <string name="castbridge_sabr_only">وفّر YouTube ملف 360p فقط لهذا الفيديو: لا يوجد بث HD للإرسال</string>
+    <string name="castbridge_report">تشخيص آخر فيديو</string>
+    <string name="castbridge_copy">نسخ</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (يحتاج %2$.1f) · %3$d ث جاهزة</string>
+    <string name="castbridge_back_to_video">جارٍ الإرسال · العودة إلى الفيديو</string>
+    <string name="castbridge_tv_volume">مستوى صوت التلفزيون: %1$d%%</string>
+    <string name="castbridge_captions">الترجمة على التلفزيون</string>
+    <string name="castbridge_captions_off">إيقاف</string>
+    <string name="castbridge_no_captions">لا توجد ترجمة لهذا الفيديو</string>
+    <string name="castbridge_more">المزيد</string>
+    <string name="castbridge_speed">السرعة على التلفزيون: %1$s</string>
+    <string name="castbridge_mute_tv">كتم صوت التلفزيون</string>
+    <string name="castbridge_unmute_tv">إلغاء كتم صوت التلفزيون</string>
+    <string name="castbridge_sponsorblock_on">SponsorBlock على التلفزيون: مفعّل (انقر للإيقاف)</string>
+    <string name="castbridge_sponsorblock_off">SponsorBlock على التلفزيون: متوقف (انقر للتفعيل)</string>
+    <string name="castbridge_skipped">تم التخطي: %1$s</string>
+    <string name="castbridge_or">أو</string>
+    <string name="castbridge_resolution">الدقة</string>
+    <string name="castbridge_quality_for">الجودة لـ \"%1$s\"</string>
+    <string name="castbridge_change_later">(يمكنك تغييرها لاحقًا من زر HQ)</string>
+</resources>

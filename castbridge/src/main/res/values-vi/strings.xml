@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">Truyền</string>
+    <string name="castbridge_unavailable">Tính năng truyền cần có dịch vụ Google Play (Android 5 trở lên)</string>
+    <string name="castbridge_no_stream">Không có luồng tương thích với Chromecast cho video này</string>
+    <string name="castbridge_live_unsupported">Chưa thể truyền video phát trực tiếp</string>
+    <string name="castbridge_no_network">Hãy kết nối cùng mạng Wi-Fi với TV</string>
+    <string name="castbridge_preparing">Đang chuẩn bị %1$s cho %2$s…</string>
+    <string name="castbridge_error">Lỗi truyền: %1$s</string>
+    <string name="castbridge_mode_mp4">Chế độ truyền: một tệp MP4 duy nhất</string>
+    <string name="castbridge_mode_dash">Chế độ truyền: DASH (video và âm thanh riêng)</string>
+    <string name="castbridge_stop">Dừng truyền</string>
+    <string name="castbridge_on_tv">Trên TV: %1$s</string>
+    <string name="castbridge_casting_to">Đang truyền tới %1$s</string>
+    <string name="castbridge_quality_title">Chất lượng trên TV</string>
+    <string name="castbridge_recommended">đề xuất</string>
+    <string name="castbridge_dash_mode">Chế độ DASH: bật cho Chromecast và Android TV · chỉ tắt khi gửi qua DLNA</string>
+    <string name="castbridge_next_device">thiết bị tiếp theo</string>
+    <string name="castbridge_sabr_only">YouTube chỉ cung cấp tệp 360p cho video này: không có luồng HD để truyền</string>
+    <string name="castbridge_report">Chẩn đoán video gần nhất</string>
+    <string name="castbridge_copy">Sao chép</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (cần %2$.1f) · đã sẵn sàng %3$d giây</string>
+    <string name="castbridge_back_to_video">Đang truyền · quay lại video</string>
+    <string name="castbridge_tv_volume">Âm lượng TV: %1$d%%</string>
+    <string name="castbridge_captions">Phụ đề trên TV</string>
+    <string name="castbridge_captions_off">Tắt</string>
+    <string name="castbridge_no_captions">Video này không có phụ đề</string>
+    <string name="castbridge_more">Thêm</string>
+    <string name="castbridge_speed">Tốc độ trên TV: %1$s</string>
+    <string name="castbridge_mute_tv">Tắt tiếng TV</string>
+    <string name="castbridge_unmute_tv">Bật tiếng TV</string>
+    <string name="castbridge_sponsorblock_on">SponsorBlock trên TV: bật (nhấn để tắt)</string>
+    <string name="castbridge_sponsorblock_off">SponsorBlock trên TV: tắt (nhấn để bật)</string>
+    <string name="castbridge_skipped">Đã bỏ qua: %1$s</string>
+    <string name="castbridge_or">hoặc</string>
+    <string name="castbridge_resolution">Độ phân giải</string>
+    <string name="castbridge_quality_for">Chất lượng cho \"%1$s\"</string>
+    <string name="castbridge_change_later">(bạn có thể thay đổi sau bằng nút HQ)</string>
+</resources>

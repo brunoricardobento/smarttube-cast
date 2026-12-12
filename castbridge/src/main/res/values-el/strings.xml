@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">Μετάδοση</string>
+    <string name="castbridge_unavailable">Η μετάδοση απαιτεί τις Υπηρεσίες Google Play (Android 5 ή νεότερο)</string>
+    <string name="castbridge_no_stream">Δεν υπάρχει ροή συμβατή με Chromecast για αυτό το βίντεο</string>
+    <string name="castbridge_live_unsupported">Οι ζωντανές μεταδόσεις δεν υποστηρίζονται ακόμα</string>
+    <string name="castbridge_no_network">Συνδεθείτε στο ίδιο Wi-Fi με την τηλεόραση</string>
+    <string name="castbridge_preparing">Προετοιμασία %1$s για %2$s…</string>
+    <string name="castbridge_error">Σφάλμα μετάδοσης: %1$s</string>
+    <string name="castbridge_mode_mp4">Λειτουργία μετάδοσης: ένα μόνο αρχείο MP4</string>
+    <string name="castbridge_mode_dash">Λειτουργία μετάδοσης: DASH (ξεχωριστά βίντεο και ήχος)</string>
+    <string name="castbridge_stop">Διακοπή μετάδοσης</string>
+    <string name="castbridge_on_tv">Στην τηλεόραση: %1$s</string>
+    <string name="castbridge_casting_to">Μετάδοση σε %1$s</string>
+    <string name="castbridge_quality_title">Ποιότητα στην τηλεόραση</string>
+    <string name="castbridge_recommended">συνιστάται</string>
+    <string name="castbridge_dash_mode">Λειτουργία DASH: ενεργή για Chromecast και Android TV · απενεργοποιήστε μόνο για αποστολή μέσω DLNA</string>
+    <string name="castbridge_next_device">επόμενη συσκευή</string>
+    <string name="castbridge_sabr_only">Το YouTube έδωσε μόνο το αρχείο 360p για αυτό το βίντεο: δεν υπάρχει ροή HD για μετάδοση</string>
+    <string name="castbridge_report">Διάγνωση του τελευταίου βίντεο</string>
+    <string name="castbridge_copy">Αντιγραφή</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (απαιτούνται %2$.1f) · %3$d δ έτοιμα</string>
+    <string name="castbridge_back_to_video">Μετάδοση · επιστροφή στο βίντεο</string>
+    <string name="castbridge_tv_volume">Ένταση τηλεόρασης: %1$d%%</string>
+    <string name="castbridge_captions">Υπότιτλοι στην τηλεόραση</string>
+    <string name="castbridge_captions_off">Ανενεργοί</string>
+    <string name="castbridge_no_captions">Αυτό το βίντεο δεν έχει υπότιτλους</string>
+    <string name="castbridge_more">Περισσότερα</string>
+    <string name="castbridge_speed">Ταχύτητα στην τηλεόραση: %1$s</string>
+    <string name="castbridge_mute_tv">Σίγαση τηλεόρασης</string>
+    <string name="castbridge_unmute_tv">Κατάργηση σίγασης τηλεόρασης</string>
+    <string name="castbridge_sponsorblock_on">SponsorBlock στην τηλεόραση: ενεργό (πατήστε για απενεργοποίηση)</string>
+    <string name="castbridge_sponsorblock_off">SponsorBlock στην τηλεόραση: ανενεργό (πατήστε για ενεργοποίηση)</string>
+    <string name="castbridge_skipped">Παραλείφθηκε: %1$s</string>
+    <string name="castbridge_or">ή</string>
+    <string name="castbridge_resolution">Ανάλυση</string>
+    <string name="castbridge_quality_for">Ποιότητα για \"%1$s\"</string>
+    <string name="castbridge_change_later">(μπορείτε να την αλλάξετε αργότερα με το κουμπί HQ)</string>
+</resources>

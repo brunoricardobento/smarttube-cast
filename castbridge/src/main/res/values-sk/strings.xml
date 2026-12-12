@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">Prenášať</string>
+    <string name="castbridge_unavailable">Prenášanie vyžaduje služby Google Play (Android 5 alebo novší)</string>
+    <string name="castbridge_no_stream">Pre toto video chýba stream kompatibilný s Chromecast</string>
+    <string name="castbridge_live_unsupported">Prenosy naživo zatiaľ nie je možné prenášať</string>
+    <string name="castbridge_no_network">Pripojte sa k rovnakej sieti Wi-Fi ako televízor</string>
+    <string name="castbridge_preparing">Pripravuje sa %1$s pre %2$s…</string>
+    <string name="castbridge_error">Chyba prenášania: %1$s</string>
+    <string name="castbridge_mode_mp4">Režim prenášania: jeden súbor MP4</string>
+    <string name="castbridge_mode_dash">Režim prenášania: DASH (obraz a zvuk osobitne)</string>
+    <string name="castbridge_stop">Zastaviť prenášanie</string>
+    <string name="castbridge_on_tv">V televízore: %1$s</string>
+    <string name="castbridge_casting_to">Prenáša sa do zariadenia %1$s</string>
+    <string name="castbridge_quality_title">Kvalita v televízore</string>
+    <string name="castbridge_recommended">odporúčané</string>
+    <string name="castbridge_dash_mode">Režim DASH: zapnutý pre Chromecast a Android TV · vypnite len na odosielanie cez DLNA</string>
+    <string name="castbridge_next_device">ďalšie zariadenie</string>
+    <string name="castbridge_sabr_only">YouTube poskytol pre toto video iba súbor 360p: nie je k dispozícii žiadny HD stream na prenášanie</string>
+    <string name="castbridge_report">Diagnostika posledného videa</string>
+    <string name="castbridge_copy">Kopírovať</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (potrebné %2$.1f) · pripravené %3$d s</string>
+    <string name="castbridge_back_to_video">Prenášanie · späť na video</string>
+    <string name="castbridge_tv_volume">Hlasitosť televízora: %1$d%%</string>
+    <string name="castbridge_captions">Titulky v televízore</string>
+    <string name="castbridge_captions_off">Vypnuté</string>
+    <string name="castbridge_no_captions">Toto video nemá titulky</string>
+    <string name="castbridge_more">Viac</string>
+    <string name="castbridge_speed">Rýchlosť v televízore: %1$s</string>
+    <string name="castbridge_mute_tv">Stlmiť televízor</string>
+    <string name="castbridge_unmute_tv">Zrušiť stlmenie televízora</string>
+    <string name="castbridge_sponsorblock_on">SponsorBlock v televízore: zapnutý (klepnutím vypnete)</string>
+    <string name="castbridge_sponsorblock_off">SponsorBlock v televízore: vypnutý (klepnutím zapnete)</string>
+    <string name="castbridge_skipped">Preskočené: %1$s</string>
+    <string name="castbridge_or">alebo</string>
+    <string name="castbridge_resolution">Rozlíšenie</string>
+    <string name="castbridge_quality_for">Kvalita pre \"%1$s\"</string>
+    <string name="castbridge_change_later">(neskôr to môžete zmeniť tlačidlom HQ)</string>
+</resources>

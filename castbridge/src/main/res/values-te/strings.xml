@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">ప్రసారం చేయండి</string>
+    <string name="castbridge_unavailable">ప్రసారం చేయడానికి Google Play సేవలు అవసరం (Android 5 లేదా తర్వాతి వెర్షన్)</string>
+    <string name="castbridge_no_stream">ఈ వీడియోకు Chromecastకు అనుకూలమైన స్ట్రీమ్ లేదు</string>
+    <string name="castbridge_live_unsupported">లైవ్ స్ట్రీమ్‌లను ఇంకా ప్రసారం చేయలేరు</string>
+    <string name="castbridge_no_network">TV ఉన్న Wi-Fi నెట్‌వర్క్‌కే కనెక్ట్ చేయండి</string>
+    <string name="castbridge_preparing">%2$s కోసం %1$s సిద్ధం చేస్తోంది…</string>
+    <string name="castbridge_error">ప్రసార లోపం: %1$s</string>
+    <string name="castbridge_mode_mp4">ప్రసార మోడ్: ఒకే MP4 ఫైల్</string>
+    <string name="castbridge_mode_dash">ప్రసార మోడ్: DASH (వీడియో, ఆడియో వేర్వేరుగా)</string>
+    <string name="castbridge_stop">ప్రసారం ఆపండి</string>
+    <string name="castbridge_on_tv">TVలో: %1$s</string>
+    <string name="castbridge_casting_to">%1$sకి ప్రసారం చేస్తోంది</string>
+    <string name="castbridge_quality_title">TVలో నాణ్యత</string>
+    <string name="castbridge_recommended">సిఫార్సు చేయబడింది</string>
+    <string name="castbridge_dash_mode">DASH మోడ్: Chromecast, Android TV కోసం ఆన్ · DLNA ద్వారా పంపడానికి మాత్రమే ఆఫ్ చేయండి</string>
+    <string name="castbridge_next_device">తదుపరి పరికరం</string>
+    <string name="castbridge_sabr_only">ఈ వీడియోకు YouTube 360p ఫైల్‌ను మాత్రమే ఇచ్చింది: ప్రసారం చేయడానికి HD స్ట్రీమ్ లేదు</string>
+    <string name="castbridge_report">చివరి వీడియో డయాగ్నస్టిక్</string>
+    <string name="castbridge_copy">కాపీ చేయి</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (అవసరం %2$.1f) · %3$d సె సిద్ధం</string>
+    <string name="castbridge_back_to_video">ప్రసారం చేస్తోంది · వీడియోకు తిరిగి వెళ్లండి</string>
+    <string name="castbridge_tv_volume">TV వాల్యూమ్: %1$d%%</string>
+    <string name="castbridge_captions">TVలో సబ్‌టైటిల్‌లు</string>
+    <string name="castbridge_captions_off">ఆఫ్</string>
+    <string name="castbridge_no_captions">ఈ వీడియోకు సబ్‌టైటిల్‌లు లేవు</string>
+    <string name="castbridge_more">మరిన్ని</string>
+    <string name="castbridge_speed">TVలో వేగం: %1$s</string>
+    <string name="castbridge_mute_tv">TV మ్యూట్ చేయండి</string>
+    <string name="castbridge_unmute_tv">TV అన్‌మ్యూట్ చేయండి</string>
+    <string name="castbridge_sponsorblock_on">TVలో SponsorBlock: ఆన్ (ఆఫ్ చేయడానికి నొక్కండి)</string>
+    <string name="castbridge_sponsorblock_off">TVలో SponsorBlock: ఆఫ్ (ఆన్ చేయడానికి నొక్కండి)</string>
+    <string name="castbridge_skipped">దాటవేయబడింది: %1$s</string>
+    <string name="castbridge_or">లేదా</string>
+    <string name="castbridge_resolution">రిజల్యూషన్</string>
+    <string name="castbridge_quality_for">\"%1$s\" కోసం నాణ్యత</string>
+    <string name="castbridge_change_later">(దీన్ని తర్వాత HQ బటన్‌తో మార్చవచ్చు)</string>
+</resources>

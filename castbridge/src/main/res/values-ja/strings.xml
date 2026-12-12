@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">キャスト</string>
+    <string name="castbridge_unavailable">キャストにはGoogle Play開発者サービスが必要です（Android 5以降）</string>
+    <string name="castbridge_no_stream">この動画にはChromecast対応のストリームがありません</string>
+    <string name="castbridge_live_unsupported">ライブ配信はまだキャストできません</string>
+    <string name="castbridge_no_network">テレビと同じWi-Fiに接続してください</string>
+    <string name="castbridge_preparing">%2$s向けに%1$sを準備しています…</string>
+    <string name="castbridge_error">キャストエラー: %1$s</string>
+    <string name="castbridge_mode_mp4">キャストモード: 単一のMP4ファイル</string>
+    <string name="castbridge_mode_dash">キャストモード: DASH（映像と音声を別々に送信）</string>
+    <string name="castbridge_stop">キャストを停止</string>
+    <string name="castbridge_on_tv">テレビ: %1$s</string>
+    <string name="castbridge_casting_to">%1$sにキャスト中</string>
+    <string name="castbridge_quality_title">テレビでの画質</string>
+    <string name="castbridge_recommended">おすすめ</string>
+    <string name="castbridge_dash_mode">DASHモード: ChromecastとAndroid TVではオン · DLNAで送信する場合のみオフ</string>
+    <string name="castbridge_next_device">次のデバイス</string>
+    <string name="castbridge_sabr_only">YouTubeからこの動画の360pファイルしか提供されませんでした。キャストできるHDストリームはありません</string>
+    <string name="castbridge_report">前回の動画の診断</string>
+    <string name="castbridge_copy">コピー</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s（必要 %2$.1f） · %3$d 秒分を取得済み</string>
+    <string name="castbridge_back_to_video">キャスト中 · 動画に戻る</string>
+    <string name="castbridge_tv_volume">テレビの音量: %1$d%%</string>
+    <string name="castbridge_captions">テレビの字幕</string>
+    <string name="castbridge_captions_off">オフ</string>
+    <string name="castbridge_no_captions">この動画には字幕がありません</string>
+    <string name="castbridge_more">その他</string>
+    <string name="castbridge_speed">テレビの再生速度: %1$s</string>
+    <string name="castbridge_mute_tv">テレビをミュート</string>
+    <string name="castbridge_unmute_tv">テレビのミュートを解除</string>
+    <string name="castbridge_sponsorblock_on">テレビのSponsorBlock: オン（タップでオフ）</string>
+    <string name="castbridge_sponsorblock_off">テレビのSponsorBlock: オフ（タップでオン）</string>
+    <string name="castbridge_skipped">スキップ: %1$s</string>
+    <string name="castbridge_or">または</string>
+    <string name="castbridge_resolution">解像度</string>
+    <string name="castbridge_quality_for">\"%1$s\"の画質</string>
+    <string name="castbridge_change_later">（あとでHQボタンから変更できます）</string>
+</resources>

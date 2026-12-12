@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">שידור</string>
+    <string name="castbridge_unavailable">שידור דורש שירותי Google Play (Android 5 ואילך)</string>
+    <string name="castbridge_no_stream">אין זרם התואם ל-Chromecast לסרטון הזה</string>
+    <string name="castbridge_live_unsupported">עדיין אי אפשר לשדר שידורים חיים</string>
+    <string name="castbridge_no_network">יש להתחבר לאותה רשת Wi-Fi של הטלוויזיה</string>
+    <string name="castbridge_preparing">מכין את %1$s עבור %2$s…</string>
+    <string name="castbridge_error">שגיאת שידור: %1$s</string>
+    <string name="castbridge_mode_mp4">מצב שידור: קובץ MP4 יחיד</string>
+    <string name="castbridge_mode_dash">מצב שידור: DASH (וידאו ושמע נפרדים)</string>
+    <string name="castbridge_stop">הפסקת השידור</string>
+    <string name="castbridge_on_tv">בטלוויזיה: %1$s</string>
+    <string name="castbridge_casting_to">משדר אל %1$s</string>
+    <string name="castbridge_quality_title">איכות בטלוויזיה</string>
+    <string name="castbridge_recommended">מומלץ</string>
+    <string name="castbridge_dash_mode">מצב DASH: פועל עבור Chromecast ו-Android TV · כבו רק לשליחה דרך DLNA</string>
+    <string name="castbridge_next_device">המכשיר הבא</string>
+    <string name="castbridge_sabr_only">YouTube סיפק לסרטון הזה רק קובץ 360p: אין זרם HD לשידור</string>
+    <string name="castbridge_report">אבחון של הסרטון האחרון</string>
+    <string name="castbridge_copy">העתקה</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (נדרש %2$.1f) · %3$d שנ\' מוכנות</string>
+    <string name="castbridge_back_to_video">משדר · חזרה לסרטון</string>
+    <string name="castbridge_tv_volume">עוצמת הקול בטלוויזיה: %1$d%%</string>
+    <string name="castbridge_captions">כתוביות בטלוויזיה</string>
+    <string name="castbridge_captions_off">כבוי</string>
+    <string name="castbridge_no_captions">אין כתוביות לסרטון הזה</string>
+    <string name="castbridge_more">עוד</string>
+    <string name="castbridge_speed">מהירות בטלוויזיה: %1$s</string>
+    <string name="castbridge_mute_tv">השתקת הטלוויזיה</string>
+    <string name="castbridge_unmute_tv">ביטול השתקת הטלוויזיה</string>
+    <string name="castbridge_sponsorblock_on">SponsorBlock בטלוויזיה: פועל (הקש/י לכיבוי)</string>
+    <string name="castbridge_sponsorblock_off">SponsorBlock בטלוויזיה: כבוי (הקש/י להפעלה)</string>
+    <string name="castbridge_skipped">דילוג: %1$s</string>
+    <string name="castbridge_or">או</string>
+    <string name="castbridge_resolution">רזולוציה</string>
+    <string name="castbridge_quality_for">איכות עבור \"%1$s\"</string>
+    <string name="castbridge_change_later">(אפשר לשנות זאת מאוחר יותר בלחצן HQ)</string>
+</resources>

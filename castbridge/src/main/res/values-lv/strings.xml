@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">Pārraidīt</string>
+    <string name="castbridge_unavailable">Pārraidei nepieciešami Google Play pakalpojumi (Android 5 vai jaunāka versija)</string>
+    <string name="castbridge_no_stream">Šim videoklipam nav ar Chromecast saderīgas straumes</string>
+    <string name="castbridge_live_unsupported">Tiešraides vēl nevar pārraidīt</string>
+    <string name="castbridge_no_network">Izveidojiet savienojumu ar to pašu Wi-Fi tīklu, kuram pieslēgts TV</string>
+    <string name="castbridge_preparing">Notiek %1$s sagatavošana ierīcei %2$s…</string>
+    <string name="castbridge_error">Pārraides kļūda: %1$s</string>
+    <string name="castbridge_mode_mp4">Pārraides režīms: viens MP4 fails</string>
+    <string name="castbridge_mode_dash">Pārraides režīms: DASH (atsevišķi video un audio)</string>
+    <string name="castbridge_stop">Apturēt pārraidi</string>
+    <string name="castbridge_on_tv">TV: %1$s</string>
+    <string name="castbridge_casting_to">Pārraide uz %1$s</string>
+    <string name="castbridge_quality_title">Kvalitāte TV</string>
+    <string name="castbridge_recommended">ieteicams</string>
+    <string name="castbridge_dash_mode">DASH režīms: ieslēgts Chromecast un Android TV · izslēdziet tikai sūtīšanai, izmantojot DLNA</string>
+    <string name="castbridge_next_device">nākamā ierīce</string>
+    <string name="castbridge_sabr_only">YouTube šim videoklipam nodrošināja tikai 360p failu: nav HD straumes pārraidei</string>
+    <string name="castbridge_report">Pēdējā videoklipa diagnostika</string>
+    <string name="castbridge_copy">Kopēt</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (nepieciešams %2$.1f) · gatavs %3$d s</string>
+    <string name="castbridge_back_to_video">Notiek pārraide · atpakaļ uz videoklipu</string>
+    <string name="castbridge_tv_volume">TV skaļums: %1$d%%</string>
+    <string name="castbridge_captions">Subtitri TV</string>
+    <string name="castbridge_captions_off">Izslēgti</string>
+    <string name="castbridge_no_captions">Šim videoklipam nav subtitru</string>
+    <string name="castbridge_more">Vairāk</string>
+    <string name="castbridge_speed">Ātrums TV: %1$s</string>
+    <string name="castbridge_mute_tv">Izslēgt TV skaņu</string>
+    <string name="castbridge_unmute_tv">Ieslēgt TV skaņu</string>
+    <string name="castbridge_sponsorblock_on">SponsorBlock TV: ieslēgts (pieskarieties, lai izslēgtu)</string>
+    <string name="castbridge_sponsorblock_off">SponsorBlock TV: izslēgts (pieskarieties, lai ieslēgtu)</string>
+    <string name="castbridge_skipped">Izlaists: %1$s</string>
+    <string name="castbridge_or">vai</string>
+    <string name="castbridge_resolution">Izšķirtspēja</string>
+    <string name="castbridge_quality_for">Kvalitāte: \"%1$s\"</string>
+    <string name="castbridge_change_later">(vēlāk varat to mainīt ar pogu HQ)</string>
+</resources>

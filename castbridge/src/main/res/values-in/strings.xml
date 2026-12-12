@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">Transmisikan</string>
+    <string name="castbridge_unavailable">Transmisi memerlukan layanan Google Play (Android 5 atau lebih baru)</string>
+    <string name="castbridge_no_stream">Tidak ada stream yang kompatibel dengan Chromecast untuk video ini</string>
+    <string name="castbridge_live_unsupported">Siaran langsung belum dapat ditransmisikan</string>
+    <string name="castbridge_no_network">Hubungkan ke Wi-Fi yang sama dengan TV</string>
+    <string name="castbridge_preparing">Menyiapkan %1$s untuk %2$s…</string>
+    <string name="castbridge_error">Error transmisi: %1$s</string>
+    <string name="castbridge_mode_mp4">Mode transmisi: satu file MP4</string>
+    <string name="castbridge_mode_dash">Mode transmisi: DASH (video dan audio terpisah)</string>
+    <string name="castbridge_stop">Hentikan transmisi</string>
+    <string name="castbridge_on_tv">Di TV: %1$s</string>
+    <string name="castbridge_casting_to">Mentransmisikan ke %1$s</string>
+    <string name="castbridge_quality_title">Kualitas di TV</string>
+    <string name="castbridge_recommended">disarankan</string>
+    <string name="castbridge_dash_mode">Mode DASH: aktif untuk Chromecast dan Android TV · nonaktifkan hanya untuk mengirim lewat DLNA</string>
+    <string name="castbridge_next_device">perangkat berikutnya</string>
+    <string name="castbridge_sabr_only">YouTube hanya memberikan file 360p untuk video ini: tidak ada stream HD untuk ditransmisikan</string>
+    <string name="castbridge_report">Diagnostik video terakhir</string>
+    <string name="castbridge_copy">Salin</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (butuh %2$.1f) · %3$d dtk siap</string>
+    <string name="castbridge_back_to_video">Mentransmisikan · kembali ke video</string>
+    <string name="castbridge_tv_volume">Volume TV: %1$d%%</string>
+    <string name="castbridge_captions">Subtitel di TV</string>
+    <string name="castbridge_captions_off">Nonaktif</string>
+    <string name="castbridge_no_captions">Video ini tidak memiliki subtitel</string>
+    <string name="castbridge_more">Lainnya</string>
+    <string name="castbridge_speed">Kecepatan di TV: %1$s</string>
+    <string name="castbridge_mute_tv">Bisukan TV</string>
+    <string name="castbridge_unmute_tv">Bunyikan TV</string>
+    <string name="castbridge_sponsorblock_on">SponsorBlock di TV: aktif (ketuk untuk menonaktifkan)</string>
+    <string name="castbridge_sponsorblock_off">SponsorBlock di TV: nonaktif (ketuk untuk mengaktifkan)</string>
+    <string name="castbridge_skipped">Dilewati: %1$s</string>
+    <string name="castbridge_or">atau</string>
+    <string name="castbridge_resolution">Resolusi</string>
+    <string name="castbridge_quality_for">Kualitas untuk \"%1$s\"</string>
+    <string name="castbridge_change_later">(Anda dapat mengubahnya nanti dengan tombol HQ)</string>
+</resources>

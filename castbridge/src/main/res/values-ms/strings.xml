@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">Hantar</string>
+    <string name="castbridge_unavailable">Penghantaran memerlukan perkhidmatan Google Play (Android 5 atau lebih baharu)</string>
+    <string name="castbridge_no_stream">Tiada strim serasi Chromecast untuk video ini</string>
+    <string name="castbridge_live_unsupported">Strim langsung belum boleh dihantar</string>
+    <string name="castbridge_no_network">Sambung ke Wi-Fi yang sama dengan TV</string>
+    <string name="castbridge_preparing">Menyediakan %1$s untuk %2$s…</string>
+    <string name="castbridge_error">Ralat penghantaran: %1$s</string>
+    <string name="castbridge_mode_mp4">Mod hantar: satu fail MP4</string>
+    <string name="castbridge_mode_dash">Mod hantar: DASH (video dan audio berasingan)</string>
+    <string name="castbridge_stop">Berhenti menghantar</string>
+    <string name="castbridge_on_tv">Pada TV: %1$s</string>
+    <string name="castbridge_casting_to">Menghantar ke %1$s</string>
+    <string name="castbridge_quality_title">Kualiti pada TV</string>
+    <string name="castbridge_recommended">disyorkan</string>
+    <string name="castbridge_dash_mode">Mod DASH: hidup untuk Chromecast dan Android TV · matikan hanya untuk hantar melalui DLNA</string>
+    <string name="castbridge_next_device">peranti seterusnya</string>
+    <string name="castbridge_sabr_only">YouTube hanya memberikan fail 360p untuk video ini: tiada strim HD untuk dihantar</string>
+    <string name="castbridge_report">Diagnostik video terakhir</string>
+    <string name="castbridge_copy">Salin</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (perlu %2$.1f) · %3$d s sedia</string>
+    <string name="castbridge_back_to_video">Menghantar · kembali ke video</string>
+    <string name="castbridge_tv_volume">Kelantangan TV: %1$d%%</string>
+    <string name="castbridge_captions">Sari kata pada TV</string>
+    <string name="castbridge_captions_off">Mati</string>
+    <string name="castbridge_no_captions">Video ini tiada sari kata</string>
+    <string name="castbridge_more">Lagi</string>
+    <string name="castbridge_speed">Kelajuan pada TV: %1$s</string>
+    <string name="castbridge_mute_tv">Senyapkan TV</string>
+    <string name="castbridge_unmute_tv">Nyahsenyap TV</string>
+    <string name="castbridge_sponsorblock_on">SponsorBlock pada TV: hidup (ketik untuk matikan)</string>
+    <string name="castbridge_sponsorblock_off">SponsorBlock pada TV: mati (ketik untuk hidupkan)</string>
+    <string name="castbridge_skipped">Dilangkau: %1$s</string>
+    <string name="castbridge_or">atau</string>
+    <string name="castbridge_resolution">Resolusi</string>
+    <string name="castbridge_quality_for">Kualiti untuk \"%1$s\"</string>
+    <string name="castbridge_change_later">(anda boleh menukarnya kemudian dengan butang HQ)</string>
+</resources>

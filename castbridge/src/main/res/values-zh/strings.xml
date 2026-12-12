@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">投放</string>
+    <string name="castbridge_unavailable">投放需要 Google Play 服务（Android 5 或更高版本）</string>
+    <string name="castbridge_no_stream">此视频没有兼容 Chromecast 的视频流</string>
+    <string name="castbridge_live_unsupported">暂不支持投放直播</string>
+    <string name="castbridge_no_network">请连接与电视相同的 Wi-Fi</string>
+    <string name="castbridge_preparing">正在为 %2$s 准备 %1$s…</string>
+    <string name="castbridge_error">投放错误：%1$s</string>
+    <string name="castbridge_mode_mp4">投放模式：单个 MP4 文件</string>
+    <string name="castbridge_mode_dash">投放模式：DASH（视频和音频分开）</string>
+    <string name="castbridge_stop">停止投放</string>
+    <string name="castbridge_on_tv">电视上：%1$s</string>
+    <string name="castbridge_casting_to">正在投放到 %1$s</string>
+    <string name="castbridge_quality_title">电视画质</string>
+    <string name="castbridge_recommended">推荐</string>
+    <string name="castbridge_dash_mode">DASH 模式：为 Chromecast 和 Android TV 开启 · 仅在通过 DLNA 发送时关闭</string>
+    <string name="castbridge_next_device">下一台设备</string>
+    <string name="castbridge_sabr_only">YouTube 只为此视频提供了 360p 文件：没有可投放的 HD 流</string>
+    <string name="castbridge_report">上一个视频的诊断信息</string>
+    <string name="castbridge_copy">复制</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s（需要 %2$.1f）· 已就绪 %3$d 秒</string>
+    <string name="castbridge_back_to_video">正在投放 · 返回视频</string>
+    <string name="castbridge_tv_volume">电视音量：%1$d%%</string>
+    <string name="castbridge_captions">电视字幕</string>
+    <string name="castbridge_captions_off">关闭</string>
+    <string name="castbridge_no_captions">此视频没有字幕</string>
+    <string name="castbridge_more">更多</string>
+    <string name="castbridge_speed">电视播放速度：%1$s</string>
+    <string name="castbridge_mute_tv">电视静音</string>
+    <string name="castbridge_unmute_tv">取消电视静音</string>
+    <string name="castbridge_sponsorblock_on">电视上的 SponsorBlock：已开启（点按可关闭）</string>
+    <string name="castbridge_sponsorblock_off">电视上的 SponsorBlock：已关闭（点按可开启）</string>
+    <string name="castbridge_skipped">已跳过：%1$s</string>
+    <string name="castbridge_or">或</string>
+    <string name="castbridge_resolution">分辨率</string>
+    <string name="castbridge_quality_for">\"%1$s\" 的画质</string>
+    <string name="castbridge_change_later">（之后可通过 HQ 按钮更改）</string>
+</resources>

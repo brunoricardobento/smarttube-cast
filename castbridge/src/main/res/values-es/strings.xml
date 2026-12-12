@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">Transmitir</string>
+    <string name="castbridge_unavailable">Transmitir requiere los servicios de Google Play (Android 5 o posterior)</string>
+    <string name="castbridge_no_stream">No hay ninguna transmisión compatible con Chromecast para este vídeo</string>
+    <string name="castbridge_live_unsupported">Aún no se pueden transmitir emisiones en directo</string>
+    <string name="castbridge_no_network">Conéctate a la misma red Wi-Fi que la TV</string>
+    <string name="castbridge_preparing">Preparando %1$s para %2$s…</string>
+    <string name="castbridge_error">Error de transmisión: %1$s</string>
+    <string name="castbridge_mode_mp4">Modo de transmisión: un solo archivo MP4</string>
+    <string name="castbridge_mode_dash">Modo de transmisión: DASH (vídeo y audio por separado)</string>
+    <string name="castbridge_stop">Dejar de transmitir</string>
+    <string name="castbridge_on_tv">En la TV: %1$s</string>
+    <string name="castbridge_casting_to">Transmitiendo a %1$s</string>
+    <string name="castbridge_quality_title">Calidad en la TV</string>
+    <string name="castbridge_recommended">recomendado</string>
+    <string name="castbridge_dash_mode">Modo DASH: activado para Chromecast y Android TV · desactívalo solo para enviar por DLNA</string>
+    <string name="castbridge_next_device">siguiente dispositivo</string>
+    <string name="castbridge_sabr_only">YouTube solo ha dado el archivo de 360p para este vídeo: no hay ninguna transmisión HD que enviar</string>
+    <string name="castbridge_report">Diagnóstico del último vídeo</string>
+    <string name="castbridge_copy">Copiar</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (necesita %2$.1f) · %3$d s listos</string>
+    <string name="castbridge_back_to_video">Transmitiendo · volver al vídeo</string>
+    <string name="castbridge_tv_volume">Volumen de la TV: %1$d%%</string>
+    <string name="castbridge_captions">Subtítulos en la TV</string>
+    <string name="castbridge_captions_off">Desactivados</string>
+    <string name="castbridge_no_captions">Este vídeo no tiene subtítulos</string>
+    <string name="castbridge_more">Más</string>
+    <string name="castbridge_speed">Velocidad en la TV: %1$s</string>
+    <string name="castbridge_mute_tv">Silenciar la TV</string>
+    <string name="castbridge_unmute_tv">Activar el sonido de la TV</string>
+    <string name="castbridge_sponsorblock_on">SponsorBlock en la TV: activado (toca para desactivarlo)</string>
+    <string name="castbridge_sponsorblock_off">SponsorBlock en la TV: desactivado (toca para activarlo)</string>
+    <string name="castbridge_skipped">Omitido: %1$s</string>
+    <string name="castbridge_or">o</string>
+    <string name="castbridge_resolution">Resolución</string>
+    <string name="castbridge_quality_for">Calidad para \"%1$s\"</string>
+    <string name="castbridge_change_later">(puedes cambiarlo después con el botón HQ)</string>
+</resources>

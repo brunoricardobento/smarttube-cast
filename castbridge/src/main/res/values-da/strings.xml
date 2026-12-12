@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">Cast</string>
+    <string name="castbridge_unavailable">Cast kræver Google Play-tjenester (Android 5 eller nyere)</string>
+    <string name="castbridge_no_stream">Ingen Chromecast-kompatibel stream til denne video</string>
+    <string name="castbridge_live_unsupported">Livestreams kan endnu ikke castes</string>
+    <string name="castbridge_no_network">Opret forbindelse til samme Wi-Fi som tv\'et</string>
+    <string name="castbridge_preparing">Forbereder %1$s til %2$s…</string>
+    <string name="castbridge_error">Cast-fejl: %1$s</string>
+    <string name="castbridge_mode_mp4">Cast-tilstand: én MP4-fil</string>
+    <string name="castbridge_mode_dash">Cast-tilstand: DASH (separat video og lyd)</string>
+    <string name="castbridge_stop">Stop casting</string>
+    <string name="castbridge_on_tv">På tv: %1$s</string>
+    <string name="castbridge_casting_to">Caster til %1$s</string>
+    <string name="castbridge_quality_title">Kvalitet på tv</string>
+    <string name="castbridge_recommended">anbefalet</string>
+    <string name="castbridge_dash_mode">DASH-tilstand: til for Chromecast og Android TV · slå kun fra for at sende via DLNA</string>
+    <string name="castbridge_next_device">næste enhed</string>
+    <string name="castbridge_sabr_only">YouTube gav kun 360p-filen til denne video: ingen HD-stream at caste</string>
+    <string name="castbridge_report">Diagnostik af den seneste video</string>
+    <string name="castbridge_copy">Kopiér</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (kræver %2$.1f) · %3$d s klar</string>
+    <string name="castbridge_back_to_video">Caster · tilbage til videoen</string>
+    <string name="castbridge_tv_volume">Lydstyrke på tv: %1$d%%</string>
+    <string name="castbridge_captions">Undertekster på tv</string>
+    <string name="castbridge_captions_off">Fra</string>
+    <string name="castbridge_no_captions">Denne video har ingen undertekster</string>
+    <string name="castbridge_more">Mere</string>
+    <string name="castbridge_speed">Hastighed på tv: %1$s</string>
+    <string name="castbridge_mute_tv">Slå lyden fra på tv\'et</string>
+    <string name="castbridge_unmute_tv">Slå lyden til på tv\'et</string>
+    <string name="castbridge_sponsorblock_on">SponsorBlock på tv: til (tryk for at slå fra)</string>
+    <string name="castbridge_sponsorblock_off">SponsorBlock på tv: fra (tryk for at slå til)</string>
+    <string name="castbridge_skipped">Sprunget over: %1$s</string>
+    <string name="castbridge_or">eller</string>
+    <string name="castbridge_resolution">Opløsning</string>
+    <string name="castbridge_quality_for">Kvalitet for \"%1$s\"</string>
+    <string name="castbridge_change_later">(du kan ændre det senere med HQ-knappen)</string>
+</resources>

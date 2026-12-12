@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">Casta</string>
+    <string name="castbridge_unavailable">Casting kräver Google Play-tjänster (Android 5 eller senare)</string>
+    <string name="castbridge_no_stream">Ingen Chromecast-kompatibel ström för den här videon</string>
+    <string name="castbridge_live_unsupported">Livesändningar kan inte castas ännu</string>
+    <string name="castbridge_no_network">Anslut till samma Wi-Fi som tv:n</string>
+    <string name="castbridge_preparing">Förbereder %1$s för %2$s…</string>
+    <string name="castbridge_error">Castingfel: %1$s</string>
+    <string name="castbridge_mode_mp4">Castingläge: en enda MP4-fil</string>
+    <string name="castbridge_mode_dash">Castingläge: DASH (separat video och ljud)</string>
+    <string name="castbridge_stop">Sluta casta</string>
+    <string name="castbridge_on_tv">På tv:n: %1$s</string>
+    <string name="castbridge_casting_to">Castar till %1$s</string>
+    <string name="castbridge_quality_title">Kvalitet på tv:n</string>
+    <string name="castbridge_recommended">rekommenderas</string>
+    <string name="castbridge_dash_mode">DASH-läge: på för Chromecast och Android TV · av endast för att skicka via DLNA</string>
+    <string name="castbridge_next_device">nästa enhet</string>
+    <string name="castbridge_sabr_only">YouTube gav bara filen i 360p för den här videon: ingen HD-ström att casta</string>
+    <string name="castbridge_report">Diagnostik för den senaste videon</string>
+    <string name="castbridge_copy">Kopiera</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (behöver %2$.1f) · %3$d s klart</string>
+    <string name="castbridge_back_to_video">Castar · tillbaka till videon</string>
+    <string name="castbridge_tv_volume">Tv-volym: %1$d%%</string>
+    <string name="castbridge_captions">Undertexter på tv:n</string>
+    <string name="castbridge_captions_off">Av</string>
+    <string name="castbridge_no_captions">Den här videon har inga undertexter</string>
+    <string name="castbridge_more">Mer</string>
+    <string name="castbridge_speed">Hastighet på tv:n: %1$s</string>
+    <string name="castbridge_mute_tv">Ljud av på tv:n</string>
+    <string name="castbridge_unmute_tv">Ljud på på tv:n</string>
+    <string name="castbridge_sponsorblock_on">SponsorBlock på tv:n: på (tryck för att stänga av)</string>
+    <string name="castbridge_sponsorblock_off">SponsorBlock på tv:n: av (tryck för att slå på)</string>
+    <string name="castbridge_skipped">Hoppade över: %1$s</string>
+    <string name="castbridge_or">eller</string>
+    <string name="castbridge_resolution">Upplösning</string>
+    <string name="castbridge_quality_for">Kvalitet för \"%1$s\"</string>
+    <string name="castbridge_change_later">(du kan ändra det senare med HQ-knappen)</string>
+</resources>

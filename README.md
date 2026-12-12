@@ -137,6 +137,13 @@ ficheiro nosso, não num conflito.
 - O SmartTube passa a usar `androidx.media` 1.6.0 (pedida pela biblioteca Cast) em vez de 1.2.0: confirmar que o
   leitor normal continua bem.
 
+## Línguas
+
+Os textos do cast (36 frases, `castbridge/src/main/res/values-*/strings.xml`) estão nas mesmas línguas do SmartTube
+oficial: inglês (base), português europeu e do Brasil e mais 46. Fora o português, as traduções foram feitas por IA
+e não foram revistas por falantes nativos; correções são só editar o ficheiro da língua. O relatório de diagnóstico
+(o que o YouTube deu a cada cliente) é técnico e fica em português.
+
 ## Testar
 
 - [x] Compila (GitHub Actions)

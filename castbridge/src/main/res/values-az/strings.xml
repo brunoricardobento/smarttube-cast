@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">Yayımla</string>
+    <string name="castbridge_unavailable">Yayım üçün Google Play xidmətləri lazımdır (Android 5 və ya daha yeni)</string>
+    <string name="castbridge_no_stream">Bu video üçün Chromecast ilə uyğun axın yoxdur</string>
+    <string name="castbridge_live_unsupported">Canlı yayımları hələlik yayımlamaq mümkün deyil</string>
+    <string name="castbridge_no_network">TV ilə eyni Wi-Fi şəbəkəsinə qoşulun</string>
+    <string name="castbridge_preparing">%1$s %2$s üçün hazırlanır…</string>
+    <string name="castbridge_error">Yayım xətası: %1$s</string>
+    <string name="castbridge_mode_mp4">Yayım rejimi: tək MP4 faylı</string>
+    <string name="castbridge_mode_dash">Yayım rejimi: DASH (ayrı video və audio)</string>
+    <string name="castbridge_stop">Yayımı dayandır</string>
+    <string name="castbridge_on_tv">TV-də: %1$s</string>
+    <string name="castbridge_casting_to">%1$s cihazına yayımlanır</string>
+    <string name="castbridge_quality_title">TV-də keyfiyyət</string>
+    <string name="castbridge_recommended">tövsiyə olunur</string>
+    <string name="castbridge_dash_mode">DASH rejimi: Chromecast və Android TV üçün aktiv · yalnız DLNA ilə göndərmək üçün söndürün</string>
+    <string name="castbridge_next_device">növbəti cihaz</string>
+    <string name="castbridge_sabr_only">YouTube bu video üçün yalnız 360p fayl verdi: yayımlamaq üçün HD axın yoxdur</string>
+    <string name="castbridge_report">Son videonun diaqnostikası</string>
+    <string name="castbridge_copy">Kopyala</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (lazımdır %2$.1f) · %3$d san hazırdır</string>
+    <string name="castbridge_back_to_video">Yayımlanır · videoya qayıt</string>
+    <string name="castbridge_tv_volume">TV səsi: %1$d%%</string>
+    <string name="castbridge_captions">TV-də altyazılar</string>
+    <string name="castbridge_captions_off">Deaktiv</string>
+    <string name="castbridge_no_captions">Bu videoda altyazı yoxdur</string>
+    <string name="castbridge_more">Daha çox</string>
+    <string name="castbridge_speed">TV-də sürət: %1$s</string>
+    <string name="castbridge_mute_tv">TV-nin səsini söndür</string>
+    <string name="castbridge_unmute_tv">TV-nin səsini aç</string>
+    <string name="castbridge_sponsorblock_on">TV-də SponsorBlock: aktiv (söndürmək üçün toxunun)</string>
+    <string name="castbridge_sponsorblock_off">TV-də SponsorBlock: deaktiv (aktiv etmək üçün toxunun)</string>
+    <string name="castbridge_skipped">Keçildi: %1$s</string>
+    <string name="castbridge_or">və ya</string>
+    <string name="castbridge_resolution">Ayırdetmə</string>
+    <string name="castbridge_quality_for">\"%1$s\" üçün keyfiyyət</string>
+    <string name="castbridge_change_later">(sonra HQ düyməsi ilə dəyişə bilərsiniz)</string>
+</resources>

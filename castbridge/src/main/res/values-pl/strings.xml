@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">Przesyłaj</string>
+    <string name="castbridge_unavailable">Przesyłanie wymaga usług Google Play (Android 5 lub nowszy)</string>
+    <string name="castbridge_no_stream">Brak strumienia zgodnego z Chromecast dla tego filmu</string>
+    <string name="castbridge_live_unsupported">Transmisji na żywo nie można jeszcze przesyłać</string>
+    <string name="castbridge_no_network">Połącz się z tą samą siecią Wi-Fi co telewizor</string>
+    <string name="castbridge_preparing">Przygotowywanie: %1$s dla urządzenia %2$s…</string>
+    <string name="castbridge_error">Błąd przesyłania: %1$s</string>
+    <string name="castbridge_mode_mp4">Tryb przesyłania: pojedynczy plik MP4</string>
+    <string name="castbridge_mode_dash">Tryb przesyłania: DASH (osobno obraz i dźwięk)</string>
+    <string name="castbridge_stop">Zatrzymaj przesyłanie</string>
+    <string name="castbridge_on_tv">Na telewizorze: %1$s</string>
+    <string name="castbridge_casting_to">Przesyłanie na urządzenie %1$s</string>
+    <string name="castbridge_quality_title">Jakość na telewizorze</string>
+    <string name="castbridge_recommended">zalecane</string>
+    <string name="castbridge_dash_mode">Tryb DASH: włączony dla Chromecast i Android TV · wyłącz tylko przy wysyłaniu przez DLNA</string>
+    <string name="castbridge_next_device">następne urządzenie</string>
+    <string name="castbridge_sabr_only">YouTube udostępnił dla tego filmu tylko plik 360p: brak strumienia HD do przesłania</string>
+    <string name="castbridge_report">Diagnostyka ostatniego filmu</string>
+    <string name="castbridge_copy">Kopiuj</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (potrzeba %2$.1f) · gotowe %3$d s</string>
+    <string name="castbridge_back_to_video">Przesyłanie · wróć do filmu</string>
+    <string name="castbridge_tv_volume">Głośność telewizora: %1$d%%</string>
+    <string name="castbridge_captions">Napisy na telewizorze</string>
+    <string name="castbridge_captions_off">Wyłączone</string>
+    <string name="castbridge_no_captions">Ten film nie ma napisów</string>
+    <string name="castbridge_more">Więcej</string>
+    <string name="castbridge_speed">Szybkość na telewizorze: %1$s</string>
+    <string name="castbridge_mute_tv">Wycisz telewizor</string>
+    <string name="castbridge_unmute_tv">Włącz dźwięk telewizora</string>
+    <string name="castbridge_sponsorblock_on">SponsorBlock na telewizorze: włączony (dotknij, aby wyłączyć)</string>
+    <string name="castbridge_sponsorblock_off">SponsorBlock na telewizorze: wyłączony (dotknij, aby włączyć)</string>
+    <string name="castbridge_skipped">Pominięto: %1$s</string>
+    <string name="castbridge_or">lub</string>
+    <string name="castbridge_resolution">Rozdzielczość</string>
+    <string name="castbridge_quality_for">Jakość dla \"%1$s\"</string>
+    <string name="castbridge_change_later">(możesz to później zmienić przyciskiem HQ)</string>
+</resources>

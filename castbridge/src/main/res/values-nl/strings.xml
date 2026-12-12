@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">Casten</string>
+    <string name="castbridge_unavailable">Casten vereist Google Play-services (Android 5 of hoger)</string>
+    <string name="castbridge_no_stream">Geen Chromecast-compatibele stream voor deze video</string>
+    <string name="castbridge_live_unsupported">Livestreams kunnen nog niet worden gecast</string>
+    <string name="castbridge_no_network">Maak verbinding met hetzelfde Wi-Fi-netwerk als de tv</string>
+    <string name="castbridge_preparing">%1$s voorbereiden voor %2$s…</string>
+    <string name="castbridge_error">Castfout: %1$s</string>
+    <string name="castbridge_mode_mp4">Castmodus: één MP4-bestand</string>
+    <string name="castbridge_mode_dash">Castmodus: DASH (video en audio apart)</string>
+    <string name="castbridge_stop">Casten stoppen</string>
+    <string name="castbridge_on_tv">Op de tv: %1$s</string>
+    <string name="castbridge_casting_to">Casten naar %1$s</string>
+    <string name="castbridge_quality_title">Kwaliteit op de tv</string>
+    <string name="castbridge_recommended">aanbevolen</string>
+    <string name="castbridge_dash_mode">DASH-modus: aan voor Chromecast en Android TV · alleen uit voor verzenden via DLNA</string>
+    <string name="castbridge_next_device">volgend apparaat</string>
+    <string name="castbridge_sabr_only">YouTube gaf voor deze video alleen het 360p-bestand: geen HD-stream om te casten</string>
+    <string name="castbridge_report">Diagnose van de laatste video</string>
+    <string name="castbridge_copy">Kopiëren</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (nodig %2$.1f) · %3$d s klaar</string>
+    <string name="castbridge_back_to_video">Casten · terug naar de video</string>
+    <string name="castbridge_tv_volume">Tv-volume: %1$d%%</string>
+    <string name="castbridge_captions">Ondertitels op de tv</string>
+    <string name="castbridge_captions_off">Uit</string>
+    <string name="castbridge_no_captions">Deze video heeft geen ondertitels</string>
+    <string name="castbridge_more">Meer</string>
+    <string name="castbridge_speed">Snelheid op de tv: %1$s</string>
+    <string name="castbridge_mute_tv">Tv dempen</string>
+    <string name="castbridge_unmute_tv">Demping van tv opheffen</string>
+    <string name="castbridge_sponsorblock_on">SponsorBlock op de tv: aan (tik om uit te zetten)</string>
+    <string name="castbridge_sponsorblock_off">SponsorBlock op de tv: uit (tik om aan te zetten)</string>
+    <string name="castbridge_skipped">Overgeslagen: %1$s</string>
+    <string name="castbridge_or">of</string>
+    <string name="castbridge_resolution">Resolutie</string>
+    <string name="castbridge_quality_for">Kwaliteit voor \"%1$s\"</string>
+    <string name="castbridge_change_later">(je kunt dit later wijzigen met de HQ-knop)</string>
+</resources>

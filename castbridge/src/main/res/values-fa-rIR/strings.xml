@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">پخش</string>
+    <string name="castbridge_unavailable">پخش به خدمات Google Play نیاز دارد (Android 5 یا بالاتر)</string>
+    <string name="castbridge_no_stream">برای این ویدیو جریان سازگار با Chromecast وجود ندارد</string>
+    <string name="castbridge_live_unsupported">هنوز نمی‌توان پخش زنده را ارسال کرد</string>
+    <string name="castbridge_no_network">به همان Wi-Fi تلویزیون وصل شوید</string>
+    <string name="castbridge_preparing">در حال آماده‌سازی %1$s برای %2$s…</string>
+    <string name="castbridge_error">خطای پخش: %1$s</string>
+    <string name="castbridge_mode_mp4">حالت پخش: یک فایل MP4</string>
+    <string name="castbridge_mode_dash">حالت پخش: DASH (تصویر و صدای جدا)</string>
+    <string name="castbridge_stop">توقف پخش</string>
+    <string name="castbridge_on_tv">روی تلویزیون: %1$s</string>
+    <string name="castbridge_casting_to">در حال پخش روی %1$s</string>
+    <string name="castbridge_quality_title">کیفیت روی تلویزیون</string>
+    <string name="castbridge_recommended">پیشنهادی</string>
+    <string name="castbridge_dash_mode">حالت DASH: روشن برای Chromecast و Android TV · فقط برای ارسال از طریق DLNA خاموش کنید</string>
+    <string name="castbridge_next_device">دستگاه بعدی</string>
+    <string name="castbridge_sabr_only">YouTube فقط فایل 360p را برای این ویدیو ارائه کرد: جریان HD برای پخش وجود ندارد</string>
+    <string name="castbridge_report">گزارش عیب‌یابی آخرین ویدیو</string>
+    <string name="castbridge_copy">کپی</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (نیاز: %2$.1f) · %3$d ثانیه آماده</string>
+    <string name="castbridge_back_to_video">در حال پخش · بازگشت به ویدیو</string>
+    <string name="castbridge_tv_volume">صدای تلویزیون: %1$d%%</string>
+    <string name="castbridge_captions">زیرنویس روی تلویزیون</string>
+    <string name="castbridge_captions_off">خاموش</string>
+    <string name="castbridge_no_captions">این ویدیو زیرنویس ندارد</string>
+    <string name="castbridge_more">بیشتر</string>
+    <string name="castbridge_speed">سرعت روی تلویزیون: %1$s</string>
+    <string name="castbridge_mute_tv">بی‌صدا کردن تلویزیون</string>
+    <string name="castbridge_unmute_tv">قطع بی‌صدایی تلویزیون</string>
+    <string name="castbridge_sponsorblock_on">SponsorBlock روی تلویزیون: روشن (برای خاموش کردن لمس کنید)</string>
+    <string name="castbridge_sponsorblock_off">SponsorBlock روی تلویزیون: خاموش (برای روشن کردن لمس کنید)</string>
+    <string name="castbridge_skipped">ردشده: %1$s</string>
+    <string name="castbridge_or">یا</string>
+    <string name="castbridge_resolution">وضوح</string>
+    <string name="castbridge_quality_for">کیفیت برای \"%1$s\"</string>
+    <string name="castbridge_change_later">(بعداً می‌توانید با دکمه HQ تغییرش دهید)</string>
+</resources>

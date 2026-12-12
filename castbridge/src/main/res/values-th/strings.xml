@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">แคสต์</string>
+    <string name="castbridge_unavailable">การแคสต์ต้องใช้บริการ Google Play (Android 5 ขึ้นไป)</string>
+    <string name="castbridge_no_stream">ไม่มีสตรีมที่เข้ากันได้กับ Chromecast สำหรับวิดีโอนี้</string>
+    <string name="castbridge_live_unsupported">ยังไม่รองรับการแคสต์สตรีมสด</string>
+    <string name="castbridge_no_network">เชื่อมต่อ Wi-Fi เดียวกับทีวี</string>
+    <string name="castbridge_preparing">กำลังเตรียม %1$s สำหรับ %2$s…</string>
+    <string name="castbridge_error">ข้อผิดพลาดในการแคสต์: %1$s</string>
+    <string name="castbridge_mode_mp4">โหมดการแคสต์: ไฟล์ MP4 ไฟล์เดียว</string>
+    <string name="castbridge_mode_dash">โหมดการแคสต์: DASH (แยกวิดีโอและเสียง)</string>
+    <string name="castbridge_stop">หยุดแคสต์</string>
+    <string name="castbridge_on_tv">บนทีวี: %1$s</string>
+    <string name="castbridge_casting_to">กำลังแคสต์ไปยัง %1$s</string>
+    <string name="castbridge_quality_title">คุณภาพบนทีวี</string>
+    <string name="castbridge_recommended">แนะนำ</string>
+    <string name="castbridge_dash_mode">โหมด DASH: เปิดสำหรับ Chromecast และ Android TV · ปิดเฉพาะเมื่อส่งผ่าน DLNA</string>
+    <string name="castbridge_next_device">อุปกรณ์ถัดไป</string>
+    <string name="castbridge_sabr_only">YouTube ให้ไฟล์ 360p เท่านั้นสำหรับวิดีโอนี้: ไม่มีสตรีม HD ให้แคสต์</string>
+    <string name="castbridge_report">การวินิจฉัยวิดีโอล่าสุด</string>
+    <string name="castbridge_copy">คัดลอก</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (ต้องการ %2$.1f) · พร้อมแล้ว %3$d วินาที</string>
+    <string name="castbridge_back_to_video">กำลังแคสต์ · กลับไปที่วิดีโอ</string>
+    <string name="castbridge_tv_volume">เสียงทีวี: %1$d%%</string>
+    <string name="castbridge_captions">คำบรรยายบนทีวี</string>
+    <string name="castbridge_captions_off">ปิด</string>
+    <string name="castbridge_no_captions">วิดีโอนี้ไม่มีคำบรรยาย</string>
+    <string name="castbridge_more">เพิ่มเติม</string>
+    <string name="castbridge_speed">ความเร็วบนทีวี: %1$s</string>
+    <string name="castbridge_mute_tv">ปิดเสียงทีวี</string>
+    <string name="castbridge_unmute_tv">เปิดเสียงทีวี</string>
+    <string name="castbridge_sponsorblock_on">SponsorBlock บนทีวี: เปิดอยู่ (แตะเพื่อปิด)</string>
+    <string name="castbridge_sponsorblock_off">SponsorBlock บนทีวี: ปิดอยู่ (แตะเพื่อเปิด)</string>
+    <string name="castbridge_skipped">ข้ามแล้ว: %1$s</string>
+    <string name="castbridge_or">หรือ</string>
+    <string name="castbridge_resolution">ความละเอียด</string>
+    <string name="castbridge_quality_for">คุณภาพสำหรับ \"%1$s\"</string>
+    <string name="castbridge_change_later">(เปลี่ยนภายหลังได้ด้วยปุ่ม HQ)</string>
+</resources>

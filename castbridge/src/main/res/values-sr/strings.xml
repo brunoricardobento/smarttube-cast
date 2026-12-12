@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">Пребаци</string>
+    <string name="castbridge_unavailable">Пребацивање захтева Google Play услуге (Android 5 или новији)</string>
+    <string name="castbridge_no_stream">Нема стрима компатибилног са Chromecast-ом за овај видео</string>
+    <string name="castbridge_live_unsupported">Директне преносе још није могуће пребацивати</string>
+    <string name="castbridge_no_network">Повежите се на исту Wi-Fi мрежу као и телевизор</string>
+    <string name="castbridge_preparing">Припрема се %1$s за %2$s…</string>
+    <string name="castbridge_error">Грешка при пребацивању: %1$s</string>
+    <string name="castbridge_mode_mp4">Режим пребацивања: једна MP4 датотека</string>
+    <string name="castbridge_mode_dash">Режим пребацивања: DASH (одвојени слика и звук)</string>
+    <string name="castbridge_stop">Заустави пребацивање</string>
+    <string name="castbridge_on_tv">На телевизору: %1$s</string>
+    <string name="castbridge_casting_to">Пребацивање на %1$s</string>
+    <string name="castbridge_quality_title">Квалитет на телевизору</string>
+    <string name="castbridge_recommended">препоручено</string>
+    <string name="castbridge_dash_mode">DASH режим: укључен за Chromecast и Android TV · искључите само за слање преко DLNA</string>
+    <string name="castbridge_next_device">следећи уређај</string>
+    <string name="castbridge_sabr_only">YouTube је за овај видео дао само датотеку 360p: нема HD стрима за пребацивање</string>
+    <string name="castbridge_report">Дијагностика последњег видеа</string>
+    <string name="castbridge_copy">Копирај</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (треба %2$.1f) · спремно %3$d с</string>
+    <string name="castbridge_back_to_video">Пребацивање · назад на видео</string>
+    <string name="castbridge_tv_volume">Јачина звука ТВ-а: %1$d%%</string>
+    <string name="castbridge_captions">Титлови на телевизору</string>
+    <string name="castbridge_captions_off">Искључено</string>
+    <string name="castbridge_no_captions">Овај видео нема титлове</string>
+    <string name="castbridge_more">Још</string>
+    <string name="castbridge_speed">Брзина на телевизору: %1$s</string>
+    <string name="castbridge_mute_tv">Искључи звук ТВ-а</string>
+    <string name="castbridge_unmute_tv">Укључи звук ТВ-а</string>
+    <string name="castbridge_sponsorblock_on">SponsorBlock на телевизору: укључен (додирните да искључите)</string>
+    <string name="castbridge_sponsorblock_off">SponsorBlock на телевизору: искључен (додирните да укључите)</string>
+    <string name="castbridge_skipped">Прескочено: %1$s</string>
+    <string name="castbridge_or">или</string>
+    <string name="castbridge_resolution">Резолуција</string>
+    <string name="castbridge_quality_for">Квалитет за \"%1$s\"</string>
+    <string name="castbridge_change_later">(касније можете то променити дугметом HQ)</string>
+</resources>

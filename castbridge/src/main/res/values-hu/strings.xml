@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">Átküldés</string>
+    <string name="castbridge_unavailable">Az átküldéshez Google Play-szolgáltatások szükségesek (Android 5 vagy újabb)</string>
+    <string name="castbridge_no_stream">Ehhez a videóhoz nincs Chromecast-kompatibilis adatfolyam</string>
+    <string name="castbridge_live_unsupported">Az élő közvetítések átküldése még nem támogatott</string>
+    <string name="castbridge_no_network">Csatlakozzon a tévével azonos Wi-Fi-hálózathoz</string>
+    <string name="castbridge_preparing">%1$s előkészítése ide: %2$s…</string>
+    <string name="castbridge_error">Átküldési hiba: %1$s</string>
+    <string name="castbridge_mode_mp4">Átküldési mód: egyetlen MP4-fájl</string>
+    <string name="castbridge_mode_dash">Átküldési mód: DASH (külön videó és hang)</string>
+    <string name="castbridge_stop">Átküldés leállítása</string>
+    <string name="castbridge_on_tv">A tévén: %1$s</string>
+    <string name="castbridge_casting_to">Átküldés ide: %1$s</string>
+    <string name="castbridge_quality_title">Minőség a tévén</string>
+    <string name="castbridge_recommended">ajánlott</string>
+    <string name="castbridge_dash_mode">DASH mód: bekapcsolva Chromecasthoz és Android TV-hez · csak DLNA-küldéshez kapcsolja ki</string>
+    <string name="castbridge_next_device">következő eszköz</string>
+    <string name="castbridge_sabr_only">A YouTube ehhez a videóhoz csak a 360p-s fájlt adta meg: nincs átküldhető HD adatfolyam</string>
+    <string name="castbridge_report">Az utolsó videó diagnosztikája</string>
+    <string name="castbridge_copy">Másolás</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (szükséges: %2$.1f) · %3$d mp kész</string>
+    <string name="castbridge_back_to_video">Átküldés · vissza a videóhoz</string>
+    <string name="castbridge_tv_volume">A tévé hangereje: %1$d%%</string>
+    <string name="castbridge_captions">Feliratok a tévén</string>
+    <string name="castbridge_captions_off">Ki</string>
+    <string name="castbridge_no_captions">Ehhez a videóhoz nincs felirat</string>
+    <string name="castbridge_more">Továbbiak</string>
+    <string name="castbridge_speed">Sebesség a tévén: %1$s</string>
+    <string name="castbridge_mute_tv">A tévé némítása</string>
+    <string name="castbridge_unmute_tv">A tévé némításának feloldása</string>
+    <string name="castbridge_sponsorblock_on">SponsorBlock a tévén: be (koppintson a kikapcsoláshoz)</string>
+    <string name="castbridge_sponsorblock_off">SponsorBlock a tévén: ki (koppintson a bekapcsoláshoz)</string>
+    <string name="castbridge_skipped">Kihagyva: %1$s</string>
+    <string name="castbridge_or">vagy</string>
+    <string name="castbridge_resolution">Felbontás</string>
+    <string name="castbridge_quality_for">Minőség ehhez: \"%1$s\"</string>
+    <string name="castbridge_change_later">(később módosíthatja a HQ gombbal)</string>
+</resources>

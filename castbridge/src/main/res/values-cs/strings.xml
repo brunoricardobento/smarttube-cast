@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">Odeslat</string>
+    <string name="castbridge_unavailable">Odesílání vyžaduje služby Google Play (Android 5 nebo novější)</string>
+    <string name="castbridge_no_stream">Pro toto video není k dispozici stream kompatibilní s Chromecast</string>
+    <string name="castbridge_live_unsupported">Živá vysílání zatím nelze odesílat</string>
+    <string name="castbridge_no_network">Připojte se ke stejné síti Wi-Fi jako TV</string>
+    <string name="castbridge_preparing">Příprava %1$s pro %2$s…</string>
+    <string name="castbridge_error">Chyba odesílání: %1$s</string>
+    <string name="castbridge_mode_mp4">Režim odesílání: jeden soubor MP4</string>
+    <string name="castbridge_mode_dash">Režim odesílání: DASH (video a zvuk zvlášť)</string>
+    <string name="castbridge_stop">Zastavit odesílání</string>
+    <string name="castbridge_on_tv">Na TV: %1$s</string>
+    <string name="castbridge_casting_to">Odesílání do zařízení %1$s</string>
+    <string name="castbridge_quality_title">Kvalita na TV</string>
+    <string name="castbridge_recommended">doporučeno</string>
+    <string name="castbridge_dash_mode">Režim DASH: zapnuto pro Chromecast a Android TV · vypnout jen pro odesílání přes DLNA</string>
+    <string name="castbridge_next_device">další zařízení</string>
+    <string name="castbridge_sabr_only">YouTube poskytl pro toto video jen soubor 360p: žádný stream HD k odeslání</string>
+    <string name="castbridge_report">Diagnostika posledního videa</string>
+    <string name="castbridge_copy">Kopírovat</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (potřeba %2$.1f) · připraveno %3$d s</string>
+    <string name="castbridge_back_to_video">Odesílání · zpět na video</string>
+    <string name="castbridge_tv_volume">Hlasitost TV: %1$d%%</string>
+    <string name="castbridge_captions">Titulky na TV</string>
+    <string name="castbridge_captions_off">Vypnuto</string>
+    <string name="castbridge_no_captions">Toto video nemá titulky</string>
+    <string name="castbridge_more">Více</string>
+    <string name="castbridge_speed">Rychlost na TV: %1$s</string>
+    <string name="castbridge_mute_tv">Ztlumit TV</string>
+    <string name="castbridge_unmute_tv">Zrušit ztlumení TV</string>
+    <string name="castbridge_sponsorblock_on">SponsorBlock na TV: zapnuto (klepnutím vypnete)</string>
+    <string name="castbridge_sponsorblock_off">SponsorBlock na TV: vypnuto (klepnutím zapnete)</string>
+    <string name="castbridge_skipped">Přeskočeno: %1$s</string>
+    <string name="castbridge_or">nebo</string>
+    <string name="castbridge_resolution">Rozlišení</string>
+    <string name="castbridge_quality_for">Kvalita pro \"%1$s\"</string>
+    <string name="castbridge_change_later">(později to můžete změnit tlačítkem HQ)</string>
+</resources>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">Emet</string>
+    <string name="castbridge_unavailable">Emetre requereix els serveis de Google Play (Android 5 o posterior)</string>
+    <string name="castbridge_no_stream">No hi ha cap flux compatible amb Chromecast per a aquest vídeo</string>
+    <string name="castbridge_live_unsupported">Encara no es poden emetre els directes</string>
+    <string name="castbridge_no_network">Connecta\'t a la mateixa xarxa Wi-Fi que la TV</string>
+    <string name="castbridge_preparing">S\'està preparant %1$s per a %2$s…</string>
+    <string name="castbridge_error">Error d\'emissió: %1$s</string>
+    <string name="castbridge_mode_mp4">Mode d\'emissió: un sol fitxer MP4</string>
+    <string name="castbridge_mode_dash">Mode d\'emissió: DASH (vídeo i àudio per separat)</string>
+    <string name="castbridge_stop">Atura l\'emissió</string>
+    <string name="castbridge_on_tv">A la TV: %1$s</string>
+    <string name="castbridge_casting_to">Emetent a %1$s</string>
+    <string name="castbridge_quality_title">Qualitat a la TV</string>
+    <string name="castbridge_recommended">recomanat</string>
+    <string name="castbridge_dash_mode">Mode DASH: activat per a Chromecast i Android TV · desactiva\'l només per enviar per DLNA</string>
+    <string name="castbridge_next_device">el dispositiu següent</string>
+    <string name="castbridge_sabr_only">YouTube només ha donat el fitxer de 360p per a aquest vídeo: no hi ha cap flux HD per emetre</string>
+    <string name="castbridge_report">Diagnòstic de l\'últim vídeo</string>
+    <string name="castbridge_copy">Copia</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (necessita %2$.1f) · %3$d s preparats</string>
+    <string name="castbridge_back_to_video">Emetent · torna al vídeo</string>
+    <string name="castbridge_tv_volume">Volum de la TV: %1$d%%</string>
+    <string name="castbridge_captions">Subtítols a la TV</string>
+    <string name="castbridge_captions_off">Desactivats</string>
+    <string name="castbridge_no_captions">Aquest vídeo no té subtítols</string>
+    <string name="castbridge_more">Més</string>
+    <string name="castbridge_speed">Velocitat a la TV: %1$s</string>
+    <string name="castbridge_mute_tv">Silencia la TV</string>
+    <string name="castbridge_unmute_tv">Deixa de silenciar la TV</string>
+    <string name="castbridge_sponsorblock_on">SponsorBlock a la TV: activat (toca per desactivar-lo)</string>
+    <string name="castbridge_sponsorblock_off">SponsorBlock a la TV: desactivat (toca per activar-lo)</string>
+    <string name="castbridge_skipped">Omès: %1$s</string>
+    <string name="castbridge_or">o</string>
+    <string name="castbridge_resolution">Resolució</string>
+    <string name="castbridge_quality_for">Qualitat per a \"%1$s\"</string>
+    <string name="castbridge_change_later">(pots canviar-ho més tard amb el botó HQ)</string>
+</resources>

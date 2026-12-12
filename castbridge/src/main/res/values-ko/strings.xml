@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">전송</string>
+    <string name="castbridge_unavailable">전송하려면 Google Play 서비스가 필요합니다(Android 5 이상)</string>
+    <string name="castbridge_no_stream">이 동영상에는 Chromecast와 호환되는 스트림이 없습니다</string>
+    <string name="castbridge_live_unsupported">실시간 스트림은 아직 전송할 수 없습니다</string>
+    <string name="castbridge_no_network">TV와 같은 Wi-Fi에 연결하세요</string>
+    <string name="castbridge_preparing">%2$s에 보낼 %1$s 준비 중…</string>
+    <string name="castbridge_error">전송 오류: %1$s</string>
+    <string name="castbridge_mode_mp4">전송 모드: 단일 MP4 파일</string>
+    <string name="castbridge_mode_dash">전송 모드: DASH(영상과 오디오 분리)</string>
+    <string name="castbridge_stop">전송 중지</string>
+    <string name="castbridge_on_tv">TV: %1$s</string>
+    <string name="castbridge_casting_to">%1$s(으)로 전송 중</string>
+    <string name="castbridge_quality_title">TV 화질</string>
+    <string name="castbridge_recommended">권장</string>
+    <string name="castbridge_dash_mode">DASH 모드: Chromecast 및 Android TV에서는 사용 · DLNA로 보낼 때만 사용 안함</string>
+    <string name="castbridge_next_device">다음 기기</string>
+    <string name="castbridge_sabr_only">YouTube에서 이 동영상의 360p 파일만 제공했습니다. 전송할 수 있는 HD 스트림이 없습니다</string>
+    <string name="castbridge_report">마지막 동영상 진단</string>
+    <string name="castbridge_copy">복사</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s(필요 %2$.1f) · %3$d초 분량 준비됨</string>
+    <string name="castbridge_back_to_video">전송 중 · 동영상으로 돌아가기</string>
+    <string name="castbridge_tv_volume">TV 볼륨: %1$d%%</string>
+    <string name="castbridge_captions">TV 자막</string>
+    <string name="castbridge_captions_off">끄기</string>
+    <string name="castbridge_no_captions">이 동영상에는 자막이 없습니다</string>
+    <string name="castbridge_more">더보기</string>
+    <string name="castbridge_speed">TV 재생 속도: %1$s</string>
+    <string name="castbridge_mute_tv">TV 음소거</string>
+    <string name="castbridge_unmute_tv">TV 음소거 해제</string>
+    <string name="castbridge_sponsorblock_on">TV의 SponsorBlock: 켜짐(탭하여 끄기)</string>
+    <string name="castbridge_sponsorblock_off">TV의 SponsorBlock: 꺼짐(탭하여 켜기)</string>
+    <string name="castbridge_skipped">건너뜀: %1$s</string>
+    <string name="castbridge_or">또는</string>
+    <string name="castbridge_resolution">해상도</string>
+    <string name="castbridge_quality_for">\"%1$s\" 화질</string>
+    <string name="castbridge_change_later">(나중에 HQ 버튼으로 변경할 수 있습니다)</string>
+</resources>

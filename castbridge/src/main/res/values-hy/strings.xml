@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">Հեռարձակել</string>
+    <string name="castbridge_unavailable">Հեռարձակման համար անհրաժեշտ են Google Play ծառայությունները (Android 5 կամ ավելի նոր տարբերակ)</string>
+    <string name="castbridge_no_stream">Այս տեսանյութի համար Chromecast-ին համատեղելի հոսք չկա</string>
+    <string name="castbridge_live_unsupported">Ուղիղ եթերները դեռ չեն կարող հեռարձակվել</string>
+    <string name="castbridge_no_network">Միացեք հեռուստացույցի Wi-Fi ցանցին</string>
+    <string name="castbridge_preparing">%1$s պատրաստվում է %2$s սարքի համար…</string>
+    <string name="castbridge_error">Հեռարձակման սխալ՝ %1$s</string>
+    <string name="castbridge_mode_mp4">Հեռարձակման ռեժիմ՝ մեկ MP4 ֆայլ</string>
+    <string name="castbridge_mode_dash">Հեռարձակման ռեժիմ՝ DASH (առանձին վիդեո և ձայն)</string>
+    <string name="castbridge_stop">Դադարեցնել հեռարձակումը</string>
+    <string name="castbridge_on_tv">Հեռուստացույցով՝ %1$s</string>
+    <string name="castbridge_casting_to">Հեռարձակվում է %1$s սարքում</string>
+    <string name="castbridge_quality_title">Որակը հեռուստացույցով</string>
+    <string name="castbridge_recommended">խորհուրդ է տրվում</string>
+    <string name="castbridge_dash_mode">DASH ռեժիմ՝ միացված է Chromecast-ի և Android TV-ի համար · անջատեք միայն DLNA-ով ուղարկելու համար</string>
+    <string name="castbridge_next_device">հաջորդ սարքը</string>
+    <string name="castbridge_sabr_only">YouTube-ը այս տեսանյութի համար տրամադրեց միայն 360p ֆայլը. հեռարձակելու HD հոսք չկա</string>
+    <string name="castbridge_report">Վերջին տեսանյութի ախտորոշում</string>
+    <string name="castbridge_copy">Պատճենել</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (պահանջվում է %2$.1f) · %3$d վրկ պատրաստ է</string>
+    <string name="castbridge_back_to_video">Հեռարձակվում է · վերադառնալ տեսանյութին</string>
+    <string name="castbridge_tv_volume">Հեռուստացույցի ձայնը՝ %1$d%%</string>
+    <string name="castbridge_captions">Ենթագրեր հեռուստացույցով</string>
+    <string name="castbridge_captions_off">Անջատված է</string>
+    <string name="castbridge_no_captions">Այս տեսանյութը ենթագրեր չունի</string>
+    <string name="castbridge_more">Ավելին</string>
+    <string name="castbridge_speed">Արագությունը հեռուստացույցով՝ %1$s</string>
+    <string name="castbridge_mute_tv">Անջատել հեռուստացույցի ձայնը</string>
+    <string name="castbridge_unmute_tv">Միացնել հեռուստացույցի ձայնը</string>
+    <string name="castbridge_sponsorblock_on">SponsorBlock հեռուստացույցով՝ միացված է (հպեք՝ անջատելու համար)</string>
+    <string name="castbridge_sponsorblock_off">SponsorBlock հեռուստացույցով՝ անջատված է (հպեք՝ միացնելու համար)</string>
+    <string name="castbridge_skipped">Բաց թողնվեց՝ %1$s</string>
+    <string name="castbridge_or">կամ</string>
+    <string name="castbridge_resolution">Լուծաչափ</string>
+    <string name="castbridge_quality_for">Որակ՝ \"%1$s\"</string>
+    <string name="castbridge_change_later">(կարող եք փոխել հետագայում՝ HQ կոճակով)</string>
+</resources>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">Transmeto</string>
+    <string name="castbridge_unavailable">Transmetimi kërkon shërbimet e Google Play (Android 5 ose më i ri)</string>
+    <string name="castbridge_no_stream">Ky video nuk ka transmetim të pajtueshëm me Chromecast</string>
+    <string name="castbridge_live_unsupported">Videot drejtpërdrejt ende nuk mund të transmetohen</string>
+    <string name="castbridge_no_network">Lidhu me të njëjtën rrjet Wi-Fi si televizori</string>
+    <string name="castbridge_preparing">Po përgatitet %1$s për %2$s…</string>
+    <string name="castbridge_error">Gabim transmetimi: %1$s</string>
+    <string name="castbridge_mode_mp4">Mënyra e transmetimit: një skedar i vetëm MP4</string>
+    <string name="castbridge_mode_dash">Mënyra e transmetimit: DASH (video dhe zë të ndara)</string>
+    <string name="castbridge_stop">Ndalo transmetimin</string>
+    <string name="castbridge_on_tv">Në TV: %1$s</string>
+    <string name="castbridge_casting_to">Po transmetohet te %1$s</string>
+    <string name="castbridge_quality_title">Cilësia në TV</string>
+    <string name="castbridge_recommended">e rekomanduar</string>
+    <string name="castbridge_dash_mode">Mënyra DASH: aktive për Chromecast dhe Android TV · çaktivizoje vetëm për dërgim përmes DLNA</string>
+    <string name="castbridge_next_device">pajisja tjetër</string>
+    <string name="castbridge_sabr_only">YouTube dha vetëm skedarin 360p për këtë video: nuk ka transmetim HD për t\'u transmetuar</string>
+    <string name="castbridge_report">Diagnostikimi i videos së fundit</string>
+    <string name="castbridge_copy">Kopjo</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (kërkon %2$.1f) · gati %3$d s</string>
+    <string name="castbridge_back_to_video">Po transmetohet · kthehu te videoja</string>
+    <string name="castbridge_tv_volume">Volumi i TV: %1$d%%</string>
+    <string name="castbridge_captions">Titrat në TV</string>
+    <string name="castbridge_captions_off">Joaktive</string>
+    <string name="castbridge_no_captions">Kjo video nuk ka titra</string>
+    <string name="castbridge_more">Më shumë</string>
+    <string name="castbridge_speed">Shpejtësia në TV: %1$s</string>
+    <string name="castbridge_mute_tv">Hesht TV-në</string>
+    <string name="castbridge_unmute_tv">Aktivizo zërin e TV-së</string>
+    <string name="castbridge_sponsorblock_on">SponsorBlock në TV: aktiv (trokit për ta çaktivizuar)</string>
+    <string name="castbridge_sponsorblock_off">SponsorBlock në TV: joaktiv (trokit për ta aktivizuar)</string>
+    <string name="castbridge_skipped">U kapërcye: %1$s</string>
+    <string name="castbridge_or">ose</string>
+    <string name="castbridge_resolution">Rezolucioni</string>
+    <string name="castbridge_quality_for">Cilësia për \"%1$s\"</string>
+    <string name="castbridge_change_later">(mund ta ndryshosh më vonë me butonin HQ)</string>
+</resources>

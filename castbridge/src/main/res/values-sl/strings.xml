@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">Predvajaj</string>
+    <string name="castbridge_unavailable">Predvajanje zahteva storitve Google Play (Android 5 ali novejši)</string>
+    <string name="castbridge_no_stream">Za ta videoposnetek ni toka, združljivega s storitvijo Chromecast</string>
+    <string name="castbridge_live_unsupported">Neposrednih prenosov še ni mogoče predvajati</string>
+    <string name="castbridge_no_network">Povežite se v isto omrežje Wi-Fi kot televizor</string>
+    <string name="castbridge_preparing">Priprava %1$s za %2$s…</string>
+    <string name="castbridge_error">Napaka pri predvajanju: %1$s</string>
+    <string name="castbridge_mode_mp4">Način predvajanja: ena datoteka MP4</string>
+    <string name="castbridge_mode_dash">Način predvajanja: DASH (ločena slika in zvok)</string>
+    <string name="castbridge_stop">Ustavi predvajanje</string>
+    <string name="castbridge_on_tv">Na televizorju: %1$s</string>
+    <string name="castbridge_casting_to">Predvajanje v napravi %1$s</string>
+    <string name="castbridge_quality_title">Kakovost na televizorju</string>
+    <string name="castbridge_recommended">priporočeno</string>
+    <string name="castbridge_dash_mode">Način DASH: vklopljen za Chromecast in Android TV · izklopite le za pošiljanje prek DLNA</string>
+    <string name="castbridge_next_device">naslednja naprava</string>
+    <string name="castbridge_sabr_only">YouTube je za ta videoposnetek zagotovil le datoteko 360p: ni toka HD za predvajanje</string>
+    <string name="castbridge_report">Diagnostika zadnjega videoposnetka</string>
+    <string name="castbridge_copy">Kopiraj</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (potrebno %2$.1f) · pripravljeno %3$d s</string>
+    <string name="castbridge_back_to_video">Predvajanje · nazaj na videoposnetek</string>
+    <string name="castbridge_tv_volume">Glasnost televizorja: %1$d%%</string>
+    <string name="castbridge_captions">Podnapisi na televizorju</string>
+    <string name="castbridge_captions_off">Izklopljeno</string>
+    <string name="castbridge_no_captions">Ta videoposnetek nima podnapisov</string>
+    <string name="castbridge_more">Več</string>
+    <string name="castbridge_speed">Hitrost na televizorju: %1$s</string>
+    <string name="castbridge_mute_tv">Izklopi zvok televizorja</string>
+    <string name="castbridge_unmute_tv">Vklopi zvok televizorja</string>
+    <string name="castbridge_sponsorblock_on">SponsorBlock na televizorju: vklopljen (tapnite za izklop)</string>
+    <string name="castbridge_sponsorblock_off">SponsorBlock na televizorju: izklopljen (tapnite za vklop)</string>
+    <string name="castbridge_skipped">Preskočeno: %1$s</string>
+    <string name="castbridge_or">ali</string>
+    <string name="castbridge_resolution">Ločljivost</string>
+    <string name="castbridge_quality_for">Kakovost za \"%1$s\"</string>
+    <string name="castbridge_change_later">(pozneje jo lahko spremenite z gumbom HQ)</string>
+</resources>

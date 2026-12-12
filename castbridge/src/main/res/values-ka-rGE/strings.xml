@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">ტრანსლაცია</string>
+    <string name="castbridge_unavailable">ტრანსლაციისთვის საჭიროა Google Play-ს სერვისები (Android 5 ან უფრო ახალი)</string>
+    <string name="castbridge_no_stream">ამ ვიდეოსთვის Chromecast-თან თავსებადი ნაკადი არ არის</string>
+    <string name="castbridge_live_unsupported">პირდაპირი ეთერის ტრანსლაცია ჯერ შეუძლებელია</string>
+    <string name="castbridge_no_network">დაუკავშირდით იმავე Wi-Fi ქსელს, რომელსაც TV იყენებს</string>
+    <string name="castbridge_preparing">მზადდება %1$s %2$s-ისთვის…</string>
+    <string name="castbridge_error">ტრანსლაციის შეცდომა: %1$s</string>
+    <string name="castbridge_mode_mp4">ტრანსლაციის რეჟიმი: ერთი MP4 ფაილი</string>
+    <string name="castbridge_mode_dash">ტრანსლაციის რეჟიმი: DASH (ვიდეო და აუდიო ცალ-ცალკე)</string>
+    <string name="castbridge_stop">ტრანსლაციის შეჩერება</string>
+    <string name="castbridge_on_tv">TV-ზე: %1$s</string>
+    <string name="castbridge_casting_to">მიმდინარეობს ტრანსლაცია: %1$s</string>
+    <string name="castbridge_quality_title">ხარისხი TV-ზე</string>
+    <string name="castbridge_recommended">რეკომენდებული</string>
+    <string name="castbridge_dash_mode">DASH რეჟიმი: ჩართულია Chromecast-ისა და Android TV-სთვის · გამორთეთ მხოლოდ DLNA-ით გასაგზავნად</string>
+    <string name="castbridge_next_device">შემდეგი მოწყობილობა</string>
+    <string name="castbridge_sabr_only">YouTube-მა ამ ვიდეოსთვის მხოლოდ 360p ფაილი მოგვცა: ტრანსლაციისთვის HD ნაკადი არ არის</string>
+    <string name="castbridge_report">ბოლო ვიდეოს დიაგნოსტიკა</string>
+    <string name="castbridge_copy">კოპირება</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (საჭიროა %2$.1f) · %3$d წმ მზადაა</string>
+    <string name="castbridge_back_to_video">ტრანსლაცია · ვიდეოზე დაბრუნება</string>
+    <string name="castbridge_tv_volume">TV-ის ხმა: %1$d%%</string>
+    <string name="castbridge_captions">სუბტიტრები TV-ზე</string>
+    <string name="castbridge_captions_off">გამორთულია</string>
+    <string name="castbridge_no_captions">ამ ვიდეოს სუბტიტრები არ აქვს</string>
+    <string name="castbridge_more">მეტი</string>
+    <string name="castbridge_speed">სიჩქარე TV-ზე: %1$s</string>
+    <string name="castbridge_mute_tv">TV-ის დადუმება</string>
+    <string name="castbridge_unmute_tv">TV-ის ხმის ჩართვა</string>
+    <string name="castbridge_sponsorblock_on">SponsorBlock TV-ზე: ჩართულია (გამოსართავად შეეხეთ)</string>
+    <string name="castbridge_sponsorblock_off">SponsorBlock TV-ზე: გამორთულია (ჩასართავად შეეხეთ)</string>
+    <string name="castbridge_skipped">გამოტოვებულია: %1$s</string>
+    <string name="castbridge_or">ან</string>
+    <string name="castbridge_resolution">გარჩევადობა</string>
+    <string name="castbridge_quality_for">ხარისხი: \"%1$s\"</string>
+    <string name="castbridge_change_later">(მოგვიანებით შეგიძლიათ შეცვალოთ HQ ღილაკით)</string>
+</resources>

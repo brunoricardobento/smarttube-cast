@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">Cast</string>
+    <string name="castbridge_unavailable">Castaaminen vaatii Google Play ‑palvelut (Android 5 tai uudempi)</string>
+    <string name="castbridge_no_stream">Tälle videolle ei ole Chromecast-yhteensopivaa streamia</string>
+    <string name="castbridge_live_unsupported">Livestreameja ei voi vielä castata</string>
+    <string name="castbridge_no_network">Yhdistä samaan Wi-Fi-verkkoon kuin TV</string>
+    <string name="castbridge_preparing">Valmistellaan: %1$s, kohde %2$s…</string>
+    <string name="castbridge_error">Cast-virhe: %1$s</string>
+    <string name="castbridge_mode_mp4">Cast-tila: yksi MP4-tiedosto</string>
+    <string name="castbridge_mode_dash">Cast-tila: DASH (erilliset kuva ja ääni)</string>
+    <string name="castbridge_stop">Lopeta castaus</string>
+    <string name="castbridge_on_tv">TV:ssä: %1$s</string>
+    <string name="castbridge_casting_to">Castataan laitteeseen %1$s</string>
+    <string name="castbridge_quality_title">Laatu TV:ssä</string>
+    <string name="castbridge_recommended">suositus</string>
+    <string name="castbridge_dash_mode">DASH-tila: päällä Chromecastille ja Android TV:lle · pois vain DLNA-lähetystä varten</string>
+    <string name="castbridge_next_device">seuraava laite</string>
+    <string name="castbridge_sabr_only">YouTube antoi tälle videolle vain 360p-tiedoston: castattavaa HD-streamia ei ole</string>
+    <string name="castbridge_report">Viimeisen videon diagnostiikka</string>
+    <string name="castbridge_copy">Kopioi</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (tarvitaan %2$.1f) · %3$d s valmiina</string>
+    <string name="castbridge_back_to_video">Castataan · takaisin videoon</string>
+    <string name="castbridge_tv_volume">TV:n äänenvoimakkuus: %1$d%%</string>
+    <string name="castbridge_captions">Tekstitys TV:ssä</string>
+    <string name="castbridge_captions_off">Pois</string>
+    <string name="castbridge_no_captions">Tässä videossa ei ole tekstitystä</string>
+    <string name="castbridge_more">Lisää</string>
+    <string name="castbridge_speed">Nopeus TV:ssä: %1$s</string>
+    <string name="castbridge_mute_tv">Mykistä TV</string>
+    <string name="castbridge_unmute_tv">Poista TV:n mykistys</string>
+    <string name="castbridge_sponsorblock_on">SponsorBlock TV:ssä: päällä (sammuta napauttamalla)</string>
+    <string name="castbridge_sponsorblock_off">SponsorBlock TV:ssä: pois (kytke päälle napauttamalla)</string>
+    <string name="castbridge_skipped">Ohitettu: %1$s</string>
+    <string name="castbridge_or">tai</string>
+    <string name="castbridge_resolution">Tarkkuus</string>
+    <string name="castbridge_quality_for">Laatu: \"%1$s\"</string>
+    <string name="castbridge_change_later">(voit muuttaa tätä myöhemmin HQ-painikkeella)</string>
+</resources>

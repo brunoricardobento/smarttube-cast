@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">Perduoti</string>
+    <string name="castbridge_unavailable">Norint perduoti, reikalingos Google Play paslaugos (Android 5 ar naujesnė versija)</string>
+    <string name="castbridge_no_stream">Šiam vaizdo įrašui nėra su Chromecast suderinamo srauto</string>
+    <string name="castbridge_live_unsupported">Tiesioginių transliacijų perduoti dar negalima</string>
+    <string name="castbridge_no_network">Prisijunkite prie to paties Wi-Fi tinklo kaip ir TV</string>
+    <string name="castbridge_preparing">Ruošiama %1$s įrenginiui %2$s…</string>
+    <string name="castbridge_error">Perdavimo klaida: %1$s</string>
+    <string name="castbridge_mode_mp4">Perdavimo režimas: vienas MP4 failas</string>
+    <string name="castbridge_mode_dash">Perdavimo režimas: DASH (atskiras vaizdas ir garsas)</string>
+    <string name="castbridge_stop">Sustabdyti perdavimą</string>
+    <string name="castbridge_on_tv">TV: %1$s</string>
+    <string name="castbridge_casting_to">Perduodama į %1$s</string>
+    <string name="castbridge_quality_title">Kokybė TV</string>
+    <string name="castbridge_recommended">rekomenduojama</string>
+    <string name="castbridge_dash_mode">DASH režimas: įjungtas Chromecast ir Android TV · išjunkite tik siųsdami per DLNA</string>
+    <string name="castbridge_next_device">kitas įrenginys</string>
+    <string name="castbridge_sabr_only">YouTube šiam vaizdo įrašui pateikė tik 360p failą: nėra HD srauto perdavimui</string>
+    <string name="castbridge_report">Paskutinio vaizdo įrašo diagnostika</string>
+    <string name="castbridge_copy">Kopijuoti</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (reikia %2$.1f) · paruošta %3$d s</string>
+    <string name="castbridge_back_to_video">Perduodama · grįžti į vaizdo įrašą</string>
+    <string name="castbridge_tv_volume">TV garsumas: %1$d%%</string>
+    <string name="castbridge_captions">Subtitrai TV</string>
+    <string name="castbridge_captions_off">Išjungta</string>
+    <string name="castbridge_no_captions">Šis vaizdo įrašas neturi subtitrų</string>
+    <string name="castbridge_more">Daugiau</string>
+    <string name="castbridge_speed">Greitis TV: %1$s</string>
+    <string name="castbridge_mute_tv">Nutildyti TV</string>
+    <string name="castbridge_unmute_tv">Įjungti TV garsą</string>
+    <string name="castbridge_sponsorblock_on">SponsorBlock TV: įjungta (palieskite, kad išjungtumėte)</string>
+    <string name="castbridge_sponsorblock_off">SponsorBlock TV: išjungta (palieskite, kad įjungtumėte)</string>
+    <string name="castbridge_skipped">Praleista: %1$s</string>
+    <string name="castbridge_or">arba</string>
+    <string name="castbridge_resolution">Skiriamoji geba</string>
+    <string name="castbridge_quality_for">Kokybė: \"%1$s\"</string>
+    <string name="castbridge_change_later">(vėliau galite pakeisti mygtuku HQ)</string>
+</resources>

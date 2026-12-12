@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">कास्ट करें</string>
+    <string name="castbridge_unavailable">कास्ट करने के लिए Google Play services ज़रूरी हैं (Android 5 या उसके बाद का वर्शन)</string>
+    <string name="castbridge_no_stream">इस वीडियो के लिए Chromecast के साथ काम करने वाली कोई स्ट्रीम नहीं है</string>
+    <string name="castbridge_live_unsupported">लाइव स्ट्रीम अभी कास्ट नहीं की जा सकतीं</string>
+    <string name="castbridge_no_network">टीवी वाले Wi-Fi से ही कनेक्ट करें</string>
+    <string name="castbridge_preparing">%2$s के लिए %1$s तैयार किया जा रहा है…</string>
+    <string name="castbridge_error">कास्ट करने में गड़बड़ी: %1$s</string>
+    <string name="castbridge_mode_mp4">कास्ट मोड: एक MP4 फ़ाइल</string>
+    <string name="castbridge_mode_dash">कास्ट मोड: DASH (वीडियो और ऑडियो अलग-अलग)</string>
+    <string name="castbridge_stop">कास्ट करना बंद करें</string>
+    <string name="castbridge_on_tv">टीवी पर: %1$s</string>
+    <string name="castbridge_casting_to">%1$s पर कास्ट हो रहा है</string>
+    <string name="castbridge_quality_title">टीवी पर क्वालिटी</string>
+    <string name="castbridge_recommended">सुझाया गया</string>
+    <string name="castbridge_dash_mode">DASH मोड: Chromecast और Android TV के लिए चालू · सिर्फ़ DLNA से भेजने के लिए बंद करें</string>
+    <string name="castbridge_next_device">अगला डिवाइस</string>
+    <string name="castbridge_sabr_only">YouTube ने इस वीडियो के लिए सिर्फ़ 360p फ़ाइल दी: कास्ट करने के लिए कोई HD स्ट्रीम नहीं है</string>
+    <string name="castbridge_report">पिछले वीडियो की डायग्नोस्टिक रिपोर्ट</string>
+    <string name="castbridge_copy">कॉपी करें</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (ज़रूरत %2$.1f) · %3$d सेकंड तैयार</string>
+    <string name="castbridge_back_to_video">कास्ट हो रहा है · वीडियो पर वापस जाएं</string>
+    <string name="castbridge_tv_volume">टीवी की आवाज़: %1$d%%</string>
+    <string name="castbridge_captions">टीवी पर सबटाइटल</string>
+    <string name="castbridge_captions_off">बंद</string>
+    <string name="castbridge_no_captions">इस वीडियो में सबटाइटल नहीं हैं</string>
+    <string name="castbridge_more">ज़्यादा</string>
+    <string name="castbridge_speed">टीवी पर स्पीड: %1$s</string>
+    <string name="castbridge_mute_tv">टीवी म्यूट करें</string>
+    <string name="castbridge_unmute_tv">टीवी अनम्यूट करें</string>
+    <string name="castbridge_sponsorblock_on">टीवी पर SponsorBlock: चालू (बंद करने के लिए टैप करें)</string>
+    <string name="castbridge_sponsorblock_off">टीवी पर SponsorBlock: बंद (चालू करने के लिए टैप करें)</string>
+    <string name="castbridge_skipped">छोड़ा गया: %1$s</string>
+    <string name="castbridge_or">या</string>
+    <string name="castbridge_resolution">रिज़ॉल्यूशन</string>
+    <string name="castbridge_quality_for">\"%1$s\" के लिए क्वालिटी</string>
+    <string name="castbridge_change_later">(इसे बाद में HQ बटन से बदला जा सकता है)</string>
+</resources>

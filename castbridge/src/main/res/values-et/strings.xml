@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">Kanna üle</string>
+    <string name="castbridge_unavailable">Ülekandmiseks on vaja Google Play teenuseid (Android 5 või uuem)</string>
+    <string name="castbridge_no_stream">Sellele videole pole Chromecast-ühilduvat voogu</string>
+    <string name="castbridge_live_unsupported">Otseülekandeid ei saa veel üle kanda</string>
+    <string name="castbridge_no_network">Ühenda teleriga samasse Wi-Fi-võrku</string>
+    <string name="castbridge_preparing">%1$s ettevalmistamine seadmele %2$s…</string>
+    <string name="castbridge_error">Ülekandeviga: %1$s</string>
+    <string name="castbridge_mode_mp4">Ülekanderežiim: üks MP4-fail</string>
+    <string name="castbridge_mode_dash">Ülekanderežiim: DASH (video ja heli eraldi)</string>
+    <string name="castbridge_stop">Lõpeta ülekanne</string>
+    <string name="castbridge_on_tv">Teleris: %1$s</string>
+    <string name="castbridge_casting_to">Ülekanne seadmesse %1$s</string>
+    <string name="castbridge_quality_title">Kvaliteet teleris</string>
+    <string name="castbridge_recommended">soovitatav</string>
+    <string name="castbridge_dash_mode">DASH-režiim: sees Chromecast- ja Android TV-seadmetele · lülita välja ainult DLNA kaudu saatmiseks</string>
+    <string name="castbridge_next_device">järgmine seade</string>
+    <string name="castbridge_sabr_only">YouTube andis sellele videole ainult 360p faili: ülekandmiseks pole HD-voogu</string>
+    <string name="castbridge_report">Viimase video diagnostika</string>
+    <string name="castbridge_copy">Kopeeri</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (vaja %2$.1f) · %3$d s valmis</string>
+    <string name="castbridge_back_to_video">Ülekanne · tagasi video juurde</string>
+    <string name="castbridge_tv_volume">Teleri helitugevus: %1$d%%</string>
+    <string name="castbridge_captions">Subtiitrid teleris</string>
+    <string name="castbridge_captions_off">Väljas</string>
+    <string name="castbridge_no_captions">Sellel videol pole subtiitreid</string>
+    <string name="castbridge_more">Rohkem</string>
+    <string name="castbridge_speed">Kiirus teleris: %1$s</string>
+    <string name="castbridge_mute_tv">Vaigista teler</string>
+    <string name="castbridge_unmute_tv">Lõpeta teleri vaigistus</string>
+    <string name="castbridge_sponsorblock_on">SponsorBlock teleris: sees (puuduta väljalülitamiseks)</string>
+    <string name="castbridge_sponsorblock_off">SponsorBlock teleris: väljas (puuduta sisselülitamiseks)</string>
+    <string name="castbridge_skipped">Vahele jäetud: %1$s</string>
+    <string name="castbridge_or">või</string>
+    <string name="castbridge_resolution">Eraldusvõime</string>
+    <string name="castbridge_quality_for">Kvaliteet: \"%1$s\"</string>
+    <string name="castbridge_change_later">(saad seda hiljem muuta HQ-nupuga)</string>
+</resources>

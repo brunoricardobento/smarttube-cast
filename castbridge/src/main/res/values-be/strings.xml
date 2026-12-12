@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">Трансляваць</string>
+    <string name="castbridge_unavailable">Для трансляцыі патрэбныя сэрвісы Google Play (Android 5 або навейшы)</string>
+    <string name="castbridge_no_stream">Для гэтага відэа няма струменя, сумяшчальнага з Chromecast</string>
+    <string name="castbridge_live_unsupported">Прамыя эфіры пакуль нельга трансляваць</string>
+    <string name="castbridge_no_network">Падключыцеся да той жа сеткі Wi-Fi, што і тэлевізар</string>
+    <string name="castbridge_preparing">Падрыхтоўка %1$s для %2$s…</string>
+    <string name="castbridge_error">Памылка трансляцыі: %1$s</string>
+    <string name="castbridge_mode_mp4">Рэжым трансляцыі: адзін файл MP4</string>
+    <string name="castbridge_mode_dash">Рэжым трансляцыі: DASH (асобна відэа і гук)</string>
+    <string name="castbridge_stop">Спыніць трансляцыю</string>
+    <string name="castbridge_on_tv">На тэлевізары: %1$s</string>
+    <string name="castbridge_casting_to">Трансляцыя на %1$s</string>
+    <string name="castbridge_quality_title">Якасць на тэлевізары</string>
+    <string name="castbridge_recommended">рэкамендуецца</string>
+    <string name="castbridge_dash_mode">Рэжым DASH: уключаны для Chromecast і Android TV · выключайце толькі для адпраўкі праз DLNA</string>
+    <string name="castbridge_next_device">наступная прылада</string>
+    <string name="castbridge_sabr_only">YouTube даў для гэтага відэа толькі файл 360p: няма струменя HD для трансляцыі</string>
+    <string name="castbridge_report">Дыягностыка апошняга відэа</string>
+    <string name="castbridge_copy">Капіраваць</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (патрэбна %2$.1f) · гатова %3$d с</string>
+    <string name="castbridge_back_to_video">Трансляцыя · вярнуцца да відэа</string>
+    <string name="castbridge_tv_volume">Гучнасць тэлевізара: %1$d%%</string>
+    <string name="castbridge_captions">Субцітры на тэлевізары</string>
+    <string name="castbridge_captions_off">Выключана</string>
+    <string name="castbridge_no_captions">У гэтага відэа няма субцітраў</string>
+    <string name="castbridge_more">Яшчэ</string>
+    <string name="castbridge_speed">Хуткасць на тэлевізары: %1$s</string>
+    <string name="castbridge_mute_tv">Выключыць гук тэлевізара</string>
+    <string name="castbridge_unmute_tv">Уключыць гук тэлевізара</string>
+    <string name="castbridge_sponsorblock_on">SponsorBlock на тэлевізары: уключаны (націсніце, каб выключыць)</string>
+    <string name="castbridge_sponsorblock_off">SponsorBlock на тэлевізары: выключаны (націсніце, каб уключыць)</string>
+    <string name="castbridge_skipped">Прапушчана: %1$s</string>
+    <string name="castbridge_or">або</string>
+    <string name="castbridge_resolution">Разрозненне</string>
+    <string name="castbridge_quality_for">Якасць для \"%1$s\"</string>
+    <string name="castbridge_change_later">(пазней можна змяніць кнопкай HQ)</string>
+</resources>

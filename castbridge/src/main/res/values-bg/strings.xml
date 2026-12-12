@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">Предаване</string>
+    <string name="castbridge_unavailable">Предаването изисква услугите на Google Play (Android 5 или по-нова версия)</string>
+    <string name="castbridge_no_stream">Няма съвместим с Chromecast поток за това видео</string>
+    <string name="castbridge_live_unsupported">Видеата на живо още не могат да се предават</string>
+    <string name="castbridge_no_network">Свържете се със същата Wi-Fi мрежа като телевизора</string>
+    <string name="castbridge_preparing">Подготвяне на %1$s за %2$s…</string>
+    <string name="castbridge_error">Грешка при предаване: %1$s</string>
+    <string name="castbridge_mode_mp4">Режим на предаване: един MP4 файл</string>
+    <string name="castbridge_mode_dash">Режим на предаване: DASH (отделни видео и аудио)</string>
+    <string name="castbridge_stop">Спиране на предаването</string>
+    <string name="castbridge_on_tv">На телевизора: %1$s</string>
+    <string name="castbridge_casting_to">Предаване към %1$s</string>
+    <string name="castbridge_quality_title">Качество на телевизора</string>
+    <string name="castbridge_recommended">препоръчително</string>
+    <string name="castbridge_dash_mode">Режим DASH: включен за Chromecast и Android TV · изключете само за изпращане през DLNA</string>
+    <string name="castbridge_next_device">следващото устройство</string>
+    <string name="castbridge_sabr_only">YouTube предостави само файла с 360p за това видео: няма HD поток за предаване</string>
+    <string name="castbridge_report">Диагностика на последното видео</string>
+    <string name="castbridge_copy">Копиране</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (нужни %2$.1f) · %3$d с готови</string>
+    <string name="castbridge_back_to_video">Предаване · обратно към видеото</string>
+    <string name="castbridge_tv_volume">Сила на звука на телевизора: %1$d%%</string>
+    <string name="castbridge_captions">Субтитри на телевизора</string>
+    <string name="castbridge_captions_off">Изключени</string>
+    <string name="castbridge_no_captions">Това видео няма субтитри</string>
+    <string name="castbridge_more">Още</string>
+    <string name="castbridge_speed">Скорост на телевизора: %1$s</string>
+    <string name="castbridge_mute_tv">Заглушаване на телевизора</string>
+    <string name="castbridge_unmute_tv">Включване на звука на телевизора</string>
+    <string name="castbridge_sponsorblock_on">SponsorBlock на телевизора: включен (докоснете, за да изключите)</string>
+    <string name="castbridge_sponsorblock_off">SponsorBlock на телевизора: изключен (докоснете, за да включите)</string>
+    <string name="castbridge_skipped">Пропуснато: %1$s</string>
+    <string name="castbridge_or">или</string>
+    <string name="castbridge_resolution">Резолюция</string>
+    <string name="castbridge_quality_for">Качество за \"%1$s\"</string>
+    <string name="castbridge_change_later">(можете да го промените по-късно с бутона HQ)</string>
+</resources>

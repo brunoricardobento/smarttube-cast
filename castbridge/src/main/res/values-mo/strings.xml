@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="castbridge_cast">Proiectează</string>
+    <string name="castbridge_unavailable">Proiectarea necesită serviciile Google Play (Android 5 sau mai nou)</string>
+    <string name="castbridge_no_stream">Nu există un flux compatibil cu Chromecast pentru acest videoclip</string>
+    <string name="castbridge_live_unsupported">Transmisiunile live nu pot fi proiectate încă</string>
+    <string name="castbridge_no_network">Conectează-te la aceeași rețea Wi-Fi ca TV-ul</string>
+    <string name="castbridge_preparing">Se pregătește %1$s pentru %2$s…</string>
+    <string name="castbridge_error">Eroare la proiectare: %1$s</string>
+    <string name="castbridge_mode_mp4">Mod de proiectare: un singur fișier MP4</string>
+    <string name="castbridge_mode_dash">Mod de proiectare: DASH (video și audio separate)</string>
+    <string name="castbridge_stop">Oprește proiectarea</string>
+    <string name="castbridge_on_tv">Pe TV: %1$s</string>
+    <string name="castbridge_casting_to">Se proiectează pe %1$s</string>
+    <string name="castbridge_quality_title">Calitatea pe TV</string>
+    <string name="castbridge_recommended">recomandat</string>
+    <string name="castbridge_dash_mode">Mod DASH: activat pentru Chromecast și Android TV · dezactivează doar pentru trimitere prin DLNA</string>
+    <string name="castbridge_next_device">următorul dispozitiv</string>
+    <string name="castbridge_sabr_only">YouTube a oferit doar fișierul de 360p pentru acest videoclip: nu există flux HD de proiectat</string>
+    <string name="castbridge_report">Diagnosticul ultimului videoclip</string>
+    <string name="castbridge_copy">Copiază</string>
+    <string name="castbridge_stats" formatted="false">↓ %1$.1f MB/s (necesar %2$.1f) · %3$d s pregătite</string>
+    <string name="castbridge_back_to_video">Se proiectează · înapoi la videoclip</string>
+    <string name="castbridge_tv_volume">Volum TV: %1$d%%</string>
+    <string name="castbridge_captions">Subtitrări pe TV</string>
+    <string name="castbridge_captions_off">Dezactivate</string>
+    <string name="castbridge_no_captions">Acest videoclip nu are subtitrări</string>
+    <string name="castbridge_more">Mai multe</string>
+    <string name="castbridge_speed">Viteza pe TV: %1$s</string>
+    <string name="castbridge_mute_tv">Dezactivează sunetul TV-ului</string>
+    <string name="castbridge_unmute_tv">Activează sunetul TV-ului</string>
+    <string name="castbridge_sponsorblock_on">SponsorBlock pe TV: activat (atinge pentru a dezactiva)</string>
+    <string name="castbridge_sponsorblock_off">SponsorBlock pe TV: dezactivat (atinge pentru a activa)</string>
+    <string name="castbridge_skipped">Omis: %1$s</string>
+    <string name="castbridge_or">sau</string>
+    <string name="castbridge_resolution">Rezoluție</string>
+    <string name="castbridge_quality_for">Calitate pentru \"%1$s\"</string>
+    <string name="castbridge_change_later">(poți schimba mai târziu cu butonul HQ)</string>
+</resources>
