@@ -44,7 +44,7 @@ final class DashManifest {
         StringBuilder sb = new StringBuilder(2048);
         sb.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
         sb.append("<MPD xmlns=\"urn:mpeg:dash:schema:mpd:2011\" type=\"static\" profiles=\"urn:mpeg:dash:profile:isoff-on-demand:2011\"")
-                .append(" minBufferTime=\"PT2S\" mediaPresentationDuration=\"").append(duration(durationMs)).append("\">\n");
+                .append(" minBufferTime=\"PT4S\" mediaPresentationDuration=\"").append(duration(durationMs)).append("\">\n");
         sb.append(" <Period>\n");
 
         sb.append("  <AdaptationSet contentType=\"video\" mimeType=\"").append(videoMime)

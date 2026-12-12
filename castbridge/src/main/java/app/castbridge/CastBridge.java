@@ -16,6 +16,7 @@ import com.google.android.gms.cast.MediaMetadata;
 import com.google.android.gms.cast.MediaSeekOptions;
 import com.google.android.gms.cast.MediaStatus;
 import com.google.android.gms.cast.MediaTrack;
+import com.google.android.gms.cast.TextTrackStyle;
 import com.google.android.gms.cast.framework.CastContext;
 import com.google.android.gms.cast.framework.CastSession;
 import com.google.android.gms.cast.framework.SessionManager;
@@ -227,6 +228,19 @@ public final class CastBridge {
     }
 
     private static final long CAPTION_TRACK_BASE = 100;
+
+    /** Subtitles easy to read from the sofa: a bit bigger, white on a dark translucent box */
+    private static TextTrackStyle captionStyle() {
+        TextTrackStyle style = new TextTrackStyle();
+        style.setFontScale(1.2f);
+        style.setFontGenericFamily(TextTrackStyle.FONT_FAMILY_SANS_SERIF);
+        style.setForegroundColor(0xFFFFFFFF);
+        style.setBackgroundColor(0xB0000000);
+        style.setEdgeType(TextTrackStyle.EDGE_TYPE_DROP_SHADOW);
+        style.setEdgeColor(0xFF000000);
+        style.setWindowType(TextTrackStyle.WINDOW_TYPE_NONE);
+        return style;
+    }
 
     /** Subtitle tracks of the video on the TV (empty when there are none) */
     public java.util.List<Caption> getCaptions() {
@@ -627,6 +641,7 @@ public final class CastBridge {
         }
         if (!tracks.isEmpty()) {
             info.setMediaTracks(tracks);
+            info.setTextTrackStyle(captionStyle());
         }
 
         MediaLoadRequestData.Builder request = new MediaLoadRequestData.Builder()
