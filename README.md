@@ -163,20 +163,21 @@ diagnostic report (what YouTube gave each client) is technical and stays in Engl
 ## Testing
 
 - [x] Builds (GitHub Actions)
-- [ ] Login and recommendations work in the built app
+- [x] Login and recommendations work in the built app
 - [x] The button appears in the player, opens the device list and connects to the Chromecast v2
-- [ ] Phone: button in the top-right corner; buttons fit in landscape and in portrait
-- [ ] During the cast the phone's video is covered by the thumbnail (no changing images)
-- [ ] The video starts on the TV from the point where it was on the phone
-- [ ] Pause, resume, seek forward and back (and a big jump to the end)
-- [ ] Volume with the phone's keys
-- [ ] Next video (end of the video and manual choice) goes to the TV
-- [ ] Stop casting: the phone resumes from the point the TV had reached; the cache folder is left empty
-- [ ] The same on an Android TV / Google TV
+- [x] Phone: button in the top-right corner; buttons fit in landscape and in portrait
+- [x] During the cast the phone's video is covered by the thumbnail (no changing images)
+- [x] The video starts on the TV from the point where it was on the phone
+- [x] Pause, resume, seek forward and back
+- [ ] A big jump, close to the end of the video
+- [x] Volume with the phone's keys
+- [x] Next video (end of the video and manual choice) goes to the TV
+- [x] Stop casting: the phone resumes from the point the TV had reached
+- [x] The same on an Android TV / Google TV
 - [x] DASH mode on by default: no stuttering on the Chromecast
 - [x] 4K Android TV (Chromecast with Google TV, DIGI R2A): only H.264 works, up to 1080p60; YouTube gives nothing
   above 1080p
-- [ ] Quality question on the first connection to a new device; each device remembers its own
+- [x] Quality question on the first connection to a new device; each device remembers its own
 
 ## License
 
