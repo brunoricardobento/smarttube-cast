@@ -196,8 +196,9 @@ public final class CastBridge {
         StreamPicker.Selection sel = spec.streams;
         long bits = sel.isAdaptive() ? sel.video.bitrate + sel.audio.bitrate
                 : sel.progressive != null ? sel.progressive.bitrate : 0;
-        return String.format(java.util.Locale.getDefault(), format,
+        String stats = String.format(java.util.Locale.getDefault(), format,
                 s.bytesPerSec / 1e6, bits / 8e6, (int) Math.round(s.aheadSec));
+        return mCommands > 0 ? stats + " · cmd " + mCommands : stats;
     }
 
     /** Sends the current video again (new quality favourite or mode), from where the TV is */
@@ -383,25 +384,35 @@ public final class CastBridge {
         });
     }
 
+    /**
+     * Each play / pause / seek makes the TV show its title and progress bar for a few seconds: commands that would
+     * change nothing are not sent, and the ones sent are counted (shown with the stats, to spot a loop).
+     */
+    private int mCommands;
+
     public void play() {
         RemoteMediaClient c = getClient();
-        if (c != null) {
+        if (c != null && !c.isPlaying()) {
+            mCommands++;
             c.play();
         }
     }
 
     public void pause() {
         RemoteMediaClient c = getClient();
-        if (c != null) {
+        if (c != null && !c.isPaused()) {
+            mCommands++;
             c.pause();
         }
     }
 
     public void seekTo(long positionMs) {
         RemoteMediaClient c = getClient();
-        if (c != null) {
-            c.seek(new MediaSeekOptions.Builder().setPosition(positionMs).build());
+        if (c == null || Math.abs(c.getApproximateStreamPosition() - positionMs) < 1_500) {
+            return; // already there
         }
+        mCommands++;
+        c.seek(new MediaSeekOptions.Builder().setPosition(positionMs).build());
     }
 
     /** delta in 0..1 steps, e.g. 0.05 */
