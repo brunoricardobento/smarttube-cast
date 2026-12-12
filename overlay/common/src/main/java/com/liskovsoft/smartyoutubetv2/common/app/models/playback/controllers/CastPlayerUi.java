@@ -1,0 +1,464 @@
+package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
+
+import android.app.Activity;
+import android.app.UiModeManager;
+import android.content.Context;
+import android.content.pm.PackageManager;
+import android.content.res.Configuration;
+import android.content.res.Resources;
+import android.graphics.Color;
+import android.graphics.PorterDuff;
+import android.os.Build;
+import android.util.DisplayMetrics;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.core.view.ViewCompat;
+
+import com.bumptech.glide.Glide;
+
+import java.lang.ref.WeakReference;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
+
+/**
+ * What casting adds to the player screen (a file of this fork, not of SmartTube), all from outside SmartTube's code:
+ * <ul>
+ *   <li>While casting: a cover (thumbnail + "Casting to ...") over the paused local video, on any device.</li>
+ *   <li>On phones and tablets only (touch screen, not a TV): a Cast button floating at the top right, and the two rows
+ *   of player buttons squeezed to fit the screen width (SmartTube lays them out for a 16:9 TV). In portrait the
+ *   quality/clock text on the right of the first row is hidden to leave the room to the buttons.</li>
+ * </ul>
+ * SmartTube's views are found by their resource names, so nothing here depends on its R classes. Anything not found
+ * (a future SmartTube changed its layout) is skipped: the player then looks as it does upstream.
+ */
+final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
+    private static final long RESCAN_MS = 300;
+
+    private final boolean mHandheld;
+    private final boolean mCastButton;
+    private final View.OnClickListener mOnCastClick;
+    private final View.OnLongClickListener mOnCastLongClick;
+
+    private WeakReference<Activity> mActivity = new WeakReference<>(null);
+    private ViewGroup mRoot;
+    private ImageView mFloatingButton;
+    private View mCover;
+    private ImageView mCoverImage;
+    private TextView mCoverText;
+
+    private boolean mControlsShown;
+    private boolean mCasting;
+    private String mDeviceName = "";
+    private String mImageUrl;
+
+    // Player rows, found once and kept while attached
+    private final Map<Integer, String> mIdNames = new HashMap<>();
+    private final List<WeakReference<View>> mDocks = new ArrayList<>();
+    private final List<WeakReference<View>> mInfos = new ArrayList<>();
+    private long mLastScanMs;
+    private final Map<View, Integer> mDefaultMargins = new WeakHashMap<>();
+    private final Map<View, Integer> mAppliedMargins = new WeakHashMap<>();
+
+    CastPlayerUi(Context context, boolean castButton, View.OnClickListener onCastClick, View.OnLongClickListener onCastLongClick) {
+        mHandheld = isHandheld(context);
+        mCastButton = castButton;
+        mOnCastClick = onCastClick;
+        mOnCastLongClick = onCastLongClick;
+    }
+
+    /** A phone or tablet: touch screen, not a TV (Android TV and Google TV have no touch screen) */
+    static boolean isHandheld(Context context) {
+        if (Build.VERSION.SDK_INT < 21) {
+            return false;
+        }
+        PackageManager pm = context.getPackageManager();
+        if (pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK) || !pm.hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN)) {
+            return false;
+        }
+        UiModeManager ui = (UiModeManager) context.getSystemService(Context.UI_MODE_SERVICE);
+        return ui == null || ui.getCurrentModeType() != Configuration.UI_MODE_TYPE_TELEVISION;
+    }
+
+    // --- state from CastController ---
+
+    /** Finds the player's views in this activity (again only when the activity or its views changed) */
+    void attach(Activity activity) {
+        if (activity == null || activity.isFinishing()) {
+            return;
+        }
+        if (mRoot != null && mActivity.get() == activity && ViewCompat.isAttachedToWindow(mRoot)) {
+            return;
+        }
+        detach();
+        ViewGroup root = (ViewGroup) findByName(activity.getWindow().getDecorView(), "playback_fragment_root");
+        if (root == null) {
+            return;
+        }
+        mActivity = new WeakReference<>(activity);
+        mRoot = root;
+        if (mHandheld) {
+            root.getViewTreeObserver().addOnGlobalLayoutListener(this);
+            if (mCastButton) {
+                addFloatingButton(activity, root);
+            }
+        }
+        update();
+    }
+
+    void detach() {
+        if (mRoot != null) {
+            mRoot.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+            removeView(mFloatingButton);
+            removeView(mCover);
+        }
+        mRoot = null;
+        mFloatingButton = null;
+        mCover = null;
+        mCoverImage = null;
+        mCoverText = null;
+        mDocks.clear();
+        mInfos.clear();
+        mActivity = new WeakReference<>(null);
+    }
+
+    void setControlsShown(boolean shown) {
+        mControlsShown = shown;
+        update();
+    }
+
+    void setCasting(boolean casting, String deviceName, String imageUrl) {
+        boolean newImage = imageUrl != null && !imageUrl.equals(mImageUrl);
+        mCasting = casting;
+        mDeviceName = deviceName != null ? deviceName : "";
+        mImageUrl = imageUrl;
+        if (newImage && mCoverImage != null) {
+            loadImage();
+        }
+        update();
+    }
+
+    private void update() {
+        if (mRoot == null) {
+            return;
+        }
+        if (mFloatingButton != null) {
+            mFloatingButton.setVisibility(mControlsShown || mCasting ? View.VISIBLE : View.GONE);
+            if (mCasting) {
+                mFloatingButton.setColorFilter(0xFF4FC3F7, PorterDuff.Mode.SRC_IN); // connected: blue, as in other apps
+            } else {
+                mFloatingButton.setColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN);
+            }
+        }
+        if (mCasting) {
+            if (mCover == null) {
+                addCover(mRoot);
+            }
+            Context context = mRoot.getContext();
+            mCoverText.setText(mDeviceName.isEmpty() ? context.getString(app.castbridge.R.string.castbridge_cast)
+                    : context.getString(app.castbridge.R.string.castbridge_casting_to, mDeviceName));
+            mCover.setVisibility(View.VISIBLE);
+        } else if (mCover != null) {
+            mCover.setVisibility(View.GONE);
+        }
+    }
+
+    // --- floating Cast button (phones) ---
+
+    private void addFloatingButton(Activity activity, ViewGroup root) {
+        ImageView button = new ImageView(activity);
+        button.setImageResource(app.castbridge.R.drawable.action_cast);
+        button.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        int pad = dp(activity, 10);
+        button.setPadding(pad, pad, pad, pad);
+        TypedValue ripple = new TypedValue();
+        if (activity.getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, ripple, true)) {
+            button.setBackgroundResource(ripple.resourceId);
+        }
+        button.setContentDescription(activity.getString(app.castbridge.R.string.castbridge_cast));
+        button.setOnClickListener(mOnCastClick);
+        button.setOnLongClickListener(mOnCastLongClick);
+        button.setFocusable(false); // d-pad focus stays in SmartTube's rows
+        int size = dp(activity, 48);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(size, size, Gravity.TOP | Gravity.END);
+        lp.topMargin = dp(activity, 8);
+        lp.rightMargin = dp(activity, 8);
+        root.addView(button, lp); // last child: above the controls
+        mFloatingButton = button;
+    }
+
+    // --- cover while casting ---
+
+    private void addCover(ViewGroup root) {
+        Context context = root.getContext();
+        FrameLayout cover = new FrameLayout(context);
+        cover.setBackgroundColor(Color.BLACK);
+
+        ImageView image = new ImageView(context);
+        image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        image.setAlpha(0.4f);
+        cover.addView(image, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        LinearLayout label = new LinearLayout(context);
+        label.setOrientation(LinearLayout.VERTICAL);
+        label.setGravity(Gravity.CENTER_HORIZONTAL);
+        ImageView icon = new ImageView(context);
+        icon.setImageResource(app.castbridge.R.drawable.action_cast);
+        icon.setColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN);
+        label.addView(icon, new LinearLayout.LayoutParams(dp(context, 56), dp(context, 56)));
+        TextView text = new TextView(context);
+        text.setTextColor(Color.WHITE);
+        text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+        text.setGravity(Gravity.CENTER);
+        text.setShadowLayer(4, 0, 1, Color.BLACK);
+        label.addView(text, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        cover.addView(label, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+
+        // Right above the video surface: subtitles, controls and suggestions stay on top
+        View surface = findByName(root, "surface_root");
+        int index = surface != null && surface.getParent() == root ? root.indexOfChild(surface) + 1 : Math.min(1, root.getChildCount());
+        root.addView(cover, index, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        mCover = cover;
+        mCoverImage = image;
+        mCoverText = text;
+        loadImage();
+    }
+
+    private void loadImage() {
+        Activity activity = mActivity.get();
+        if (mCoverImage == null || activity == null || activity.isFinishing() || activity.isDestroyed()) {
+            return;
+        }
+        try {
+            if (mImageUrl != null) {
+                Glide.with(activity).load(mImageUrl).into(mCoverImage);
+            } else {
+                mCoverImage.setImageDrawable(null);
+            }
+        } catch (RuntimeException e) {
+            // No cover image: the text is enough
+        }
+    }
+
+    // --- player rows that fit the screen (phones) ---
+
+    @Override
+    public void onGlobalLayout() {
+        if (mRoot == null || mRoot.getWidth() == 0) {
+            return;
+        }
+        if (needsRescan()) {
+            long now = System.currentTimeMillis();
+            if (now - mLastScanMs < RESCAN_MS) {
+                return;
+            }
+            mLastScanMs = now;
+            scanRows();
+        }
+        boolean portrait = mRoot.getHeight() > mRoot.getWidth();
+        for (WeakReference<View> ref : mInfos) {
+            View info = ref.get();
+            float alpha = portrait ? 0f : 1f; // quality + clock: hidden in portrait, the buttons need the room
+            if (info != null && info.getAlpha() != alpha) {
+                info.setAlpha(alpha);
+            }
+        }
+        for (WeakReference<View> ref : mDocks) {
+            View dock = ref.get();
+            if (dock != null) {
+                fitRow(dock);
+            }
+        }
+    }
+
+    private boolean needsRescan() {
+        if (mDocks.isEmpty()) {
+            return true;
+        }
+        for (WeakReference<View> ref : mDocks) {
+            View v = ref.get();
+            if (v == null || !ViewCompat.isAttachedToWindow(v)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void scanRows() {
+        mDocks.clear();
+        mInfos.clear();
+        List<View> found = new ArrayList<>();
+        collectByName(mRoot, "controls_dock", found);
+        collectByName(mRoot, "secondary_controls_dock", found);
+        for (View v : found) {
+            mDocks.add(new WeakReference<>(v));
+        }
+        found.clear();
+        collectByName(mRoot, "additional_info", found);
+        for (View v : found) {
+            mInfos.add(new WeakReference<>(v));
+        }
+    }
+
+    /** One row: the buttons get closer (and, if still too wide, smaller) until they fit next to the text on the right */
+    private void fitRow(View dock) {
+        ViewGroup bar = findControlBar(dock);
+        if (bar == null || !(dock.getParent() instanceof ViewGroup)) {
+            return;
+        }
+        ViewGroup row = (ViewGroup) dock.getParent();
+        int available = row.getWidth() - row.getPaddingLeft() - row.getPaddingRight();
+        for (int i = 0; i < row.getChildCount(); i++) {
+            View sibling = row.getChildAt(i);
+            if (sibling != dock && sibling.getVisibility() == View.VISIBLE && sibling.getAlpha() > 0f) {
+                available -= sibling.getWidth() + dp(row.getContext(), 8);
+            }
+        }
+        int n = bar.getChildCount();
+        if (n < 2 || available <= 0) {
+            return;
+        }
+        int widest = 0;
+        for (int i = 0; i < n; i++) {
+            widest = Math.max(widest, bar.getChildAt(i).getMeasuredWidth());
+        }
+        if (widest == 0) {
+            return;
+        }
+        Integer current = getMargin(bar);
+        if (current == null) {
+            return;
+        }
+        Integer def = mDefaultMargins.get(bar);
+        if (def == null || !current.equals(mAppliedMargins.get(bar))) {
+            def = current; // SmartTube (re)set its own spacing
+            mDefaultMargins.put(bar, def);
+        }
+        int fit = (available - widest) / (n - 1);
+        int floor = Math.max(1, widest * 2 / 3); // closer than this the icons would touch
+        int target = Math.max(Math.min(def, fit), floor);
+        mAppliedMargins.put(bar, target);
+        if (target != current && setMargin(bar, target)) {
+            bar.requestLayout();
+        }
+        int width = (n - 1) * target + widest;
+        float scale = width > available ? available / (float) width : 1f;
+        if (Math.abs(bar.getScaleX() - scale) > 0.01f) {
+            bar.setPivotX(0);
+            bar.setPivotY(bar.getHeight() / 2f);
+            bar.setScaleX(scale);
+            bar.setScaleY(scale);
+        }
+    }
+
+    // --- helpers ---
+
+    private static ViewGroup findControlBar(View view) {
+        if (!(view instanceof ViewGroup)) {
+            return null;
+        }
+        if (view instanceof LinearLayout && "ControlBar".equals(view.getClass().getSimpleName())) {
+            return (ViewGroup) view;
+        }
+        ViewGroup group = (ViewGroup) view;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            ViewGroup bar = findControlBar(group.getChildAt(i));
+            if (bar != null) {
+                return bar;
+            }
+        }
+        return null;
+    }
+
+    private static Integer getMargin(View bar) {
+        try {
+            Field field = findField(bar.getClass(), "mChildMarginFromCenter");
+            field.setAccessible(true);
+            return field.getInt(bar);
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    private static boolean setMargin(View bar, int margin) {
+        try {
+            Method method = bar.getClass().getMethod("setChildMarginFromCenter", int.class);
+            method.setAccessible(true); // public method of a package-private class
+            method.invoke(bar, margin);
+            return true;
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
+    private static Field findField(Class<?> type, String name) throws NoSuchFieldException {
+        for (Class<?> c = type; c != null; c = c.getSuperclass()) {
+            try {
+                return c.getDeclaredField(name);
+            } catch (NoSuchFieldException e) {
+                // keep looking in the parent class
+            }
+        }
+        throw new NoSuchFieldException(name);
+    }
+
+    private View findByName(View view, String name) {
+        List<View> found = new ArrayList<>();
+        collectByName(view, name, found);
+        return found.isEmpty() ? null : found.get(0);
+    }
+
+    private void collectByName(View view, String name, List<View> found) {
+        if (name.equals(idName(view))) {
+            found.add(view);
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                collectByName(group.getChildAt(i), name, found);
+            }
+        }
+    }
+
+    private String idName(View view) {
+        int id = view.getId();
+        if (id == View.NO_ID || (id >>> 24) != 0x7f) { // only the app's own ids
+            return null;
+        }
+        String name = mIdNames.get(id);
+        if (name == null && !mIdNames.containsKey(id)) {
+            try {
+                name = view.getResources().getResourceEntryName(id);
+            } catch (Resources.NotFoundException e) {
+                name = null;
+            }
+            mIdNames.put(id, name);
+        }
+        return name;
+    }
+
+    private static void removeView(View view) {
+        if (view != null && view.getParent() instanceof ViewGroup) {
+            ((ViewGroup) view.getParent()).removeView(view);
+        }
+    }
+
+    private static int dp(Context context, int dp) {
+        DisplayMetrics metrics = context.getResources().getDisplayMetrics();
+        return Math.round(dp * metrics.density);
+    }
+}

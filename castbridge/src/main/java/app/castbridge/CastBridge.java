@@ -232,6 +232,12 @@ public final class CastBridge {
         return s != null && s.isConnected();
     }
 
+    /** Name of the connected device ("" when none) */
+    public String getDeviceName() {
+        CastSession s = currentSession();
+        return s != null && s.getCastDevice() != null ? s.getCastDevice().getFriendlyName() : "";
+    }
+
     /** Opens the picker (or, when connected, the device dialog with "Stop casting") */
     public void showPicker(Activity activity) {
         if (!init()) {

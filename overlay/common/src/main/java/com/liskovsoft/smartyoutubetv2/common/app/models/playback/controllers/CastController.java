@@ -36,6 +36,7 @@ import okhttp3.ResponseBody;
  * and the player's controls driving the TV while casting. The heavy part is in the castbridge module.
  * <p>
  * Registered with one line in PlaybackPresenter; the button is added with two lines in VideoPlayerGlue.
+ * What it adds to the player screen (cover while casting, phone layout) is in {@link CastPlayerUi}.
  */
 public class CastController extends BasePlayerController implements CastBridge.Listener {
     private static final long SYNC_THRESHOLD_MS = 3_000;
@@ -47,9 +48,16 @@ public class CastController extends BasePlayerController implements CastBridge.L
     private boolean mCasting;
     private String mCastVideoId;
     private long mIgnoreSeekUntilMs;
+    private CastPlayerUi mUi;
+    private boolean mControlsShown;
+    private long mRemotePositionMs = -1;
 
     @Override
     public void onInit() {
+        if (mUi == null) {
+            mUi = new CastPlayerUi(getContext(), CastBridge.isAvailable(getContext()),
+                    v -> onCastButton(), v -> { toggleMode(); return true; });
+        }
         if (mBridge != null || !CastBridge.isAvailable(getContext())) {
             return;
         }
@@ -61,15 +69,58 @@ public class CastController extends BasePlayerController implements CastBridge.L
         mBridge.setListener(this);
         mBridge.setFetcher(new OkHttpFetcher());
         mCasting = mBridge.isConnected();
+        if (mCasting) {
+            mUi.setCasting(true, mBridge.getDeviceName(), imageFor(getVideo()));
+        }
+    }
+
+    // --- the player screen (cover while casting; on phones: floating button, rows that fit) ---
+
+    @Override
+    public void onViewCreated() {
+        attachUi();
+    }
+
+    @Override
+    public void onViewResumed() {
+        attachUi();
+    }
+
+    @Override
+    public void onViewDestroyed() {
+        if (mUi != null) {
+            mUi.detach();
+        }
+    }
+
+    @Override
+    public void onControlsShown(boolean shown) {
+        mControlsShown = shown;
+        attachUi();
+        if (mUi != null) {
+            mUi.setControlsShown(shown);
+        }
+        if (shown && mCasting) {
+            syncLocal(mRemotePositionMs); // the progress bar shows where the TV is
+        }
+    }
+
+    private void attachUi() {
+        if (mUi != null) {
+            mUi.attach(getActivity());
+        }
     }
 
     // --- the button ---
 
     @Override
     public void onButtonClicked(int buttonId, int buttonState) {
-        if (buttonId != app.castbridge.R.id.action_cast) {
-            return;
+        if (buttonId == app.castbridge.R.id.action_cast) {
+            onCastButton();
         }
+    }
+
+    private void onCastButton() {
         if (mBridge == null) {
             onInit();
         }
@@ -98,7 +149,13 @@ public class CastController extends BasePlayerController implements CastBridge.L
     /** Long press: switches between one MP4 file and DASH (to test what the TV handles better) */
     @Override
     public void onButtonLongClicked(int buttonId, int buttonState) {
-        if (buttonId != app.castbridge.R.id.action_cast || mBridge == null) {
+        if (buttonId == app.castbridge.R.id.action_cast) {
+            toggleMode();
+        }
+    }
+
+    private void toggleMode() {
+        if (mBridge == null) {
             return;
         }
         boolean toDash = mBridge.getMode() == StreamSession.Mode.MUXED_MP4;
@@ -114,6 +171,8 @@ public class CastController extends BasePlayerController implements CastBridge.L
             return;
         }
         pauseLocal();
+        attachUi();
+        mUi.setCasting(true, mBridge.getDeviceName(), imageFor(item));
         if (!item.videoId.equals(mCastVideoId)) {
             // Next video in SmartTube (playlist, suggestion, autoplay): send it too
             loadSpec(item, 0, spec -> mBridge.cast(spec));
@@ -181,18 +240,24 @@ public class CastController extends BasePlayerController implements CastBridge.L
     @Override
     public void onCastConnected(String deviceName) {
         mCasting = true;
+        mRemotePositionMs = -1;
         pauseLocal();
+        if (mUi != null) {
+            attachUi();
+            mUi.setCasting(true, deviceName, imageFor(getVideo()));
+        }
     }
 
     @Override
     public void onCastDisconnected(long lastPositionMs) {
         mCasting = false;
         mCastVideoId = null;
-        PlaybackView player = getPlayer();
-        if (player != null && lastPositionMs > 0) {
-            mIgnoreSeekUntilMs = System.currentTimeMillis() + IGNORE_SEEK_MS;
-            player.setPositionMs(lastPositionMs);
+        if (mUi != null) {
+            mUi.setCasting(false, null, null);
         }
+        long position = lastPositionMs > 0 ? lastPositionMs : mRemotePositionMs;
+        mRemotePositionMs = -1;
+        syncLocal(position); // the phone goes on from where the TV was
     }
 
     @Override
@@ -204,6 +269,17 @@ public class CastController extends BasePlayerController implements CastBridge.L
 
     @Override
     public void onRemoteProgress(boolean playing, long positionMs, long durationMs) {
+        if (positionMs <= 0) {
+            return;
+        }
+        mRemotePositionMs = positionMs;
+        // Moving the paused local player makes it fetch and draw frames: only while its progress bar is on screen
+        if (mControlsShown) {
+            syncLocal(positionMs);
+        }
+    }
+
+    private void syncLocal(long positionMs) {
         PlaybackView player = getPlayer();
         if (player == null || positionMs <= 0) {
             return;
@@ -280,13 +356,19 @@ public class CastController extends BasePlayerController implements CastBridge.L
         Map<String, String> headers = new HashMap<>();
         headers.put("User-Agent", DefaultHeaders.APP_USER_AGENT); // the same SmartTube's player sends
 
+        return new MediaSpec(video.videoId, selection, video.title, video.getAuthor(), imageFor(video),
+                info.getMediaDurationMs(), Math.max(0, positionMs), headers);
+    }
+
+    private static String imageFor(Video video) {
+        if (video == null) {
+            return null;
+        }
         String image = video.getBackgroundUrl() != null ? video.getBackgroundUrl() : video.cardImageUrl;
-        if (image == null) {
+        if (image == null && video.videoId != null) {
             image = "https://i.ytimg.com/vi/" + video.videoId + "/hqdefault.jpg";
         }
-
-        return new MediaSpec(video.videoId, selection, video.title, video.getAuthor(), image,
-                info.getMediaDurationMs(), Math.max(0, positionMs), headers);
+        return image;
     }
 
     private static StreamCandidate toCandidate(MediaFormat f) {

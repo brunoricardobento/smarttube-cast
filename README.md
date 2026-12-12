@@ -48,6 +48,12 @@ app se instalar **ao lado** do SmartTube oficial em vez de o substituir. Ao nome
 6. **Cast.** Abre o recetor padrão do Chromecast (Default Media Receiver) com o endereço local, o título, o canal e a
    capa. Enquanto transmite, o leitor do SmartTube fica em pausa e passa a ser o comando: reproduzir e pausar, saltar
    no tempo e as teclas de volume. Quando o vídeo acaba na TV, o SmartTube passa ao seguinte e envia-o também.
+7. **Ecrã do leitor.** Enquanto transmite, o vídeo do telemóvel fica tapado pela capa e por "A transmitir para …";
+   o leitor local só acerta a posição com a da TV quando os controlos estão à vista (e ao parar de transmitir).
+   Em telemóveis e tablets (ecrã tátil, não TV), o botão Transmitir aparece também no canto superior direito, e as
+   duas filas de botões encolhem o espaçamento até caberem na largura do ecrã; na vertical, a qualidade e a hora à
+   direita da primeira fila ficam escondidas. Tudo isto está em `CastPlayerUi`, que encontra as vistas do SmartTube
+   pelo nome; se uma versão futura mudar o layout, simplesmente não ajusta. Na TV, o aspeto não muda.
 
 **Toque longo no botão:** alterna entre "um só MP4" (o normal) e "DASH" (as duas faixas separadas, com um manifesto),
 para comparar se alguma TV salta mal no tempo com o MP4.
@@ -107,7 +113,9 @@ ficheiro nosso, não num conflito.
 
 - [x] Compila (GitHub Actions)
 - [ ] Login e recomendações funcionam na app compilada
-- [ ] O botão aparece no leitor, abre a lista de dispositivos e liga ao Chromecast v2
+- [x] O botão aparece no leitor, abre a lista de dispositivos e liga ao Chromecast v2
+- [ ] Telemóvel: botão no canto superior direito; botões cabem na horizontal e na vertical
+- [ ] Durante o cast o vídeo do telemóvel fica tapado pela capa (sem imagens a mudar)
 - [ ] O vídeo começa na TV a partir do ponto onde estava no telemóvel
 - [ ] Pausa, retoma, avança e recua (e um salto grande para o fim)
 - [ ] Volume pelas teclas do telemóvel
