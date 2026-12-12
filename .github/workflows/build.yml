@@ -109,4 +109,4 @@ jobs:
           gh release delete "${{ steps.ref.outputs.tag }}" --yes --cleanup-tag 2>/dev/null || true
           gh release create "${{ steps.ref.outputs.tag }}" build/out/*.apk \
             --title "SmartTube ${{ steps.ref.outputs.ref }} + Transmitir" \
-            --notes "SmartTube ${{ steps.ref.outputs.ref }} (commit $COMMIT) com o botão Transmitir. Para a maioria dos telemóveis: o APK arm64-v8a."
+            --notes "SmartTube ${{ steps.ref.outputs.ref }} (commit $COMMIT) com o botão Transmitir. Para a maioria dos telemóveis: o APK arm64-v8a. Fork não oficial, sem ligação ao SmartTube, ao YouTube nem à Google. / Unofficial fork with a Cast button, not affiliated with SmartTube, YouTube or Google. SmartTube © yuliskov, MIT."

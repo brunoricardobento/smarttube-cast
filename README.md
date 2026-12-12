@@ -1,5 +1,14 @@
 # SmartTube Cast
 
+> **Fork não oficial.** Não tem ligação ao [SmartTube](https://github.com/yuliskov/SmartTube) nem ao seu autor, nem
+> ao YouTube ou à Google. Instala-se ao lado do SmartTube oficial e não o substitui. Problemas desta versão: aqui,
+> não no repositório do SmartTube.
+>
+> *Unofficial fork of [SmartTube](https://github.com/yuliskov/SmartTube) that adds a Cast button: the phone sends
+> the video to a Chromecast (v2 or newer) or an Android TV, H.264 up to 1080p60, with a control panel, subtitles,
+> SponsorBlock and per-device quality. Not affiliated with SmartTube, YouTube or Google. APKs on the Releases page
+> (arm64-v8a for most phones). MIT licensed.*
+
 O SmartTube com um botão **Transmitir**: descarrega o vídeo para uma cache temporária, junta a imagem e o som sem
 descodificar, serve o resultado na rede local e envia-o para um Chromecast (v2 ou mais recente) ou para uma Android TV.
 
@@ -32,9 +41,8 @@ app se instalar **ao lado** do SmartTube oficial em vez de o substituir. Ao nome
 ## Como funciona
 
 1. **Escolher os fluxos.** Da lista de formatos que o SmartTube já recebeu, escolhe a imagem pela qualidade escolhida para
-   qualidade do aparelho ligado (por defeito "Chromecast v2": H.264 até 1080p a 30 fps, ou 720p60 em vídeos a 60 fps, que no YouTube só têm 720p/1080p a 60; também H.264 1080p60 ou
-   AV1 1080p60) e
-   som AAC (de preferência o itag 140, na língua original). Só H.264. Sem par adaptativo, recorre ao ficheiro único de baixa
+   o aparelho ligado (por defeito "Chromecast v2": H.264 até 1080p a 30 fps, ou 720p60 em vídeos a 60 fps, que no
+   YouTube só têm 720p/1080p a 60; também 720p30, 720p60 ou 1080p60) e som AAC (de preferência o itag 140, na língua original). Só H.264. Sem par adaptativo, recorre ao ficheiro único de baixa
    qualidade (itag 18). Formatos SABR não têm endereço direto e ficam de fora.
 2. **Índice.** Descarrega só o início de cada faixa (ftyp + moov + sidx: alguns KB). O `sidx` diz onde começa cada
    fragmento e quanto dura.
@@ -84,17 +92,19 @@ fechar sem escolher fica no recomendado. Mudar durante o cast reenvia o vídeo d
 ## Configurar no GitHub
 
 1. Cria um repositório com estes ficheiros (branch `main`).
-2. **Chave de assinatura** (uma vez; guarda-a bem: sem a mesma chave, as atualizações não se instalam por cima):
+2. **Chave de assinatura** (uma vez; guarda-a bem: sem a mesma chave, as atualizações não se instalam por cima), por
+   exemplo com o `keytool` do Java:
    ```
    keytool -genkeypair -v -keystore smarttube-cast.jks -alias cast -keyalg RSA -keysize 4096 -validity 36500
    ```
+   (um `.p12` PKCS#12 também serve). Guarda-a fora do git: `signing/`, `*.jks`, `*.p12` estão no `.gitignore`.
 3. Em *Settings → Secrets and variables → Actions*, cria:
-   - `SIGNING_KEY`: o `.jks` em base64 (`base64 -w0 smarttube-cast.jks`)
+   - `SIGNING_KEY`: o ficheiro da chave em base64 (`base64 -w0 smarttube-cast.jks`)
    - `KEY_STORE_PASSWORD`, `ALIAS` (`cast`), `KEY_PASSWORD`
 4. *Actions → Build SmartTube Cast → Run workflow*. Depois disso corre sozinho todos os dias e publica cada versão nova
    do SmartTube como *release* `st-<versão>`.
 
-Sem a chave, a tarefa compila uma versão de depuração, que se instala mas não aceita atualizações por cima.
+Sem a chave, a compilação falha de propósito: nunca publica APKs assinados com uma chave partilhada.
 
 ## Quando o patch falhar
 
@@ -129,8 +139,8 @@ ficheiro nosso, não num conflito.
   o primeiro que tenha endereços diretos, descarregando com o User-Agent desse cliente. Se nenhum tiver, avisa e
   transmite os 360p.
 - **Nada acima de 1080p.** Os clientes do YouTube que dão endereços diretos (precisos para o cast) param em 1080p;
-  testado num Chromecast com Google TV numa TV 4K: nunca passou de 1080p60. Por isso a lista só oferece H.264 até
-  1080p60 e AV1 1080p60 (o que funcionou). O caminho VP9/WebM em DASH ficou no código, mas não está na lista.
+  testado num Chromecast com Google TV numa TV 4K: nunca passou de 1080p60. Só o H.264 funcionou (AV1 e VP9 não);
+  por isso a lista só oferece H.264 até 1080p60. O caminho VP9/WebM em DASH ficou no código, mas não está na lista.
 - **Sem notificação do Cast** por agora: com o targetSdk 34 das variantes do SmartTube, a notificação da biblioteca
   Cast 21.3 falharia no Android 14. A 21.4+ resolve, mas precisa de uma `androidx.core` mais recente do que a que o
   SmartTube impõe (1.9).
@@ -161,5 +171,11 @@ e não foram revistas por falantes nativos; correções são só editar o fichei
 - [ ] Parar de transmitir: o telemóvel retoma no ponto onde a TV ia; a pasta da cache fica vazia
 - [ ] O mesmo numa Android TV / Google TV
 - [x] Modo DASH ligado por defeito: sem engasgos no Chromecast
-- [x] Android TV 4K (Chromecast com Google TV, DIGI R2A): 1080p60 H.264 e AV1 funcionam; acima de 1080p o YouTube não dá
+- [x] Android TV 4K (Chromecast com Google TV, DIGI R2A): só H.264 funciona, até 1080p60; acima de 1080p o YouTube não dá
 - [ ] Pergunta da qualidade na primeira ligação a um aparelho novo; cada aparelho lembra-se da sua
+
+## Licença
+
+O código deste repositório (`castbridge/`, `overlay/`, `patches/`, `scripts/`) está sob a licença MIT
+([LICENSE](LICENSE)). Os APKs incluem o SmartTube, © 2020-present yuliskov, também MIT
+([LICENSE-SmartTube](LICENSE-SmartTube)), e as bibliotecas Google Cast / Play services, sob os termos da Google.
