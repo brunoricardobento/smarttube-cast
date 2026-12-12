@@ -58,6 +58,8 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
     private View mCover;
     private ImageView mCoverImage;
     private TextView mCoverText;
+    private TextView mCoverQuality;
+    private String mQuality;
 
     private String mDiag = "ainda não procurou";
     private String mFitDiag = "";
@@ -152,9 +154,16 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
         mCover = null;
         mCoverImage = null;
         mCoverText = null;
+        mCoverQuality = null;
         mDocks.clear();
         mInfos.clear();
         mActivity = new WeakReference<>(null);
+    }
+
+    /** What the TV receives, e.g. "1080p30 H.264 + AAC" (null: unknown yet) */
+    void setQuality(String quality) {
+        mQuality = quality;
+        update();
     }
 
     void setControlsShown(boolean shown) {
@@ -192,6 +201,12 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
             Context context = mRoot.getContext();
             mCoverText.setText(mDeviceName.isEmpty() ? context.getString(app.castbridge.R.string.castbridge_cast)
                     : context.getString(app.castbridge.R.string.castbridge_casting_to, mDeviceName));
+            if (mQuality != null) {
+                mCoverQuality.setText(context.getString(app.castbridge.R.string.castbridge_on_tv, mQuality));
+                mCoverQuality.setVisibility(View.VISIBLE);
+            } else {
+                mCoverQuality.setVisibility(View.GONE);
+            }
             mCover.setVisibility(View.VISIBLE);
         } else if (mCover != null) {
             mCover.setVisibility(View.GONE);
@@ -204,7 +219,7 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
         ImageView button = new ImageView(activity);
         button.setImageResource(app.castbridge.R.drawable.action_cast);
         button.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-        int pad = dp(activity, 10);
+        int pad = dp(activity, 14);
         button.setPadding(pad, pad, pad, pad);
         TypedValue ripple = new TypedValue();
         if (activity.getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, ripple, true)) {
@@ -214,10 +229,10 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
         button.setOnClickListener(mOnCastClick);
         button.setOnLongClickListener(mOnCastLongClick);
         button.setFocusable(false); // d-pad focus stays in SmartTube's rows
-        int size = dp(activity, 48);
+        int size = dp(activity, 88); // a generous touch target: icon of 60dp
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(size, size, Gravity.TOP | Gravity.END);
-        lp.topMargin = dp(activity, 8);
-        lp.rightMargin = dp(activity, 8);
+        lp.topMargin = dp(activity, 6);
+        lp.rightMargin = dp(activity, 6);
         root.addView(button, lp); // last child: above the controls
         mFloatingButton = button;
     }
@@ -247,6 +262,12 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
         text.setGravity(Gravity.CENTER);
         text.setShadowLayer(4, 0, 1, Color.BLACK);
         label.addView(text, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        TextView quality = new TextView(context);
+        quality.setTextColor(0xFFDDDDDD);
+        quality.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        quality.setGravity(Gravity.CENTER);
+        quality.setShadowLayer(4, 0, 1, Color.BLACK);
+        label.addView(quality, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         cover.addView(label, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
 
@@ -258,6 +279,7 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
         mCover = cover;
         mCoverImage = image;
         mCoverText = text;
+        mCoverQuality = quality;
         loadImage();
     }
 
@@ -309,7 +331,7 @@ final class CastPlayerUi implements ViewTreeObserver.OnGlobalLayoutListener {
     }
 
     private boolean needsRescan() {
-        if (mDocks.isEmpty()) {
+        if (mDocks.size() < 2) { // the second row of buttons may be created after the first
             return true;
         }
         for (WeakReference<View> ref : mDocks) {

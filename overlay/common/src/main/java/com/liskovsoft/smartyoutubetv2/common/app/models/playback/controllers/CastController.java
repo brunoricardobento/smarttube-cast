@@ -43,7 +43,7 @@ public class CastController extends BasePlayerController implements CastBridge.L
     private static final long IGNORE_SEEK_MS = 2_000;
     private static final double VOLUME_STEP = 0.05;
     /** Temporary on-screen diagnostic of the phone layout (CastPlayerUi): remove once it works */
-    private static final boolean DIAGNOSTIC = true;
+    private static final boolean DIAGNOSTIC = false;
 
     private CastBridge mBridge;
     private Disposable mFormatAction;
@@ -53,6 +53,7 @@ public class CastController extends BasePlayerController implements CastBridge.L
     private CastPlayerUi mUi;
     private boolean mControlsShown;
     private long mRemotePositionMs = -1;
+    private String mSpecQuality;
 
     @Override
     public void onInit() {
@@ -200,6 +201,7 @@ public class CastController extends BasePlayerController implements CastBridge.L
         attachUi();
         mUi.setCasting(true, mBridge.getDeviceName(), imageFor(item));
         if (!item.videoId.equals(mCastVideoId)) {
+            mUi.setQuality(null); // until the new streams are picked
             // Next video in SmartTube (playlist, suggestion, autoplay): send it too
             loadSpec(item, 0, spec -> mBridge.cast(spec));
         }
@@ -340,6 +342,9 @@ public class CastController extends BasePlayerController implements CastBridge.L
                     MediaSpec spec = buildSpec(video, info, positionMs);
                     if (spec != null) {
                         mCastVideoId = videoId;
+                        if (mUi != null) {
+                            mUi.setQuality(mSpecQuality);
+                        }
                         callback.onSpec(spec);
                     }
                 }, error -> onCastError(error.getMessage() != null ? error.getMessage() : error.toString()));
@@ -378,12 +383,30 @@ public class CastController extends BasePlayerController implements CastBridge.L
             message(app.castbridge.R.string.castbridge_no_stream);
             return null;
         }
+        mSpecQuality = qualityOf(selection);
 
         Map<String, String> headers = new HashMap<>();
         headers.put("User-Agent", DefaultHeaders.APP_USER_AGENT); // the same SmartTube's player sends
 
         return new MediaSpec(video.videoId, selection, video.title, video.getAuthor(), imageFor(video),
                 info.getMediaDurationMs(), Math.max(0, positionMs), headers);
+    }
+
+    /** What the TV gets, for the cover: "1080p30 H.264 + AAC" */
+    private String qualityOf(StreamPicker.Selection selection) {
+        String quality;
+        if (selection.video != null) {
+            quality = selection.video.height + "p" + (selection.video.fps > 0 ? selection.video.fps : "") + " H.264"
+                    + (selection.audio != null ? " + AAC" : "");
+        } else if (selection.progressive != null) {
+            quality = selection.progressive.height + "p MP4";
+        } else {
+            return null;
+        }
+        if (mBridge != null && mBridge.getMode() == StreamSession.Mode.DASH && selection.video != null) {
+            quality += " (DASH)";
+        }
+        return quality;
     }
 
     private static String imageFor(Video video) {

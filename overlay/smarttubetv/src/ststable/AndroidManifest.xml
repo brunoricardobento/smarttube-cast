@@ -5,4 +5,12 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-sdk tools:overrideLibrary="com.google.android.gms.cast.framework,com.google.android.gms.cast,com.google.android.gms.base,com.google.android.gms.basement,com.google.android.gms.tasks,com.google.android.datatransport,com.google.android.datatransport.backend.cct,com.google.android.datatransport.runtime,com.google.firebase.encoders.json,androidx.mediarouter" />
+
+    <application>
+        <!-- smarttube-cast: on phones, system bars visible by default (once; see CastStartupProvider) -->
+        <provider
+            android:name="com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.CastStartupProvider"
+            android:authorities="${applicationId}.caststartup"
+            android:exported="false" />
+    </application>
 </manifest>

@@ -10,5 +10,6 @@
     <string name="castbridge_mode_mp4">Cast mode: single MP4 file</string>
     <string name="castbridge_mode_dash">Cast mode: DASH (separate video and audio)</string>
     <string name="castbridge_stop">Stop casting</string>
+    <string name="castbridge_on_tv">On the TV: %1$s</string>
     <string name="castbridge_casting_to">Casting to %1$s</string>
 </resources>

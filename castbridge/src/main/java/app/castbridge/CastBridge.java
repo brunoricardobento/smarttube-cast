@@ -1,5 +1,6 @@
 package app.castbridge;
 
+import android.content.pm.PackageManager;
 import android.app.Activity;
 import android.content.Context;
 import android.net.Uri;
@@ -256,11 +257,25 @@ public final class CastBridge {
             }
             return;
         }
+        askNotificationPermission(activity);
         if (isConnected()) {
             cast(spec);
         } else {
             mPending = spec;
             RoutePicker.show(activity, mCastContext);
+        }
+    }
+
+    private boolean mAskedNotifications;
+
+    /** Android 13+: the "Casting to ..." notification (and its way back to the video) needs the user's OK, asked once */
+    private void askNotificationPermission(Activity activity) {
+        if (mAskedNotifications || Build.VERSION.SDK_INT < 33) {
+            return;
+        }
+        mAskedNotifications = true;
+        if (activity.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            activity.requestPermissions(new String[] {android.Manifest.permission.POST_NOTIFICATIONS}, 0xCA57);
         }
     }
 
@@ -280,6 +295,7 @@ public final class CastBridge {
         closeStream();
         mCurrentSpec = spec;
         mFinishedReported = false;
+        CastKeepAliveService.showVideo(mContext, getDeviceName(), spec.id, spec.title); // tap: back to this video
         final int generation = ++mGeneration;
         final StreamSession.Mode mode = mMode;
         final Fetcher fetcher = mFetcher;

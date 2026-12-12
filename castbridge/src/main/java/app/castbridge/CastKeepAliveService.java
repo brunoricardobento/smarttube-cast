@@ -9,6 +9,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.os.Build;
+import android.net.Uri;
 import android.os.IBinder;
 import android.os.PowerManager;
 
@@ -21,6 +22,12 @@ public class CastKeepAliveService extends Service {
     private static final String CHANNEL_ID = "castbridge";
     private static final int NOTIFICATION_ID = 0xCA57;
     private static final String EXTRA_DEVICE = "device";
+    private static final String EXTRA_VIDEO_ID = "video_id";
+    private static final String EXTRA_TITLE = "title";
+    private static volatile CastKeepAliveService sRunning;
+    private String mDevice;
+    private String mVideoId;
+    private String mTitle;
     private static final String ACTION_STOP_CASTING = "app.castbridge.STOP_CASTING";
 
     private PowerManager.WakeLock mWakeLock;
@@ -38,6 +45,38 @@ public class CastKeepAliveService extends Service {
         }
     }
 
+    /** The video now on the TV: the notification shows its title, and a tap opens it in the app */
+    static void showVideo(Context context, String deviceName, String videoId, String title) {
+        CastKeepAliveService running = sRunning;
+        if (running != null) {
+            running.refresh(deviceName, videoId, title); // no new start: may be called from the background
+            return;
+        }
+        Intent intent = new Intent(context, CastKeepAliveService.class).putExtra(EXTRA_DEVICE, deviceName)
+                .putExtra(EXTRA_VIDEO_ID, videoId).putExtra(EXTRA_TITLE, title);
+        try {
+            if (Build.VERSION.SDK_INT >= 26) {
+                context.startForegroundService(intent);
+            } else {
+                context.startService(intent);
+            }
+        } catch (RuntimeException e) {
+            // not allowed from the background
+        }
+    }
+
+    private void refresh(String deviceName, String videoId, String title) {
+        if (deviceName != null && !deviceName.isEmpty()) {
+            mDevice = deviceName;
+        }
+        mVideoId = videoId;
+        mTitle = title;
+        NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        if (manager != null) {
+            manager.notify(NOTIFICATION_ID, buildNotification(mDevice));
+        }
+    }
+
     static void stop(Context context) {
         try {
             context.stopService(new Intent(context, CastKeepAliveService.class));
@@ -52,8 +91,18 @@ public class CastKeepAliveService extends Service {
             CastBridge.get(this).stopCasting(); // the session end stops this service
             return START_NOT_STICKY;
         }
-        String device = intent != null ? intent.getStringExtra(EXTRA_DEVICE) : null;
-        Notification notification = buildNotification(device);
+        if (intent != null) {
+            String device = intent.getStringExtra(EXTRA_DEVICE);
+            if (device != null && !device.isEmpty()) {
+                mDevice = device;
+            }
+            if (intent.hasExtra(EXTRA_VIDEO_ID)) {
+                mVideoId = intent.getStringExtra(EXTRA_VIDEO_ID);
+                mTitle = intent.getStringExtra(EXTRA_TITLE);
+            }
+        }
+        sRunning = this;
+        Notification notification = buildNotification(mDevice);
         if (Build.VERSION.SDK_INT >= 29) {
             startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
         } else {
@@ -65,6 +114,7 @@ public class CastKeepAliveService extends Service {
 
     @Override
     public void onDestroy() {
+        sRunning = null;
         releaseWakeLock();
         super.onDestroy();
     }
@@ -84,7 +134,18 @@ public class CastKeepAliveService extends Service {
         }
 
         int immutable = Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0;
-        Intent open = getPackageManager().getLaunchIntentForPackage(getPackageName());
+        Intent open = null;
+        if (mVideoId != null) {
+            // The app opens YouTube links itself: this brings back the player of the video being cast
+            open = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/watch?v=" + mVideoId))
+                    .setPackage(getPackageName()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            if (getPackageManager().resolveActivity(open, 0) == null) {
+                open = null;
+            }
+        }
+        if (open == null) {
+            open = getPackageManager().getLaunchIntentForPackage(getPackageName());
+        }
         if (open == null) {
             open = getPackageManager().getLeanbackLaunchIntentForPackage(getPackageName());
         }
@@ -101,6 +162,7 @@ public class CastKeepAliveService extends Service {
                 : new Notification.Builder(this);
         builder.setSmallIcon(R.drawable.action_cast)
                 .setContentTitle(title)
+                .setContentText(mTitle)
                 .setOngoing(true)
                 .setShowWhen(false);
         if (Build.VERSION.SDK_INT >= 20) {

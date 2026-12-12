@@ -10,5 +10,6 @@
     <string name="castbridge_mode_mp4">Modo de transmissão: um só ficheiro MP4</string>
     <string name="castbridge_mode_dash">Modo de transmissão: DASH (imagem e som separados)</string>
     <string name="castbridge_stop">Parar de transmitir</string>
+    <string name="castbridge_on_tv">Na TV: %1$s</string>
     <string name="castbridge_casting_to">A transmitir para %1$s</string>
 </resources>

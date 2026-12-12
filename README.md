@@ -54,6 +54,16 @@ app se instalar **ao lado** do SmartTube oficial em vez de o substituir. Ao nome
    duas filas de botões encolhem o espaçamento até caberem na largura do ecrã; na vertical, a qualidade e a hora à
    direita da primeira fila ficam escondidas. Tudo isto está em `CastPlayerUi`, que encontra as vistas do SmartTube
    pelo nome; se uma versão futura mudar o layout, simplesmente não ajusta. Na TV, o aspeto não muda.
+8. **Segundo plano.** Enquanto há sessão Cast, um serviço com a notificação "A transmitir para …" mantém a app a
+   servir o vídeo com o ecrã desligado ou noutra app (`CastKeepAliveService`, com bloqueio parcial do CPU). A
+   notificação mostra o título, tem "Parar de transmitir" e, ao tocar, reabre o leitor nesse vídeo (abre o link do
+   YouTube na própria app). A capa do leitor mostra também o que a TV recebe (ex.: "Na TV: 1080p30 H.264 + AAC").
+9. **Barras do sistema.** No primeiro arranque num telemóvel ou tablet, `CastStartupProvider` desliga uma vez o
+   "Modo de ecrã completo (sem barras do sistema)" do SmartTube, para a barra do Android ficar visível. Quem o voltar
+   a ligar nas definições fica com ele ligado. Na TV não mexe.
+
+As versões de teste (sem chave própria nos segredos) são assinadas com `scripts/debug.keystore`, uma chave de
+depuração fixa e pública: cada APK novo instala por cima do anterior, sem perder login nem definições.
 
 **Toque longo no botão:** alterna entre "um só MP4" (o normal) e "DASH" (as duas faixas separadas, com um manifesto),
 para comparar se alguma TV salta mal no tempo com o MP4.
@@ -108,13 +118,6 @@ ficheiro nosso, não num conflito.
   AVTransport). É o próximo passo: um `MediaRouteProvider` para as TVs DLNA aparecerem na mesma lista.
 - O SmartTube passa a usar `androidx.media` 1.6.0 (pedida pela biblioteca Cast) em vez de 1.2.0: confirmar que o
   leitor normal continua bem.
-
-## Por fazer
-
-- **Barras do sistema visíveis por defeito no telemóvel:** em telemóveis e tablets, a opção do SmartTube "Modo de
-  ecrã completo (sem barras do sistema)" (*Definições → Interface de utilizador*) deve vir desligada, para a barra do
-  Android (voltar, início, recentes) ficar sempre visível. Fazer no nosso módulo, sem tocar no código oficial nem
-  acrescentar linhas ao patch; na TV fica como está.
 
 ## Testar
 
