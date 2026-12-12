@@ -9,6 +9,8 @@
 > SponsorBlock and per-device quality. Not affiliated with SmartTube, YouTube or Google. APKs on the Releases page
 > (arm64-v8a for most phones). MIT licensed.*
 
+[![Apoiar no Ko-fi / Support on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/brunoricardobento)
+
 O SmartTube com um botão **Transmitir**: descarrega o vídeo para uma cache temporária, junta a imagem e o som sem
 descodificar, serve o resultado na rede local e envia-o para um Chromecast (v2 ou mais recente) ou para uma Android TV.
 
