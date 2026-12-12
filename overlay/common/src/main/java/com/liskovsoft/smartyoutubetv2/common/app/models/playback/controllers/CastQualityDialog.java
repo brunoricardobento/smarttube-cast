@@ -25,11 +25,13 @@ final class CastQualityDialog {
     private static final int HIGHLIGHT = 0xFF4FC3F7;
 
     /** What can be made into a favourite: resolution, frame rate, codec */
+    /**
+     * Only what was seen working on real devices. The clients that give plain addresses (needed to cast) stop at
+     * 1080p, so 1440p/2160p never reached a TV; VP9 (WebM) was never seen working. Re-add here if that changes.
+     */
     private static final Object[][] OPTIONS = {
-            {Codec.VP9, 2160, 60}, {Codec.VP9, 2160, 30}, {Codec.VP9, 1440, 60}, {Codec.VP9, 1440, 30},
-            {Codec.VP9, 1080, 60}, {Codec.AV1, 2160, 60}, {Codec.AV1, 1440, 60}, {Codec.AV1, 1080, 60},
             {Codec.H264, 1080, 60}, {Codec.H264, 1080, 30}, {Codec.H264, 720, 60}, {Codec.H264, 720, 30},
-            {Codec.H264, 480, 30},
+            {Codec.AV1, 1080, 60},
     };
 
     private final Activity mActivity;

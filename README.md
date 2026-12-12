@@ -32,8 +32,8 @@ app se instalar **ao lado** do SmartTube oficial em vez de o substituir. Ao nome
 ## Como funciona
 
 1. **Escolher os fluxos.** Da lista de formatos que o SmartTube já recebeu, escolhe a imagem pelo favorito de
-   qualidade do aparelho ligado (por defeito "Chromecast v2": H.264 até 1080p a 30 fps, ou 720p60 em vídeos a 60 fps, que no YouTube só têm 720p/1080p a 60; também VP9 ou
-   AV1 até 4K) e
+   qualidade do aparelho ligado (por defeito "Chromecast v2": H.264 até 1080p a 30 fps, ou 720p60 em vídeos a 60 fps, que no YouTube só têm 720p/1080p a 60; também H.264 1080p60 ou
+   AV1 1080p60) e
    som AAC (de preferência o itag 140, na língua original). Se o vídeo não tiver o codec do favorito, usa H.264. Sem par adaptativo, recorre ao ficheiro único de baixa
    qualidade (itag 18). Formatos SABR não têm endereço direto e ficam de fora.
 2. **Índice.** Descarrega só o início de cada faixa (ftyp + moov + sidx: alguns KB). O `sidx` diz onde começa cada
@@ -127,8 +127,9 @@ ficheiro nosso, não num conflito.
   outros clientes que o próprio SmartTube usa (Samsung TV, Android VR, TV antigo, iOS, Safari, web móvel) e fica com
   o primeiro que tenha endereços diretos, descarregando com o User-Agent desse cliente. Se nenhum tiver, avisa e
   transmite os 360p.
-- **4K / VP9 / AV1** dependem da TV: um Chromecast v2 só faz H.264 até 1080p30. Se a TV não aguentar o favorito, o
-  vídeo não arranca: escolhe outro na lista. VP9 HDR só é usado se não houver o mesmo em SDR.
+- **Nada acima de 1080p.** Os clientes do YouTube que dão endereços diretos (precisos para o cast) param em 1080p;
+  testado num Chromecast com Google TV numa TV 4K: nunca passou de 1080p60. Por isso a lista só oferece H.264 até
+  1080p60 e AV1 1080p60 (o que funcionou). O caminho VP9/WebM em DASH ficou no código, mas não está na lista.
 - **Sem notificação do Cast** por agora: com o targetSdk 34 das variantes do SmartTube, a notificação da biblioteca
   Cast 21.3 falharia no Android 14. A 21.4+ resolve, mas precisa de uma `androidx.core` mais recente do que a que o
   SmartTube impõe (1.9).
@@ -152,5 +153,5 @@ ficheiro nosso, não num conflito.
 - [ ] Parar de transmitir: o telemóvel retoma no ponto onde a TV ia; a pasta da cache fica vazia
 - [ ] O mesmo numa Android TV / Google TV
 - [ ] Modo DASH (toque longo → interruptor) nos dois aparelhos
-- [ ] Favorito 2160p VP9 numa Android TV 4K: arranca, salta no tempo, capa diz "2160p… VP9 + AAC (DASH)"
+- [x] Android TV 4K (Chromecast com Google TV, DIGI R2A): 1080p60 H.264 e AV1 funcionam; acima de 1080p o YouTube não dá
 - [ ] Favoritos: criar, mudar o nome, apagar; cada aparelho lembra-se do seu
