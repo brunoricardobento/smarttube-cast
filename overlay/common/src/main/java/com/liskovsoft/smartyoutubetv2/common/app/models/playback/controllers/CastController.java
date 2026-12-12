@@ -365,10 +365,6 @@ public class CastController extends BasePlayerController implements CastBridge.L
     private List<com.liskovsoft.mediaserviceinterfaces.data.SponsorSegment> mSponsorSegments;
     private Disposable mSegmentsAction;
 
-    private com.liskovsoft.smartyoutubetv2.common.prefs.SponsorBlockData getSponsorBlockData() {
-        return com.liskovsoft.smartyoutubetv2.common.prefs.SponsorBlockData.instance(getContext());
-    }
-
     private boolean isSponsorBlockOn(Video video) {
         com.liskovsoft.smartyoutubetv2.common.prefs.SponsorBlockData data = getSponsorBlockData();
         return data.isSponsorBlockEnabled() && video != null && !video.isLive
