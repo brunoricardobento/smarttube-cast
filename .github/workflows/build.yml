@@ -71,7 +71,7 @@ jobs:
             echo "$SIGNING_KEY" | base64 --decode > "$RUNNER_TEMP/key.jks"
             echo "KEYSTORE_FILE=$RUNNER_TEMP/key.jks" >> "$GITHUB_ENV"
           else
-            echo "::warning::No SIGNING_KEY secret: building a debug APK (installable, but each build has a different key, so updates will not install over it)."
+            echo "::warning::No SIGNING_KEY secret: building a debug APK signed with the fixed test key in scripts/debug.keystore, so updates install over each other."
             echo "BUILD_TYPE=debug" >> "$GITHUB_ENV"
           fi
 
