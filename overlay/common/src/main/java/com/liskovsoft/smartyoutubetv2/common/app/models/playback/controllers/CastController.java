@@ -346,6 +346,8 @@ public class CastController extends BasePlayerController implements CastBridge.L
         final String videoId = video.videoId;
         // Already in SmartTube's cache when the video is playing: no new request
         mFormatAction = getMediaItemService().getFormatInfoObserve(videoId)
+                // SmartTube may hand the result over on the main thread: the other clients are asked in the background
+                .observeOn(Schedulers.io())
                 // SABR-only (no plain addresses)? Ask SmartTube's other clients for the same video
                 .map(info -> CastFormatFallback.withPlainStreams(videoId, info))
                 .subscribeOn(Schedulers.io())
