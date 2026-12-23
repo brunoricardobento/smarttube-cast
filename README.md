@@ -108,6 +108,9 @@ app installs **next to** the official SmartTube instead of replacing it. It adds
     - **Never stuck:** every request to the TV has a time limit (3 s to connect, 5 s to answer) and runs off the main
       thread; a newer video or a stop drops what an older one still had queued, and Stop is the last thing sent.
       A TV that stops answering for 20 s ends the session.
+    - **Diagnostic** (••• on the panel, or the quality list; DLNA only): what the phone asked the TV, the states it went
+      through and every request it made to the phone's server, for the last videos, with a Copy button. The quality list
+      also has "360p MP4 (TEST)", which sends YouTube's own single file, to tell whether a TV refuses the joined MP4.
 
 **Stopping.** While a device is connecting, or a video is still being prepared, the Cast button opens the device
 dialog with "Stop casting", for Chromecasts and DLNA TVs. Casting ended on the TV itself is reported as such.

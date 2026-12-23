@@ -321,6 +321,13 @@ public class CastController extends BasePlayerController implements CastBridge.L
         moreButton(dialog, com.liskovsoft.smartyoutubetv2.common.R.string.action_playback_queue, com.liskovsoft.smartyoutubetv2.common.R.id.action_playback_queue);
         moreButton(dialog, com.liskovsoft.smartyoutubetv2.common.R.string.share_link, com.liskovsoft.smartyoutubetv2.common.R.id.action_share);
         moreButton(dialog, com.liskovsoft.smartyoutubetv2.common.R.string.action_search, com.liskovsoft.smartyoutubetv2.common.R.id.action_search);
+        if (mBridge.isDlna() && mBridge.getDlnaReport() != null) {
+            Activity activity = getActivity();
+            dialog.appendSingleButton(UiOptionItem.from(c.getString(app.castbridge.R.string.castbridge_report) + " (DLNA)", option -> {
+                dialog.closeDialog();
+                CastQualityDialog.showDlnaReport(activity, mBridge);
+            }));
+        }
         dialog.showDialog(c.getString(app.castbridge.R.string.castbridge_more));
     }
 

@@ -38,6 +38,7 @@ public final class LocalHttpServer {
     private ExecutorService mPool;
     private Thread mAcceptThread;
     private volatile boolean mRunning;
+    private volatile HttpLog mLog;
 
     public synchronized void start() throws IOException {
         if (mRunning) {
@@ -93,6 +94,11 @@ public final class LocalHttpServer {
     public int getPort() {
         ServerSocket s = mServerSocket;
         return s != null ? s.getLocalPort() : -1;
+    }
+
+    /** Notes every request from now on; null: none */
+    public void setLog(HttpLog log) {
+        mLog = log;
     }
 
     /** path must start with "/" */
@@ -176,8 +182,14 @@ public final class LocalHttpServer {
             return false;
         }
 
+        HttpLog log = mLog;
+        HttpLog.Line line = log != null ? log.request(describe(request)) : null;
+
         MediaResource resource = mRoutes.get(request.path);
         if (resource == null) {
+            if (line != null) {
+                line.result("404");
+            }
             writeHead(out, "404 Not Found", "text/plain", 0, null, keepAlive, null);
             return keepAlive;
         }
@@ -211,6 +223,9 @@ public final class LocalHttpServer {
                 // serve everything
             }
             if (partial && (start >= length || start > end)) {
+                if (line != null) {
+                    line.result("416, the file has " + length);
+                }
                 writeHead(out, "416 Range Not Satisfiable", null, 0, "bytes */" + length, keepAlive, null);
                 return keepAlive;
             }
@@ -220,21 +235,64 @@ public final class LocalHttpServer {
         writeHead(out, partial ? "206 Partial Content" : "200 OK", resource.contentType(), count,
                 partial ? "bytes " + start + "-" + end + "/" + length : null, keepAlive, resource);
 
+        String answer = (partial ? "206 " : "200 ") + resource.contentType() + ", ";
         if ("HEAD".equals(request.method)) {
+            if (line != null) {
+                line.result(answer + count + " bytes");
+            }
             return keepAlive;
         }
 
         byte[] buf = new byte[CHUNK];
         long pos = start;
-        while (pos <= end) {
-            int n = resource.read(pos, buf, 0, (int) Math.min(buf.length, end - pos + 1));
-            if (n < 0) {
-                throw new IOException("Resource ended early at " + pos);
+        long startNs = System.nanoTime();
+        String how = "stopped: ";
+        try {
+            while (pos <= end) {
+                if (line != null) {
+                    line.result(answer + sent(pos - start, count, startNs) + ", waiting for the video at " + pos);
+                }
+                int n = resource.read(pos, buf, 0, (int) Math.min(buf.length, end - pos + 1));
+                if (n < 0) {
+                    throw new IOException("Resource ended early at " + pos);
+                }
+                if (line != null) {
+                    line.result(answer + sent(pos - start, count, startNs) + ", sending");
+                }
+                out.write(buf, 0, n);
+                pos += n;
             }
-            out.write(buf, 0, n);
-            pos += n;
+            how = "complete: ";
+        } catch (SocketException e) {
+            how = "closed by the TV: ";
+            throw e;
+        } catch (IOException e) {
+            how = "failed (" + e.getMessage() + "): ";
+            throw e;
+        } finally {
+            if (line != null) {
+                line.result(answer + how + sent(pos - start, count, startNs));
+            }
         }
         return keepAlive;
+    }
+
+    private static String sent(long bytes, long count, long startNs) {
+        return bytes + " of " + count + " bytes in " + (System.nanoTime() - startNs) / 1_000_000 + " ms";
+    }
+
+    /** "GET video.mp4 range=bytes=0- agent=..." for the log: without the address or the token */
+    private static String describe(Request request) {
+        StringBuilder sb = new StringBuilder(request.method).append(' ')
+                .append(request.path.substring(request.path.lastIndexOf('/') + 1));
+        for (String name : new String[] {"range", "user-agent", "transfermode.dlna.org", "getcontentfeatures.dlna.org",
+                "timeseekrange.dlna.org", "getcaptioninfo.sec", "getmediainfo.sec"}) {
+            String value = request.headers.get(name);
+            if (value != null) {
+                sb.append(' ').append(name).append('=').append(value);
+            }
+        }
+        return sb.toString();
     }
 
     private static void writeHead(OutputStream out, String status, String contentType, long contentLength,

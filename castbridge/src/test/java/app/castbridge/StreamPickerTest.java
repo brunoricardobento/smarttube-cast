@@ -29,6 +29,15 @@ public class StreamPickerTest {
         return c;
     }
 
+    @Test
+    public void singleFileIgnoresTheAdaptivePair() {
+        StreamCandidate single = video("18", "video/mp4; codecs=\"avc1.42001E, mp4a.40.2\"", 360, 30, 500_000);
+        StreamPicker.Selection s = StreamPicker.pickSingle(java.util.Collections.singletonList(single));
+        assertEquals(false, s.isAdaptive());
+        assertEquals("360p MP4", s.label());
+        assertEquals(true, StreamPicker.pickSingle(null).isEmpty());
+    }
+
     private static StreamCandidate aac() {
         StreamCandidate c = video("140", "audio/mp4; codecs=\"mp4a.40.2\"", 0, 0, 128_000);
         c.width = 0;

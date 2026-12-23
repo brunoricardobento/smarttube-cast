@@ -97,6 +97,11 @@ public final class StreamPicker {
         return new Selection(video, audio, single);
     }
 
+    /** Only the single file, as YouTube gives it (360p): nothing is joined */
+    public static Selection pickSingle(List<StreamCandidate> progressive) {
+        return pick(null, progressive, QualityPreset.builtIn());
+    }
+
     private static StreamCandidate bestVideo(List<StreamCandidate> adaptive, QualityPreset.Codec codec, int maxHeight, int maxFps) {
         StreamCandidate best = null;
         if (adaptive == null) {

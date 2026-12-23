@@ -54,6 +54,7 @@ final class CastQualityDialog {
     private void showMain(Runnable onChanged) {
         String device = device();
         QualityPreset current = mBridge.getQualityPrefs().forDevice(device);
+        boolean single = mBridge.isDlna() && mBridge.isDlnaSingleFile();
 
         mDialog.appendSingleSwitch(UiOptionItem.from(str(R.string.castbridge_dash_mode), option -> {
             mBridge.setMode(option.isSelected() ? StreamSession.Mode.DASH : StreamSession.Mode.MUXED_MP4);
@@ -64,12 +65,30 @@ final class CastQualityDialog {
         mDialog.appendSingleButton(UiOptionItem.from(separator(str(R.string.castbridge_resolution)), option -> { }));
 
         for (QualityPreset p : mBridge.getQualityPrefs().list()) {
-            mDialog.appendSingleButton(UiOptionItem.from(title(p, p.id.equals(current.id)), option -> {
+            mDialog.appendSingleButton(UiOptionItem.from(title(p, !single && p.id.equals(current.id)), option -> {
                 mDialog.closeDialog();
-                if (!p.id.equals(mBridge.getQualityPrefs().forDevice(device).id)) {
+                if (single || !p.id.equals(mBridge.getQualityPrefs().forDevice(device).id)) {
+                    mBridge.setDlnaSingleFile(false);
                     mBridge.getQualityPrefs().setForDevice(device, p.id);
                     onChanged.run();
                 }
+            }));
+        }
+
+        if (mBridge.isDlna()) {
+            // Test: YouTube's own file, to tell whether a TV refuses the joined MP4
+            mDialog.appendSingleButton(UiOptionItem.from((single ? "✓ " : "") + "360p MP4 (TEST)", option -> {
+                mDialog.closeDialog();
+                if (!single) {
+                    mBridge.setDlnaSingleFile(true);
+                    onChanged.run();
+                }
+            }));
+        }
+        if (mBridge.getDlnaReport() != null && (mBridge.isDlna() || !mBridge.isConnected())) {
+            mDialog.appendSingleButton(UiOptionItem.from(str(R.string.castbridge_report) + " (DLNA)", option -> {
+                mDialog.closeDialog();
+                showDlnaReport(mActivity, mBridge);
             }));
         }
 
@@ -112,10 +131,23 @@ final class CastQualityDialog {
     /** What YouTube gave each client for the last video (to see why there is no HD) */
     static void showReport(Activity activity, String headline) {
         String report = CastFormatFallback.sLastReport;
-        if (activity == null || activity.isFinishing() || report == null) {
+        if (report != null) {
+            showText(activity, (headline != null ? headline + "\n\n" : "") + report);
+        }
+    }
+
+    /** What the phone and the DLNA TV said to each other */
+    static void showDlnaReport(Activity activity, CastBridge bridge) {
+        String report = bridge.getDlnaReport();
+        if (report != null) {
+            showText(activity, report);
+        }
+    }
+
+    private static void showText(Activity activity, String text) {
+        if (activity == null || activity.isFinishing()) {
             return;
         }
-        String text = (headline != null ? headline + "\n\n" : "") + report;
         new android.app.AlertDialog.Builder(activity)
                 .setTitle(R.string.castbridge_report)
                 .setMessage(text)

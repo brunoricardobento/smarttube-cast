@@ -41,8 +41,10 @@ import app.castbridge.cast.RoutePicker;
 import app.castbridge.dlna.AddTvDialog;
 import app.castbridge.dlna.DlnaDevice;
 import app.castbridge.dlna.DlnaHttp;
+import app.castbridge.dlna.DlnaLog;
 import app.castbridge.dlna.DlnaRenderer;
 import app.castbridge.dlna.DlnaRouteProvider;
+import app.castbridge.dlna.LoggedHttp;
 import app.castbridge.net.Fetcher;
 import app.castbridge.net.HttpUrlFetcher;
 import app.castbridge.net.NetUtils;
@@ -118,6 +120,9 @@ public final class CastBridge {
         t.setDaemon(true);
         return t;
     });
+    private final DlnaLog mDlnaLog = new DlnaLog();
+    /** Test choice: YouTube's single 360p file, untouched, to a DLNA TV. Not remembered after the app closes. */
+    private boolean mDlnaSingleFile;
     private DlnaRouteProvider mDlnaProvider;
     /** The DLNA TV in use, or null */
     private DlnaRenderer mDlna;
@@ -582,7 +587,7 @@ public final class CastBridge {
         }
 
         // The streams for this device's quality favourite (H.264 1080p30 for a Chromecast v2 by default)
-        final MediaSpec picked = spec.pickedFor(currentPreset());
+        final MediaSpec picked = dlna && mDlnaSingleFile ? spec.pickedSingleFile() : spec.pickedFor(currentPreset());
         if (picked.streams.isEmpty()) {
             error(mContext.getString(R.string.castbridge_no_stream));
             return;
@@ -597,6 +602,11 @@ public final class CastBridge {
         if (mListener != null) {
             mListener.onStreamsChosen(picked.streams.label()
                     + (dlna ? " (DLNA)" : mode == StreamSession.Mode.DASH ? " (DASH)" : ""));
+        }
+
+        if (dlna) {
+            mDlnaLog.start(picked.streams.label() + ", " + (picked.streams.isAdaptive() ? "joined MP4 (fragments)"
+                    : "YouTube's own file") + ", from " + spec.startPositionMs / 1000 + " s of " + spec.durationMs / 1000 + " s");
         }
 
         closeStream();
@@ -629,6 +639,9 @@ public final class CastBridge {
                     return;
                 }
                 if (ready == null) {
+                    if (mDlna != null) {
+                        mDlnaLog.add("Prepare failed: " + error);
+                    }
                     error(error);
                     return;
                 }
@@ -698,6 +711,25 @@ public final class CastBridge {
             mCommands++;
             c.setPlaybackRate(Math.max(0.5, Math.min(2.0, rate)));
         }
+    }
+
+    /** A DLNA TV is in use (not a Chromecast) */
+    public boolean isDlna() {
+        return mDlna != null;
+    }
+
+    public boolean isDlnaSingleFile() {
+        return mDlnaSingleFile;
+    }
+
+    /** From the next video sent (or {@link #recast()}) */
+    public void setDlnaSingleFile(boolean single) {
+        mDlnaSingleFile = single;
+    }
+
+    /** What went on with the DLNA TV for the last videos, to copy; null when none was used */
+    public String getDlnaReport() {
+        return mDlnaLog.isEmpty() ? null : mDlnaLog.text();
     }
 
     /** Only a Chromecast changes speed */
@@ -920,7 +952,9 @@ public final class CastBridge {
             endDlna(null, false); // another TV: the new route is already the selected one
         }
         DlnaEvents events = new DlnaEvents();
-        DlnaRenderer renderer = new DlnaRenderer(device, mDlnaHttp, mDlnaNet, mClock, events);
+        mDlnaLog.device(device.name);
+        mServer.setLog(mDlnaLog);
+        DlnaRenderer renderer = new DlnaRenderer(device, new LoggedHttp(mDlnaHttp, mDlnaLog), mDlnaNet, mClock, events);
         events.renderer = renderer;
         mDlna = renderer;
         mDlnaProvider.setConnected(device.udn);
@@ -980,6 +1014,8 @@ public final class CastBridge {
             if (!current()) {
                 return;
             }
+            mDlnaLog.add("Gave up: " + (reason == DlnaRenderer.FAIL_NOT_STARTED ? "never started"
+                    : reason == DlnaRenderer.FAIL_REFUSED ? "refused" : "no answer") + (detail != null ? ", " + detail : ""));
             String name = renderer.getDevice().name;
             String message;
             if (reason == DlnaRenderer.FAIL_NOT_STARTED) {
@@ -1028,6 +1064,7 @@ public final class CastBridge {
         }
         mDlna = null;
         renderer.release();
+        mServer.setLog(null); // a Chromecast's requests are not noted
         if (mDlnaProvider != null) {
             mDlnaProvider.setConnected(null);
         }

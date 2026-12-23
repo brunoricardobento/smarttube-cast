@@ -61,6 +61,12 @@ public final class MediaSpec {
                 imageUrl, durationMs, startPositionMs, headers, captions);
     }
 
+    /** The same video as YouTube's single 360p file (empty streams when there is none) */
+    public MediaSpec pickedSingleFile() {
+        return new MediaSpec(id, adaptive, progressive, StreamPicker.pickSingle(progressive), title, subtitle,
+                imageUrl, durationMs, startPositionMs, headers, captions);
+    }
+
     /** The same video, starting somewhere else (to re-send it in another quality from where the TV was) */
     public MediaSpec startingAt(long positionMs) {
         return new MediaSpec(id, adaptive, progressive, streams, title, subtitle, imageUrl, durationMs, Math.max(0, positionMs), headers, captions);
