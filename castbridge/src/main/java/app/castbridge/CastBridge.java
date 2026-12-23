@@ -276,7 +276,7 @@ public final class CastBridge {
                     mListener.onRemoteFinished();
                 } else if (reason == MediaStatus.IDLE_REASON_ERROR) {
                     mListener.onCastError("the device could not play the video");
-                } else if (reason == MediaStatus.IDLE_REASON_CANCELLED && mStream != null && !mCancelNotified
+                } else if (reason == MediaStatus.IDLE_REASON_CANCELED && mStream != null && !mCancelNotified
                         && !mStopRequested) {
                     mCancelNotified = true; // stopped with the TV's remote or Google Home
                     notice(mContext.getString(R.string.castbridge_stopped_on_tv));
