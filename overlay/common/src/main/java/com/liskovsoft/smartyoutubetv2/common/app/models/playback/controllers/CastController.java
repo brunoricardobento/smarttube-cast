@@ -287,11 +287,13 @@ public class CastController extends BasePlayerController implements CastBridge.L
         }
         AppDialogPresenter dialog = getAppDialogPresenter();
         android.content.Context c = getContext();
-        dialog.appendSingleButton(UiOptionItem.from(c.getString(app.castbridge.R.string.castbridge_speed,
-                speedLabel(mBridge.getPlaybackRate())), option -> {
-                    dialog.closeDialog();
-                    showSpeedDialog();
-                }));
+        if (mBridge.canChangeSpeed()) { // a DLNA TV plays at speed 1 only
+            dialog.appendSingleButton(UiOptionItem.from(c.getString(app.castbridge.R.string.castbridge_speed,
+                    speedLabel(mBridge.getPlaybackRate())), option -> {
+                        dialog.closeDialog();
+                        showSpeedDialog();
+                    }));
+        }
         // SmartTube's own playback mode list (repeat one / all / pause after each video...): applied when the TV ends
         dialog.appendSingleButton(UiOptionItem.from(c.getString(com.liskovsoft.smartyoutubetv2.common.R.string.action_repeat_mode), option -> {
             dialog.closeDialog();
@@ -671,6 +673,11 @@ public class CastController extends BasePlayerController implements CastBridge.L
     @Override
     public void onCastError(String message) {
         MessageHelpers.showMessage(getContext(), getContext().getString(app.castbridge.R.string.castbridge_error, message));
+    }
+
+    @Override
+    public void onCastNotice(String message) {
+        MessageHelpers.showMessage(getContext(), message);
     }
 
     // --- streams ---

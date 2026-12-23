@@ -36,4 +36,21 @@
     <string name="castbridge_resolution">Oppløsning</string>
     <string name="castbridge_quality_for">Kvalitet for \"%1$s\"</string>
     <string name="castbridge_change_later">(du kan endre det senere med HQ-knappen)</string>
+    <string name="castbridge_dlna_add_by_ip">Legg til TV via IP…</string>
+    <string name="castbridge_dlna_add_title">Legg til en DLNA-TV</string>
+    <string name="castbridge_dlna_ip_hint">IP-adresse, f.eks. 192.168.1.50</string>
+    <string name="castbridge_dlna_ip_invalid">Skriv inn TV-ens adresse på hjemmenettverket, f.eks. 192.168.1.50</string>
+    <string name="castbridge_dlna_checking">Ser etter en TV på %1$s…</string>
+    <string name="castbridge_dlna_added">Lagt til: %1$s</string>
+    <string name="castbridge_dlna_full_address">Ingen TV svarte på %1$s. Skriv inn den fullstendige adressen til TV-ens beskrivelse, på samme IP: http://%2$s:port/…</string>
+    <string name="castbridge_dlna_not_found">Ingen DLNA-TV svarte på %1$s</string>
+    <string name="castbridge_dlna_remove">Fjern %1$s</string>
+    <string name="castbridge_dlna_removed">Fjernet: %1$s</string>
+    <string name="castbridge_dlna_confirm_on_tv">Bekreft på TV-en at du har tillatt denne enheten å spille av</string>
+    <string name="castbridge_dlna_not_started">TV-en startet ikke videoen. Bekreft på TV-en at du har tillatt denne enheten å spille av, og prøv igjen.</string>
+    <string name="castbridge_dlna_no_answer">%1$s svarer ikke</string>
+    <string name="castbridge_dlna_refused">%1$s avviste videoen: %2$s</string>
+    <string name="castbridge_stopped_on_tv">Avspillingen ble stoppet på TV-en</string>
+    <string name="castbridge_ended_on_tv">Castingen ble avsluttet på TV-en</string>
+    <string name="castbridge_cast_ended_code">Casting avsluttet (kode %1$d)</string>
 </resources>

@@ -36,4 +36,21 @@
     <string name="castbridge_resolution">רזולוציה</string>
     <string name="castbridge_quality_for">איכות עבור \"%1$s\"</string>
     <string name="castbridge_change_later">(אפשר לשנות זאת מאוחר יותר בלחצן HQ)</string>
+    <string name="castbridge_dlna_add_by_ip">הוספת טלוויזיה לפי IP…</string>
+    <string name="castbridge_dlna_add_title">הוספת טלוויזיית DLNA</string>
+    <string name="castbridge_dlna_ip_hint">כתובת IP, לדוגמה 192.168.1.50</string>
+    <string name="castbridge_dlna_ip_invalid">יש להזין את כתובת הטלוויזיה ברשת הביתית, לדוגמה 192.168.1.50</string>
+    <string name="castbridge_dlna_checking">מחפש טלוויזיה בכתובת %1$s…</string>
+    <string name="castbridge_dlna_added">נוספה: %1$s</string>
+    <string name="castbridge_dlna_full_address">אף טלוויזיה לא ענתה בכתובת %1$s. יש להזין את הכתובת המלאה של קובץ התיאור של הטלוויזיה, באותה כתובת IP: http://%2$s:port/…</string>
+    <string name="castbridge_dlna_not_found">אף טלוויזיית DLNA לא ענתה בכתובת %1$s</string>
+    <string name="castbridge_dlna_remove">הסרת %1$s</string>
+    <string name="castbridge_dlna_removed">הוסרה: %1$s</string>
+    <string name="castbridge_dlna_confirm_on_tv">יש לאשר בטלוויזיה שהמכשיר הזה רשאי להפעיל סרטונים</string>
+    <string name="castbridge_dlna_not_started">הטלוויזיה לא הפעילה את הסרטון. יש לאשר בטלוויזיה שהמכשיר הזה רשאי להפעיל סרטונים ולנסות שוב.</string>
+    <string name="castbridge_dlna_no_answer">%1$s לא מגיב</string>
+    <string name="castbridge_dlna_refused">%1$s דחה את הסרטון: %2$s</string>
+    <string name="castbridge_stopped_on_tv">ההפעלה הופסקה בטלוויזיה</string>
+    <string name="castbridge_ended_on_tv">השידור הופסק בטלוויזיה</string>
+    <string name="castbridge_cast_ended_code">השידור הסתיים (קוד %1$d)</string>
 </resources>

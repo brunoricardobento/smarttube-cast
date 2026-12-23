@@ -36,4 +36,21 @@
     <string name="castbridge_resolution">Резолюция</string>
     <string name="castbridge_quality_for">Качество за \"%1$s\"</string>
     <string name="castbridge_change_later">(можете да го промените по-късно с бутона HQ)</string>
+    <string name="castbridge_dlna_add_by_ip">Добавяне на телевизор по IP…</string>
+    <string name="castbridge_dlna_add_title">Добавяне на DLNA телевизор</string>
+    <string name="castbridge_dlna_ip_hint">IP адрес, напр. 192.168.1.50</string>
+    <string name="castbridge_dlna_ip_invalid">Въведете адреса на телевизора в домашната си мрежа, напр. 192.168.1.50</string>
+    <string name="castbridge_dlna_checking">Търсене на телевизор на %1$s…</string>
+    <string name="castbridge_dlna_added">Добавено: %1$s</string>
+    <string name="castbridge_dlna_full_address">Няма отговор от телевизор на %1$s. Въведете пълния адрес на описанието на телевизора на същия IP: http://%2$s:порт/…</string>
+    <string name="castbridge_dlna_not_found">Няма отговор от DLNA телевизор на %1$s</string>
+    <string name="castbridge_dlna_remove">Премахване на %1$s</string>
+    <string name="castbridge_dlna_removed">Премахнато: %1$s</string>
+    <string name="castbridge_dlna_confirm_on_tv">Потвърдете на телевизора, че сте разрешили възпроизвеждане от това устройство</string>
+    <string name="castbridge_dlna_not_started">Телевизорът не стартира видеото. Потвърдете на телевизора, че сте разрешили възпроизвеждане от това устройство, и опитайте отново.</string>
+    <string name="castbridge_dlna_no_answer">%1$s не отговаря</string>
+    <string name="castbridge_dlna_refused">%1$s отказа видеото: %2$s</string>
+    <string name="castbridge_stopped_on_tv">Възпроизвеждането беше спряно от телевизора</string>
+    <string name="castbridge_ended_on_tv">Предаването беше прекратено от телевизора</string>
+    <string name="castbridge_cast_ended_code">Предаването приключи (код %1$d)</string>
 </resources>

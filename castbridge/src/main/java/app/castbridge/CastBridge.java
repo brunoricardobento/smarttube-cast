@@ -16,6 +16,7 @@ import com.google.android.gms.cast.MediaMetadata;
 import com.google.android.gms.cast.MediaSeekOptions;
 import com.google.android.gms.cast.MediaStatus;
 import com.google.android.gms.cast.MediaTrack;
+import com.google.android.gms.cast.CastStatusCodes;
 import com.google.android.gms.cast.TextTrackStyle;
 import com.google.android.gms.cast.framework.CastContext;
 import com.google.android.gms.cast.framework.CastSession;
@@ -26,12 +27,22 @@ import com.google.android.gms.common.ConnectionResult;
 import com.google.android.gms.common.GoogleApiAvailability;
 import com.google.android.gms.common.images.WebImage;
 
+import androidx.mediarouter.media.MediaRouteSelector;
+import androidx.mediarouter.media.MediaRouter;
+
 import java.io.File;
 import java.io.IOException;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import app.castbridge.cast.RoutePicker;
+import app.castbridge.dlna.AddTvDialog;
+import app.castbridge.dlna.DlnaDevice;
+import app.castbridge.dlna.DlnaHttp;
+import app.castbridge.dlna.DlnaRenderer;
+import app.castbridge.dlna.DlnaRouteProvider;
 import app.castbridge.net.Fetcher;
 import app.castbridge.net.HttpUrlFetcher;
 import app.castbridge.net.NetUtils;
@@ -43,6 +54,8 @@ import app.castbridge.server.LocalHttpServer;
  *  button pressed -> {@link #requestCast}: picker if not connected; once a device is chosen, or right away if one is,
  *  the video's streams are downloaded to the cache, remuxed, served on the LAN and loaded on the device.
  * </pre>
+ * Two kinds of device: Google Cast (Cast SDK session) and DLNA TVs ({@link DlnaRenderer}, always one MP4 file).
+ * While a DLNA TV is in use, {@link #mDlna} is set and every command goes to it.
  */
 public final class CastBridge {
     private static final String TAG = "CastBridge";
@@ -72,6 +85,9 @@ public final class CastBridge {
          * {@link #castPending()} once a choice is saved (or the question is closed).
          */
         boolean onQualityNeeded(String deviceName);
+
+        /** Something the user should know that is not an error, e.g. "Playback was stopped on the TV" */
+        void onCastNotice(String message);
     }
 
     private final Context mContext;
@@ -95,6 +111,89 @@ public final class CastBridge {
     private boolean mFinishedReported;
     private WifiManager.WifiLock mWifiLock;
 
+    // DLNA
+    private final DlnaHttp mDlnaHttp = new DlnaHttp.Url();
+    private final ExecutorService mDlnaNet = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "CastBridge-dlna");
+        t.setDaemon(true);
+        return t;
+    });
+    private DlnaRouteProvider mDlnaProvider;
+    /** The DLNA TV in use, or null */
+    private DlnaRenderer mDlna;
+    /** The user stopped casting from the phone (so an end is not reported as done on the TV) */
+    private boolean mStopRequested;
+    /** "Stopped on the TV" was already said for the video on the Chromecast */
+    private boolean mCancelNotified;
+
+    private final DlnaRenderer.Clock mClock = new DlnaRenderer.Clock() {
+        @Override
+        public void post(Runnable r) {
+            mHandler.post(r);
+        }
+
+        @Override
+        public void postDelayed(Runnable r, long delayMs) {
+            mHandler.postDelayed(r, delayMs);
+        }
+
+        @Override
+        public void cancel(Runnable r) {
+            mHandler.removeCallbacks(r);
+        }
+
+        @Override
+        public long now() {
+            return android.os.SystemClock.elapsedRealtime();
+        }
+    };
+
+    /** Stop pressed in Android's device dialog: told apart from casting ended on the TV */
+    private final MediaRouter.Callback mRouterCallback = new MediaRouter.Callback() {
+        @Override
+        public void onRouteUnselected(MediaRouter router, MediaRouter.RouteInfo route, int reason) {
+            // Stop pressed, or another device chosen (a DLNA TV): not an end on the TV
+            if (reason == MediaRouter.UNSELECT_REASON_STOPPED || reason == MediaRouter.UNSELECT_REASON_DISCONNECTED
+                    || reason == MediaRouter.UNSELECT_REASON_ROUTE_CHANGED) {
+                mStopRequested = true;
+            }
+        }
+    };
+
+    private final DlnaRouteProvider.Host mDlnaHost = new DlnaRouteProvider.Host() {
+        @Override
+        public void onDlnaSelected(DlnaDevice device) {
+            CastBridge.this.onDlnaSelected(device);
+        }
+
+        @Override
+        public void onDlnaUnselected() {
+            endDlna(null, false);
+        }
+
+        @Override
+        public void onDlnaVolume(int volume) {
+            if (mDlna != null) {
+                mDlna.setVolume(volume);
+                mDlnaProvider.publish();
+            }
+        }
+
+        @Override
+        public int dlnaVolume(String udn) {
+            return mDlna != null && mDlna.getDevice().udn.equals(udn) ? mDlna.getVolume() : -1;
+        }
+
+        @Override
+        public void onAddTvRequested() {
+            try {
+                MediaRouter.getInstance(mContext).getDefaultRoute().select(); // it is an entry, not a device
+            } catch (RuntimeException ignored) {
+            }
+            AddTvDialog.show(RoutePicker.lastActivity(), mDlnaProvider, mDlnaHttp);
+        }
+    };
+
     private final SessionManagerListener<CastSession> mSessionListener = new SessionManagerListener<CastSession>() {
         @Override
         public void onSessionStarted(CastSession session, String sessionId) {
@@ -108,12 +207,27 @@ public final class CastBridge {
 
         @Override
         public void onSessionEnded(CastSession session, int error) {
+            if (mDlna != null) {
+                return; // a DLNA TV was chosen instead: it goes on
+            }
+            boolean requested = mStopRequested;
+            mStopRequested = false;
             onDisconnected();
+            if (!requested) {
+                // Not stopped from the phone: say how it ended, nothing more
+                notice(error == CastStatusCodes.SUCCESS || error == CastStatusCodes.APPLICATION_NOT_RUNNING
+                        ? mContext.getString(R.string.castbridge_ended_on_tv)
+                        : mContext.getString(R.string.castbridge_cast_ended_code, error));
+            }
         }
 
         @Override
         public void onSessionStartFailed(CastSession session, int error) {
             mPending = null;
+            if (error == CastStatusCodes.CANCELED || mStopRequested) {
+                mStopRequested = false;
+                return; // stopped by the user while connecting
+            }
             if (mListener != null) {
                 mListener.onCastError("start failed (" + error + ")");
             }
@@ -162,6 +276,10 @@ public final class CastBridge {
                     mListener.onRemoteFinished();
                 } else if (reason == MediaStatus.IDLE_REASON_ERROR) {
                     mListener.onCastError("the device could not play the video");
+                } else if (reason == MediaStatus.IDLE_REASON_CANCELLED && mStream != null && !mCancelNotified
+                        && !mStopRequested) {
+                    mCancelNotified = true; // stopped with the TV's remote or Google Home
+                    notice(mContext.getString(R.string.castbridge_stopped_on_tv));
                 }
             }
         }
@@ -264,8 +382,15 @@ public final class CastBridge {
     /** Remembers the language and shows (or hides) it on the TV now */
     public void setCaptionLanguage(String language) {
         mQualityPrefs.setCaptionLanguage(language);
-        RemoteMediaClient c = getClient();
         MediaSpec spec = mCurrentSpec;
+        if (mDlna != null) {
+            // A DLNA TV reads subtitles only when it opens the video: opened again, back at the same point
+            if (mStream != null && spec != null) {
+                loadDlna(mStream, spec, Math.max(0, mDlna.getPositionMs()));
+            }
+            return;
+        }
+        RemoteMediaClient c = getClient();
         if (c == null || spec == null) {
             return;
         }
@@ -312,13 +437,17 @@ public final class CastBridge {
         }
     }
 
-    /** Starts the Cast framework early so devices are already discovered when the button is pressed */
+    /**
+     * Starts the Cast framework early so devices are already discovered when the button is pressed, and adds the DLNA
+     * TVs to the same device list. True when at least one of the two works.
+     */
     public boolean init() {
+        initDlna();
         if (mCastContext != null) {
             return true;
         }
         if (!isAvailable(mContext)) {
-            return false;
+            return mDlnaProvider != null;
         }
         try {
             mCastContext = CastContext.getSharedInstance(mContext);
@@ -331,7 +460,22 @@ public final class CastBridge {
         } catch (Throwable t) {
             Log.w(TAG, "Cast unavailable: " + t);
             mCastContext = null;
-            return false;
+            return mDlnaProvider != null;
+        }
+    }
+
+    private void initDlna() {
+        if (mDlnaProvider != null || Build.VERSION.SDK_INT < 21) {
+            return;
+        }
+        try {
+            DlnaRouteProvider provider = new DlnaRouteProvider(mContext, mDlnaHttp, mDlnaHost);
+            MediaRouter router = MediaRouter.getInstance(mContext);
+            router.addProvider(provider);
+            router.addCallback(MediaRouteSelector.EMPTY, mRouterCallback, MediaRouter.CALLBACK_FLAG_UNFILTERED_EVENTS);
+            mDlnaProvider = provider;
+        } catch (Throwable t) {
+            Log.w(TAG, "DLNA unavailable: " + t);
         }
     }
 
@@ -354,12 +498,18 @@ public final class CastBridge {
     }
 
     public boolean isConnected() {
+        if (mDlna != null) {
+            return true;
+        }
         CastSession s = currentSession();
         return s != null && s.isConnected();
     }
 
     /** Name of the connected device ("" when none) */
     public String getDeviceName() {
+        if (mDlna != null) {
+            return mDlna.getDevice().name;
+        }
         CastSession s = currentSession();
         return s != null && s.getCastDevice() != null ? s.getCastDevice().getFriendlyName() : "";
     }
@@ -369,7 +519,7 @@ public final class CastBridge {
         if (!init()) {
             return;
         }
-        RoutePicker.show(activity, mCastContext);
+        RoutePicker.show(activity, mCastContext, mDlnaProvider);
     }
 
     /**
@@ -387,7 +537,7 @@ public final class CastBridge {
             cast(spec);
         } else {
             mPending = spec;
-            RoutePicker.show(activity, mCastContext);
+            RoutePicker.show(activity, mCastContext, mDlnaProvider);
         }
     }
 
@@ -406,8 +556,9 @@ public final class CastBridge {
 
     /** Casts spec on the connected device, replacing what was there (and its cache) */
     public void cast(MediaSpec spec) {
+        final boolean dlna = mDlna != null;
         CastSession session = currentSession();
-        if (session == null || !session.isConnected()) {
+        if (!dlna && (session == null || !session.isConnected())) {
             mPending = spec;
             return;
         }
@@ -436,15 +587,22 @@ public final class CastBridge {
             error(mContext.getString(R.string.castbridge_no_stream));
             return;
         }
-        // WebM (VP9) cannot go as one MP4: DASH
-        final StreamSession.Mode mode = picked.streams.needsDash() ? StreamSession.Mode.DASH : getMode();
+        // WebM (VP9) cannot go as one MP4: DASH. A DLNA TV takes only one file: always MP4.
+        if (dlna && picked.streams.needsDash()) {
+            error(mContext.getString(R.string.castbridge_no_stream));
+            return;
+        }
+        final StreamSession.Mode mode = dlna ? StreamSession.Mode.MUXED_MP4
+                : picked.streams.needsDash() ? StreamSession.Mode.DASH : getMode();
         if (mListener != null) {
-            mListener.onStreamsChosen(picked.streams.label() + (mode == StreamSession.Mode.DASH ? " (DASH)" : ""));
+            mListener.onStreamsChosen(picked.streams.label()
+                    + (dlna ? " (DLNA)" : mode == StreamSession.Mode.DASH ? " (DASH)" : ""));
         }
 
         closeStream();
         mCurrentSpec = picked;
         mFinishedReported = false;
+        mCancelNotified = false;
         CastKeepAliveService.showVideo(mContext, getDeviceName(), spec.id, spec.title); // tap: back to this video
         CastReturnChip.update(true, spec.id, spec.title); // and on the app's other screens
         final int generation = ++mGeneration;
@@ -475,7 +633,11 @@ public final class CastBridge {
                     return;
                 }
                 mStream = ready;
-                load(ready, picked);
+                if (mDlna != null) {
+                    loadDlna(ready, picked, picked.startPositionMs);
+                } else {
+                    load(ready, picked);
+                }
             });
         });
     }
@@ -487,6 +649,10 @@ public final class CastBridge {
     private int mCommands;
 
     public void play() {
+        if (mDlna != null) {
+            mDlna.play();
+            return;
+        }
         RemoteMediaClient c = getClient();
         if (c != null && !c.isPlaying()) {
             mCommands++;
@@ -495,6 +661,10 @@ public final class CastBridge {
     }
 
     public void pause() {
+        if (mDlna != null) {
+            mDlna.pause();
+            return;
+        }
         RemoteMediaClient c = getClient();
         if (c != null && !c.isPaused()) {
             mCommands++;
@@ -503,6 +673,12 @@ public final class CastBridge {
     }
 
     public void seekTo(long positionMs) {
+        if (mDlna != null) {
+            if (Math.abs(mDlna.getPositionMs() - positionMs) >= 1_500) {
+                mDlna.seek(positionMs);
+            }
+            return;
+        }
         RemoteMediaClient c = getClient();
         if (c == null || Math.abs(c.getApproximateStreamPosition() - positionMs) < 1_500) {
             return; // already there
@@ -514,6 +690,9 @@ public final class CastBridge {
     /** delta in 0..1 steps, e.g. 0.05 */
     /** Playback speed on the TV (the Chromecast takes 0.5 to 2) */
     public void setPlaybackRate(double rate) {
+        if (mDlna != null) {
+            return; // DLNA TVs play at speed 1
+        }
         RemoteMediaClient c = getClient();
         if (c != null) {
             mCommands++;
@@ -521,13 +700,24 @@ public final class CastBridge {
         }
     }
 
+    /** Only a Chromecast changes speed */
+    public boolean canChangeSpeed() {
+        return mDlna == null;
+    }
+
     public double getPlaybackRate() {
+        if (mDlna != null) {
+            return 1.0;
+        }
         RemoteMediaClient c = getClient();
         MediaStatus status = c != null ? c.getMediaStatus() : null;
         return status != null && status.getPlaybackRate() > 0 ? status.getPlaybackRate() : 1.0;
     }
 
     public boolean isMuted() {
+        if (mDlna != null) {
+            return mDlna.isMuted();
+        }
         CastSession s = currentSession();
         try {
             return s != null && s.isMute();
@@ -537,6 +727,10 @@ public final class CastBridge {
     }
 
     public void setMuted(boolean muted) {
+        if (mDlna != null) {
+            mDlna.setMuted(muted);
+            return;
+        }
         CastSession s = currentSession();
         if (s == null) {
             return;
@@ -550,6 +744,11 @@ public final class CastBridge {
 
     /** @return the TV's new volume (0..1), or -1 when not casting */
     public double adjustVolume(double delta) {
+        if (mDlna != null) {
+            double v = mDlna.adjustVolume(delta);
+            mDlnaProvider.publish();
+            return v;
+        }
         CastSession s = currentSession();
         if (s == null) {
             return -1;
@@ -565,17 +764,28 @@ public final class CastBridge {
     }
 
     public boolean isRemotePlaying() {
+        if (mDlna != null) {
+            return mDlna.isPlaying();
+        }
         RemoteMediaClient c = getClient();
         return c != null && c.isPlaying();
     }
 
     public long getRemotePositionMs() {
+        if (mDlna != null) {
+            return mDlna.getPositionMs();
+        }
         RemoteMediaClient c = getClient();
         return c != null ? c.getApproximateStreamPosition() : -1;
     }
 
     /** Ends casting (and stops the receiver app on the device) */
     public void stopCasting() {
+        if (mDlna != null) {
+            endDlna(null, true);
+            return;
+        }
+        mStopRequested = true;
         if (mCastContext != null) {
             mCastContext.getSessionManager().endCurrentSession(true);
         }
@@ -598,8 +808,13 @@ public final class CastBridge {
 
     private void onConnected(CastSession session) {
         attachClient(session);
+        onDeviceConnected(session.getCastDevice() != null ? session.getCastDevice().getFriendlyName() : "");
+    }
+
+    /** A Chromecast or a DLNA TV is ready */
+    private void onDeviceConnected(String name) {
+        mStopRequested = false;
         acquireWifiLock();
-        String name = session.getCastDevice() != null ? session.getCastDevice().getFriendlyName() : "";
         CastKeepAliveService.start(mContext, name); // keeps serving with the app in the background or the screen off
         if (mListener != null) {
             mListener.onCastConnected(name);
@@ -693,6 +908,148 @@ public final class CastBridge {
                 error("load " + result.getStatus().getStatusCode());
             }
         });
+    }
+
+    // --- DLNA ---
+
+    private void onDlnaSelected(DlnaDevice device) {
+        if (mDlna != null) {
+            if (mDlna.getDevice().udn.equals(device.udn)) {
+                return;
+            }
+            endDlna(null, false); // another TV: the new route is already the selected one
+        }
+        DlnaEvents events = new DlnaEvents();
+        DlnaRenderer renderer = new DlnaRenderer(device, mDlnaHttp, mDlnaNet, mClock, events);
+        events.renderer = renderer;
+        mDlna = renderer;
+        mDlnaProvider.setConnected(device.udn);
+        renderer.connect();
+        onDeviceConnected(device.name);
+    }
+
+    /** What a DLNA TV does; ignored once it is no longer the one in use */
+    private final class DlnaEvents implements DlnaRenderer.Callback {
+        DlnaRenderer renderer;
+
+        private boolean current() {
+            return renderer != null && renderer == mDlna;
+        }
+
+        @Override
+        public void onPlaying() {
+        }
+
+        @Override
+        public void onProgress(boolean playing, long positionMs, long durationMs) {
+            if (!current()) {
+                return;
+            }
+            if (positionMs > 0) {
+                mLastPositionMs = positionMs;
+            }
+            if (mListener != null) {
+                mListener.onRemoteProgress(playing, positionMs, durationMs);
+            }
+        }
+
+        @Override
+        public void onFinished() {
+            if (current() && !mFinishedReported && mStream != null && mListener != null) {
+                mFinishedReported = true;
+                mListener.onRemoteFinished();
+            }
+        }
+
+        @Override
+        public void onStoppedOnTv() {
+            if (current()) {
+                endDlna(mContext.getString(R.string.castbridge_stopped_on_tv), true);
+            }
+        }
+
+        @Override
+        public void onAwaitingPermission() {
+            if (current()) {
+                notice(mContext.getString(R.string.castbridge_dlna_confirm_on_tv));
+            }
+        }
+
+        @Override
+        public void onFailed(int reason, String detail) {
+            if (!current()) {
+                return;
+            }
+            String name = renderer.getDevice().name;
+            String message;
+            if (reason == DlnaRenderer.FAIL_NOT_STARTED) {
+                message = mContext.getString(R.string.castbridge_dlna_not_started);
+            } else if (reason == DlnaRenderer.FAIL_REFUSED) {
+                message = mContext.getString(R.string.castbridge_dlna_refused, name, detail != null ? detail : "?");
+            } else {
+                message = mContext.getString(R.string.castbridge_dlna_no_answer, name);
+            }
+            endDlna(message, true);
+        }
+    }
+
+    /** Opens the stream on the DLNA TV (again, for a subtitle change), from startMs */
+    private void loadDlna(final StreamSession stream, MediaSpec spec, long startMs) {
+        DlnaRenderer renderer = mDlna;
+        if (renderer == null) {
+            return;
+        }
+        String srt = null;
+        int active = captionIndex(spec, mQualityPrefs.getCaptionLanguage());
+        if (active >= 0) {
+            srt = stream.serve("cc" + active + ".srt", new CaptionResource(spec.captions.get(active), mFetcher, spec.headers, true));
+        }
+        final String srtUrl = srt;
+        renderer.load(new DlnaRenderer.Load(stream.getUrl(), spec.title, stream.getDurationMs(), 0, srtUrl,
+                Math.max(0, startMs), mime -> {
+                    // Same bytes, under the name the TV takes; Samsung also finds its subtitles in this header
+                    Map<String, String> headers = new LinkedHashMap<>();
+                    if (srtUrl != null) {
+                        headers.put("CaptionInfo.sec", srtUrl);
+                    }
+                    stream.serveMainAs(mime, headers);
+                }));
+    }
+
+    /**
+     * Stops using the DLNA TV: at once on the phone, Stop sent last to the TV.
+     *
+     * @param unselect also give the device list its "phone" choice back (not when the list itself changed it)
+     */
+    private void endDlna(String notice, boolean unselect) {
+        DlnaRenderer renderer = mDlna;
+        if (renderer == null) {
+            return;
+        }
+        mDlna = null;
+        renderer.release();
+        if (mDlnaProvider != null) {
+            mDlnaProvider.setConnected(null);
+        }
+        if (unselect) {
+            try {
+                MediaRouter router = MediaRouter.getInstance(mContext);
+                MediaRouter.RouteInfo selected = router.getSelectedRoute();
+                if (selected != null && selected.supportsControlCategory(DlnaRouteProvider.CATEGORY)) {
+                    router.getDefaultRoute().select(); // its onUnselect finds mDlna null: nothing more
+                }
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Unselect: " + e);
+            }
+        }
+        onDisconnected();
+        notice(notice);
+    }
+
+    private void notice(String message) {
+        if (message != null && mListener != null) {
+            mListener.onCastNotice(message);
+        }
     }
 
     private void closeStream() {

@@ -100,6 +100,11 @@ public final class LocalHttpServer {
         mRoutes.put(path, resource);
     }
 
+    /** What is served at path, or null */
+    public MediaResource get(String path) {
+        return mRoutes.get(path);
+    }
+
     /** Removes every path that starts with prefix */
     public void unregisterPrefix(String prefix) {
         for (String path : mRoutes.keySet()) {
@@ -253,6 +258,14 @@ public final class LocalHttpServer {
         if (resource != null && contentType != null && contentType.startsWith("video/")) {
             sb.append("transferMode.dlna.org: Streaming\r\n");
             sb.append("contentFeatures.dlna.org: DLNA.ORG_OP=01;DLNA.ORG_CI=0;DLNA.ORG_FLAGS=01700000000000000000000000000000\r\n");
+        }
+        if (resource instanceof HeaderResource) {
+            for (java.util.Map.Entry<String, String> h : ((HeaderResource) resource).extraHeaders().entrySet()) {
+                String value = h.getValue();
+                if (value != null && value.indexOf('\r') < 0 && value.indexOf('\n') < 0) {
+                    sb.append(h.getKey()).append(": ").append(value).append("\r\n");
+                }
+            }
         }
         sb.append("Connection: ").append(keepAlive ? "keep-alive" : "close").append("\r\n");
         sb.append("\r\n");

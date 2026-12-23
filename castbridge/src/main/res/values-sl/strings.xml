@@ -36,4 +36,21 @@
     <string name="castbridge_resolution">Ločljivost</string>
     <string name="castbridge_quality_for">Kakovost za \"%1$s\"</string>
     <string name="castbridge_change_later">(pozneje jo lahko spremenite z gumbom HQ)</string>
+    <string name="castbridge_dlna_add_by_ip">Dodaj televizor po naslovu IP…</string>
+    <string name="castbridge_dlna_add_title">Dodaj televizor DLNA</string>
+    <string name="castbridge_dlna_ip_hint">Naslov IP, npr. 192.168.1.50</string>
+    <string name="castbridge_dlna_ip_invalid">Vnesite naslov televizorja v domačem omrežju, npr. 192.168.1.50</string>
+    <string name="castbridge_dlna_checking">Iskanje televizorja na %1$s…</string>
+    <string name="castbridge_dlna_added">Dodano: %1$s</string>
+    <string name="castbridge_dlna_full_address">Na %1$s se ni odzval noben televizor. Vnesite celoten naslov opisa televizorja na istem IP: http://%2$s:vrata/…</string>
+    <string name="castbridge_dlna_not_found">Na %1$s se ni odzval noben televizor DLNA</string>
+    <string name="castbridge_dlna_remove">Odstrani %1$s</string>
+    <string name="castbridge_dlna_removed">Odstranjeno: %1$s</string>
+    <string name="castbridge_dlna_confirm_on_tv">Na televizorju potrdite, da ste tej napravi dovolili predvajanje</string>
+    <string name="castbridge_dlna_not_started">Televizor ni začel predvajati videoposnetka. Na televizorju potrdite, da ste tej napravi dovolili predvajanje, nato poskusite znova.</string>
+    <string name="castbridge_dlna_no_answer">Naprava %1$s se ne odziva</string>
+    <string name="castbridge_dlna_refused">Naprava %1$s je zavrnila videoposnetek: %2$s</string>
+    <string name="castbridge_stopped_on_tv">Predvajanje je bilo ustavljeno na televizorju</string>
+    <string name="castbridge_ended_on_tv">Predvajanje je bilo končano na televizorju</string>
+    <string name="castbridge_cast_ended_code">Predvajanje se je končalo (koda %1$d)</string>
 </resources>

@@ -36,4 +36,21 @@
     <string name="castbridge_resolution">解像度</string>
     <string name="castbridge_quality_for">\"%1$s\"の画質</string>
     <string name="castbridge_change_later">（あとでHQボタンから変更できます）</string>
+    <string name="castbridge_dlna_add_by_ip">IPでテレビを追加…</string>
+    <string name="castbridge_dlna_add_title">DLNAテレビを追加</string>
+    <string name="castbridge_dlna_ip_hint">IPアドレス（例: 192.168.1.50）</string>
+    <string name="castbridge_dlna_ip_invalid">ホームネットワーク上のテレビのアドレスを入力してください（例: 192.168.1.50）</string>
+    <string name="castbridge_dlna_checking">%1$sでテレビを検索中…</string>
+    <string name="castbridge_dlna_added">追加しました: %1$s</string>
+    <string name="castbridge_dlna_full_address">%1$sで応答したテレビはありません。同じIPで、テレビのデバイス記述の完全なアドレスを入力してください: http://%2$s:ポート/…</string>
+    <string name="castbridge_dlna_not_found">%1$sで応答したDLNAテレビはありません</string>
+    <string name="castbridge_dlna_remove">%1$sを削除</string>
+    <string name="castbridge_dlna_removed">削除しました: %1$s</string>
+    <string name="castbridge_dlna_confirm_on_tv">このデバイスからの再生を許可したことをテレビで確認してください</string>
+    <string name="castbridge_dlna_not_started">テレビで動画が開始されませんでした。このデバイスからの再生を許可したことをテレビで確認してから、もう一度お試しください。</string>
+    <string name="castbridge_dlna_no_answer">%1$sが応答していません</string>
+    <string name="castbridge_dlna_refused">%1$sが動画を拒否しました: %2$s</string>
+    <string name="castbridge_stopped_on_tv">テレビで再生が停止されました</string>
+    <string name="castbridge_ended_on_tv">テレビでキャストが終了されました</string>
+    <string name="castbridge_cast_ended_code">キャストが終了しました（コード %1$d）</string>
 </resources>

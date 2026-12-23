@@ -36,4 +36,21 @@
     <string name="castbridge_resolution">Izšķirtspēja</string>
     <string name="castbridge_quality_for">Kvalitāte: \"%1$s\"</string>
     <string name="castbridge_change_later">(vēlāk varat to mainīt ar pogu HQ)</string>
+    <string name="castbridge_dlna_add_by_ip">Pievienot TV pēc IP…</string>
+    <string name="castbridge_dlna_add_title">Pievienot DLNA TV</string>
+    <string name="castbridge_dlna_ip_hint">IP adrese, piem., 192.168.1.50</string>
+    <string name="castbridge_dlna_ip_invalid">Ievadiet TV adresi mājas tīklā, piem., 192.168.1.50</string>
+    <string name="castbridge_dlna_checking">Notiek TV meklēšana adresē %1$s…</string>
+    <string name="castbridge_dlna_added">Pievienots: %1$s</string>
+    <string name="castbridge_dlna_full_address">Adresē %1$s neatbildēja neviens TV. Ievadiet pilnu TV apraksta adresi tajā pašā IP: http://%2$s:ports/…</string>
+    <string name="castbridge_dlna_not_found">Adresē %1$s neatbildēja neviens DLNA TV</string>
+    <string name="castbridge_dlna_remove">Noņemt %1$s</string>
+    <string name="castbridge_dlna_removed">Noņemts: %1$s</string>
+    <string name="castbridge_dlna_confirm_on_tv">Apstipriniet TV, ka atļāvāt šai ierīcei atskaņot saturu</string>
+    <string name="castbridge_dlna_not_started">TV nesāka atskaņot video. Apstipriniet TV, ka atļāvāt šai ierīcei atskaņot saturu, un mēģiniet vēlreiz.</string>
+    <string name="castbridge_dlna_no_answer">%1$s neatbild</string>
+    <string name="castbridge_dlna_refused">%1$s noraidīja video: %2$s</string>
+    <string name="castbridge_stopped_on_tv">Atskaņošana tika apturēta TV</string>
+    <string name="castbridge_ended_on_tv">Pārraide tika beigta TV</string>
+    <string name="castbridge_cast_ended_code">Pārraide beigusies (kods %1$d)</string>
 </resources>

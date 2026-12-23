@@ -1,7 +1,7 @@
 # SmartTube Cast
 
 **SmartTube Cast is an unofficial SmartTube fork that lets your phone send videos to screens that can't run
-SmartTube: a classic Chromecast or an Android TV without the app (DLNA players are planned).**
+SmartTube: a classic Chromecast, an Android TV without the app, or a DLNA TV (DLNA is new and still being tested).**
 
 > **Unofficial fork.** Not affiliated with [SmartTube](https://github.com/yuliskov/SmartTube) or its author, nor with
 > YouTube or Google. It installs next to the official SmartTube and does not replace it. Report problems with this
@@ -88,6 +88,30 @@ app installs **next to** the official SmartTube instead of replacing it. It adds
    (no system bars)" once, so the Android bar stays visible. Anyone who turns it back on in the settings keeps it on.
    On the TV it leaves it alone.
 
+10. **DLNA TVs** (`dlna/`). They appear in the same device list as the Chromecasts:
+    - **Finding them:** each time the list opens, an SSDP M-SEARCH goes to the multicast group (239.255.255.250:1900)
+      from the phone's Wi-Fi address, three times, with a Wi-Fi multicast lock. Each answer's description (`LOCATION`)
+      gives the name, the UDN and the AVTransport / RenderingControl / ConnectionManager addresses. A TV is listed once
+      per UDN, and only addresses on the IP that answered (a private one) are used.
+    - **Add TV by IP** (first entry in the list): a private IPv4; Samsung's description (`http://IP:9197/dmr`) is tried,
+      and when it fails the full description address is asked, on the same IP. Added TVs are saved, checked on every
+      search, and can be removed from the same entry.
+    - **Playing:** always one MP4 file (not DASH), under the MIME type the TV lists in GetProtocolInfo.
+      SetAVTransportURI (with DIDL-Lite) then Play; pause, Seek (REL_TIME), volume and mute; the state and position are
+      asked every second. Stopped near the end: next video. Stopped elsewhere on the TV: "Playback was stopped on the
+      TV".
+    - **The TV's OK:** while the TV does not start (UPnP error 705, or TRANSITIONING / STOPPED), Play is sent again every
+      4 s; after 8 s the phone says to confirm on the TV that this device may play; after 2 minutes it gives up.
+    - **Subtitles:** SubRip, in the DIDL-Lite and in Samsung's `CaptionInfo.sec` header. A TV reads them only when it
+      opens the video, so changing them opens it again at the same point (the seek is sent once it plays, and again if
+      it did not take).
+    - **Never stuck:** every request to the TV has a time limit (3 s to connect, 5 s to answer) and runs off the main
+      thread; a newer video or a stop drops what an older one still had queued, and Stop is the last thing sent.
+      A TV that stops answering for 20 s ends the session.
+
+**Stopping.** While a device is connecting, or a video is still being prepared, the Cast button opens the device
+dialog with "Stop casting", for Chromecasts and DLNA TVs. Casting ended on the TV itself is reported as such.
+
 **Signing.** The APKs are built in release mode and signed with the project's own key, stored only in the repository
 secrets (`SIGNING_KEY` = the .p12 file in base64, `KEY_STORE_PASSWORD`, `KEY_PASSWORD`, `ALIAS`). Without those
 secrets the build fails on purpose: it never publishes with a shared test key. The key and the password must be kept
@@ -153,9 +177,9 @@ of our files, not as a conflict.
   list only offers H.264 up to 1080p60. The VP9/WebM DASH path is still in the code, but it is not in the list.
 - **No Cast notification** for now: with the targetSdk 34 of SmartTube's variants, the Cast 21.3 library notification
   would fail on Android 14. 21.4+ fixes it, but needs a newer `androidx.core` than the one SmartTube enforces (1.9).
-- Needs **Google Play** and Android 5+ on the phone: on devices without Play (Fire TV) the button does not appear.
-- **DLNA**: the server already delivers a single MP4 with the DLNA headers, but the sending part is missing (SSDP
-  discovery + AVTransport commands). It is the next step: a `MediaRouteProvider` so DLNA TVs appear in the same list.
+- Needs Android 5+ on the phone. Without **Google Play** (Fire TV) there are no Chromecasts; DLNA TVs still work.
+- **DLNA**: speed is always 1×; DLNA TVs differ a lot, and only Samsung's behaviour was known when this was written.
+  The video goes as a fragmented MP4 (`moov` + `sidx` + fragments): most TVs play it, but not every one.
 - SmartTube now uses `androidx.media` 1.6.0 (required by the Cast library) instead of 1.2.0: confirm that the normal
   player still works fine.
 
@@ -185,6 +209,10 @@ diagnostic report (what YouTube gave each client) is technical and stays in Engl
 - [x] 4K Android TV (Chromecast with Google TV, DIGI R2A): only H.264 works, up to 1080p60; YouTube gives nothing
   above 1080p
 - [x] Quality question on the first connection to a new device; each device remembers its own
+- [ ] DLNA (Samsung): the TV appears in the list (or with Add TV by IP), asks for the OK and plays
+- [ ] DLNA: pause, seek forward and back, volume, subtitles switched, next video
+- [ ] DLNA: stop while the video is still loading; switch videos several times in a row
+- [ ] Chromecast after the DLNA changes: Stop while connecting; "stopped on the TV" when ended with the TV's remote
 
 ## License
 

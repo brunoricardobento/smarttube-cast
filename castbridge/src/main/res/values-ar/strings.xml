@@ -36,4 +36,21 @@
     <string name="castbridge_resolution">الدقة</string>
     <string name="castbridge_quality_for">الجودة لـ \"%1$s\"</string>
     <string name="castbridge_change_later">(يمكنك تغييرها لاحقًا من زر HQ)</string>
+    <string name="castbridge_dlna_add_by_ip">إضافة تلفزيون عبر IP…</string>
+    <string name="castbridge_dlna_add_title">إضافة تلفزيون DLNA</string>
+    <string name="castbridge_dlna_ip_hint">عنوان IP، مثلًا 192.168.1.50</string>
+    <string name="castbridge_dlna_ip_invalid">أدخل عنوان التلفزيون على شبكتك المنزلية، مثلًا 192.168.1.50</string>
+    <string name="castbridge_dlna_checking">جارٍ البحث عن تلفزيون على %1$s…</string>
+    <string name="castbridge_dlna_added">تمت الإضافة: %1$s</string>
+    <string name="castbridge_dlna_full_address">لم يستجب أي تلفزيون على %1$s. أدخل العنوان الكامل لملف وصف التلفزيون، على عنوان IP نفسه: http://%2$s:port/…</string>
+    <string name="castbridge_dlna_not_found">لم يستجب أي تلفزيون DLNA على %1$s</string>
+    <string name="castbridge_dlna_remove">إزالة %1$s</string>
+    <string name="castbridge_dlna_removed">تمت الإزالة: %1$s</string>
+    <string name="castbridge_dlna_confirm_on_tv">أكّد على التلفزيون أنك سمحت لهذا الجهاز بالتشغيل</string>
+    <string name="castbridge_dlna_not_started">لم يبدأ التلفزيون تشغيل الفيديو. أكّد على التلفزيون أنك سمحت لهذا الجهاز بالتشغيل، ثم حاول مرة أخرى.</string>
+    <string name="castbridge_dlna_no_answer">%1$s لا يستجيب</string>
+    <string name="castbridge_dlna_refused">رفض %1$s الفيديو: %2$s</string>
+    <string name="castbridge_stopped_on_tv">تم إيقاف التشغيل على التلفزيون</string>
+    <string name="castbridge_ended_on_tv">تم إنهاء الإرسال على التلفزيون</string>
+    <string name="castbridge_cast_ended_code">انتهى الإرسال (الرمز %1$d)</string>
 </resources>

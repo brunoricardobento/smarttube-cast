@@ -63,6 +63,19 @@ public final class StreamSession {
         return mUrl.substring(0, mUrl.lastIndexOf('/') + 1) + name;
     }
 
+    /**
+     * DLNA: serves the main file again under the MIME type the TV takes, with extra headers (e.g. its subtitles).
+     * The bytes stay the same.
+     */
+    public String serveMainAs(String contentType, java.util.Map<String, String> headers) {
+        String path = mPrefix + mUrl.substring(mUrl.lastIndexOf('/') + 1);
+        app.castbridge.server.MediaResource main = mServer.get(path);
+        if (main != null) {
+            mServer.register(path, new app.castbridge.server.RenamedResource(main, contentType, headers));
+        }
+        return mUrl;
+    }
+
     /** The address the TV opens */
     public String getUrl() {
         return mUrl;

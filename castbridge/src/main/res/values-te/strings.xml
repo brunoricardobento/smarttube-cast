@@ -36,4 +36,21 @@
     <string name="castbridge_resolution">రిజల్యూషన్</string>
     <string name="castbridge_quality_for">\"%1$s\" కోసం నాణ్యత</string>
     <string name="castbridge_change_later">(దీన్ని తర్వాత HQ బటన్‌తో మార్చవచ్చు)</string>
+    <string name="castbridge_dlna_add_by_ip">IP ద్వారా TVని జోడించండి…</string>
+    <string name="castbridge_dlna_add_title">DLNA TVని జోడించండి</string>
+    <string name="castbridge_dlna_ip_hint">IP చిరునామా, ఉదా. 192.168.1.50</string>
+    <string name="castbridge_dlna_ip_invalid">మీ ఇంటి నెట్‌వర్క్‌లో TV చిరునామాను నమోదు చేయండి, ఉదా. 192.168.1.50</string>
+    <string name="castbridge_dlna_checking">%1$s వద్ద TV కోసం వెతుకుతోంది…</string>
+    <string name="castbridge_dlna_added">జోడించబడింది: %1$s</string>
+    <string name="castbridge_dlna_full_address">%1$s వద్ద ఏ TV స్పందించలేదు. అదే IPలో TV వివరణ యొక్క పూర్తి చిరునామాను నమోదు చేయండి: http://%2$s:పోర్ట్/…</string>
+    <string name="castbridge_dlna_not_found">%1$s వద్ద ఏ DLNA TV స్పందించలేదు</string>
+    <string name="castbridge_dlna_remove">%1$sని తీసివేయండి</string>
+    <string name="castbridge_dlna_removed">తీసివేయబడింది: %1$s</string>
+    <string name="castbridge_dlna_confirm_on_tv">ఈ పరికరం ప్లే చేయడానికి మీరు అనుమతించినట్లు TVలో నిర్ధారించండి</string>
+    <string name="castbridge_dlna_not_started">TV వీడియోను ప్రారంభించలేదు. ఈ పరికరం ప్లే చేయడానికి మీరు అనుమతించినట్లు TVలో నిర్ధారించి, మళ్లీ ప్రయత్నించండి.</string>
+    <string name="castbridge_dlna_no_answer">%1$s స్పందించడం లేదు</string>
+    <string name="castbridge_dlna_refused">%1$s వీడియోను తిరస్కరించింది: %2$s</string>
+    <string name="castbridge_stopped_on_tv">TVలో ప్లేబ్యాక్ ఆపివేయబడింది</string>
+    <string name="castbridge_ended_on_tv">TVలో ప్రసారం ముగించబడింది</string>
+    <string name="castbridge_cast_ended_code">ప్రసారం ముగిసింది (కోడ్ %1$d)</string>
 </resources>

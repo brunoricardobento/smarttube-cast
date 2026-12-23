@@ -36,4 +36,21 @@
     <string name="castbridge_resolution">Resolució</string>
     <string name="castbridge_quality_for">Qualitat per a \"%1$s\"</string>
     <string name="castbridge_change_later">(pots canviar-ho més tard amb el botó HQ)</string>
+    <string name="castbridge_dlna_add_by_ip">Afegeix una TV per IP…</string>
+    <string name="castbridge_dlna_add_title">Afegeix una TV DLNA</string>
+    <string name="castbridge_dlna_ip_hint">Adreça IP, p. ex. 192.168.1.50</string>
+    <string name="castbridge_dlna_ip_invalid">Introdueix l\'adreça de la TV a la teva xarxa domèstica, p. ex. 192.168.1.50</string>
+    <string name="castbridge_dlna_checking">S\'està cercant una TV a %1$s…</string>
+    <string name="castbridge_dlna_added">Afegit: %1$s</string>
+    <string name="castbridge_dlna_full_address">Cap TV ha respost a %1$s. Introdueix l\'adreça completa de la descripció de la TV, a la mateixa IP: http://%2$s:port/…</string>
+    <string name="castbridge_dlna_not_found">Cap TV DLNA ha respost a %1$s</string>
+    <string name="castbridge_dlna_remove">Elimina %1$s</string>
+    <string name="castbridge_dlna_removed">Eliminat: %1$s</string>
+    <string name="castbridge_dlna_confirm_on_tv">Confirma a la TV que has permès la reproducció des d\'aquest dispositiu</string>
+    <string name="castbridge_dlna_not_started">La TV no ha iniciat el vídeo. Confirma a la TV que has permès la reproducció des d\'aquest dispositiu i torna-ho a provar.</string>
+    <string name="castbridge_dlna_no_answer">%1$s no respon</string>
+    <string name="castbridge_dlna_refused">%1$s ha rebutjat el vídeo: %2$s</string>
+    <string name="castbridge_stopped_on_tv">S\'ha aturat la reproducció a la TV</string>
+    <string name="castbridge_ended_on_tv">S\'ha finalitzat l\'emissió a la TV</string>
+    <string name="castbridge_cast_ended_code">L\'emissió ha finalitzat (codi %1$d)</string>
 </resources>

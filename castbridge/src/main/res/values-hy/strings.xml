@@ -36,4 +36,21 @@
     <string name="castbridge_resolution">Լուծաչափ</string>
     <string name="castbridge_quality_for">Որակ՝ \"%1$s\"</string>
     <string name="castbridge_change_later">(կարող եք փոխել հետագայում՝ HQ կոճակով)</string>
+    <string name="castbridge_dlna_add_by_ip">Ավելացնել հեռուստացույց IP-ով…</string>
+    <string name="castbridge_dlna_add_title">Ավելացնել DLNA հեռուստացույց</string>
+    <string name="castbridge_dlna_ip_hint">IP հասցե, օր.՝ 192.168.1.50</string>
+    <string name="castbridge_dlna_ip_invalid">Մուտքագրեք հեռուստացույցի հասցեն տնային ցանցում, օր.՝ 192.168.1.50</string>
+    <string name="castbridge_dlna_checking">Հեռուստացույցի որոնում %1$s հասցեում…</string>
+    <string name="castbridge_dlna_added">Ավելացվեց՝ %1$s</string>
+    <string name="castbridge_dlna_full_address">%1$s հասցեում ոչ մի հեռուստացույց չպատասխանեց։ Մուտքագրեք հեռուստացույցի նկարագրության ամբողջական հասցեն նույն IP-ով՝ http://%2$s:port/…</string>
+    <string name="castbridge_dlna_not_found">%1$s հասցեում ոչ մի DLNA հեռուստացույց չպատասխանեց</string>
+    <string name="castbridge_dlna_remove">Հեռացնել՝ %1$s</string>
+    <string name="castbridge_dlna_removed">Հեռացվեց՝ %1$s</string>
+    <string name="castbridge_dlna_confirm_on_tv">Հաստատեք հեռուստացույցում, որ թույլատրել եք այս սարքին նվագարկել</string>
+    <string name="castbridge_dlna_not_started">Հեռուստացույցը չսկսեց տեսանյութը։ Հաստատեք հեռուստացույցում, որ թույլատրել եք այս սարքին նվագարկել, ապա նորից փորձեք։</string>
+    <string name="castbridge_dlna_no_answer">%1$s սարքը չի պատասխանում</string>
+    <string name="castbridge_dlna_refused">%1$s սարքը մերժեց տեսանյութը՝ %2$s</string>
+    <string name="castbridge_stopped_on_tv">Նվագարկումը դադարեցվեց հեռուստացույցում</string>
+    <string name="castbridge_ended_on_tv">Հեռարձակումը դադարեցվեց հեռուստացույցում</string>
+    <string name="castbridge_cast_ended_code">Հեռարձակումն ավարտվեց (կոդ %1$d)</string>
 </resources>

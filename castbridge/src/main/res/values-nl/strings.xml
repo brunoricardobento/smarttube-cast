@@ -36,4 +36,21 @@
     <string name="castbridge_resolution">Resolutie</string>
     <string name="castbridge_quality_for">Kwaliteit voor \"%1$s\"</string>
     <string name="castbridge_change_later">(je kunt dit later wijzigen met de HQ-knop)</string>
+    <string name="castbridge_dlna_add_by_ip">Tv toevoegen via IP…</string>
+    <string name="castbridge_dlna_add_title">DLNA-tv toevoegen</string>
+    <string name="castbridge_dlna_ip_hint">IP-adres, bijv. 192.168.1.50</string>
+    <string name="castbridge_dlna_ip_invalid">Voer het adres van de tv in je thuisnetwerk in, bijv. 192.168.1.50</string>
+    <string name="castbridge_dlna_checking">Zoeken naar een tv op %1$s…</string>
+    <string name="castbridge_dlna_added">Toegevoegd: %1$s</string>
+    <string name="castbridge_dlna_full_address">Geen tv reageerde op %1$s. Voer het volledige adres van de tv-beschrijving in, op hetzelfde IP: http://%2$s:poort/…</string>
+    <string name="castbridge_dlna_not_found">Geen DLNA-tv reageerde op %1$s</string>
+    <string name="castbridge_dlna_remove">%1$s verwijderen</string>
+    <string name="castbridge_dlna_removed">Verwijderd: %1$s</string>
+    <string name="castbridge_dlna_confirm_on_tv">Bevestig op de tv dat je dit apparaat toestemming hebt gegeven om af te spelen</string>
+    <string name="castbridge_dlna_not_started">De tv heeft de video niet gestart. Bevestig op de tv dat je dit apparaat toestemming hebt gegeven om af te spelen en probeer het opnieuw.</string>
+    <string name="castbridge_dlna_no_answer">%1$s reageert niet</string>
+    <string name="castbridge_dlna_refused">%1$s heeft de video geweigerd: %2$s</string>
+    <string name="castbridge_stopped_on_tv">Het afspelen is gestopt op de tv</string>
+    <string name="castbridge_ended_on_tv">Het casten is beëindigd op de tv</string>
+    <string name="castbridge_cast_ended_code">Casten beëindigd (code %1$d)</string>
 </resources>

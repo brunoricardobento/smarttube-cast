@@ -36,4 +36,21 @@
     <string name="castbridge_resolution">Çözünürlük</string>
     <string name="castbridge_quality_for">\"%1$s\" için kalite</string>
     <string name="castbridge_change_later">(daha sonra HQ düğmesiyle değiştirebilirsiniz)</string>
+    <string name="castbridge_dlna_add_by_ip">IP ile TV ekle…</string>
+    <string name="castbridge_dlna_add_title">DLNA TV ekle</string>
+    <string name="castbridge_dlna_ip_hint">IP adresi, ör. 192.168.1.50</string>
+    <string name="castbridge_dlna_ip_invalid">TV\'nin ev ağınızdaki adresini girin, ör. 192.168.1.50</string>
+    <string name="castbridge_dlna_checking">%1$s adresinde TV aranıyor…</string>
+    <string name="castbridge_dlna_added">Eklendi: %1$s</string>
+    <string name="castbridge_dlna_full_address">%1$s adresinde hiçbir TV yanıt vermedi. Aynı IP üzerinde TV\'nin açıklamasının tam adresini girin: http://%2$s:port/…</string>
+    <string name="castbridge_dlna_not_found">%1$s adresinde hiçbir DLNA TV yanıt vermedi</string>
+    <string name="castbridge_dlna_remove">%1$s cihazını kaldır</string>
+    <string name="castbridge_dlna_removed">Kaldırıldı: %1$s</string>
+    <string name="castbridge_dlna_confirm_on_tv">Bu cihazın oynatmasına izin verdiğinizi TV\'de onaylayın</string>
+    <string name="castbridge_dlna_not_started">TV videoyu başlatmadı. Bu cihazın oynatmasına izin verdiğinizi TV\'de onaylayın, ardından tekrar deneyin.</string>
+    <string name="castbridge_dlna_no_answer">%1$s yanıt vermiyor</string>
+    <string name="castbridge_dlna_refused">%1$s videoyu reddetti: %2$s</string>
+    <string name="castbridge_stopped_on_tv">Oynatma TV\'de durduruldu</string>
+    <string name="castbridge_ended_on_tv">Yayın TV\'de sonlandırıldı</string>
+    <string name="castbridge_cast_ended_code">Yayın sona erdi (kod %1$d)</string>
 </resources>

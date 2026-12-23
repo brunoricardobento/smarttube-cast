@@ -36,4 +36,21 @@
     <string name="castbridge_resolution">Upplösning</string>
     <string name="castbridge_quality_for">Kvalitet för \"%1$s\"</string>
     <string name="castbridge_change_later">(du kan ändra det senare med HQ-knappen)</string>
+    <string name="castbridge_dlna_add_by_ip">Lägg till tv via IP…</string>
+    <string name="castbridge_dlna_add_title">Lägg till en DLNA-tv</string>
+    <string name="castbridge_dlna_ip_hint">IP-adress, t.ex. 192.168.1.50</string>
+    <string name="castbridge_dlna_ip_invalid">Ange tv:ns adress i ditt hemnätverk, t.ex. 192.168.1.50</string>
+    <string name="castbridge_dlna_checking">Söker efter en tv på %1$s…</string>
+    <string name="castbridge_dlna_added">Tillagd: %1$s</string>
+    <string name="castbridge_dlna_full_address">Ingen tv svarade på %1$s. Ange den fullständiga adressen till tv:ns beskrivning, på samma IP: http://%2$s:port/…</string>
+    <string name="castbridge_dlna_not_found">Ingen DLNA-tv svarade på %1$s</string>
+    <string name="castbridge_dlna_remove">Ta bort %1$s</string>
+    <string name="castbridge_dlna_removed">Borttagen: %1$s</string>
+    <string name="castbridge_dlna_confirm_on_tv">Bekräfta på tv:n att du har tillåtit den här enheten att spela upp</string>
+    <string name="castbridge_dlna_not_started">Tv:n startade inte videon. Bekräfta på tv:n att du har tillåtit den här enheten att spela upp och försök sedan igen.</string>
+    <string name="castbridge_dlna_no_answer">%1$s svarar inte</string>
+    <string name="castbridge_dlna_refused">%1$s avvisade videon: %2$s</string>
+    <string name="castbridge_stopped_on_tv">Uppspelningen stoppades på tv:n</string>
+    <string name="castbridge_ended_on_tv">Castingen avslutades på tv:n</string>
+    <string name="castbridge_cast_ended_code">Castingen avslutades (kod %1$d)</string>
 </resources>

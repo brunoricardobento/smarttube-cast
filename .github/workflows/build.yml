@@ -16,7 +16,7 @@ on:
         type: boolean
         default: false
   push:
-    branches: [ main ]
+    branches: [ main, dlna ]
     paths: [ 'castbridge/**', 'overlay/**', 'patches/**', 'scripts/**' ]
 
 permissions:
@@ -110,3 +110,13 @@ jobs:
           gh release create "${{ steps.ref.outputs.tag }}" build/out/*.apk \
             --title "SmartTube ${{ steps.ref.outputs.ref }} + Cast" \
             --notes "SmartTube ${{ steps.ref.outputs.ref }} (commit $COMMIT) with a Cast button. For most phones: the arm64-v8a APK. Unofficial fork, not affiliated with SmartTube, YouTube or Google. SmartTube © yuliskov, MIT."
+
+      # A push to the dlna test branch: a separate pre-release, never "latest", so the README's download link and the
+      # normal releases are not touched
+      - name: Publish DLNA test pre-release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/dlna' && success()
+        run: |
+          gh release delete dlna-test --yes --cleanup-tag 2>/dev/null || true
+          gh release create dlna-test build/out/*.apk --target "${{ github.sha }}" --prerelease --latest=false \
+            --title "DLNA test (SmartTube ${{ steps.ref.outputs.ref }})" \
+            --notes "Test build of the dlna branch (commit ${{ github.sha }}): DLNA TVs in the device list. Not a normal release. For most phones: the arm64-v8a APK. Unofficial fork, not affiliated with SmartTube, YouTube or Google."

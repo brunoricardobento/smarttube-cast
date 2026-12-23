@@ -36,4 +36,21 @@
     <string name="castbridge_resolution">Resolução</string>
     <string name="castbridge_quality_for">Qualidade para \"%1$s\"</string>
     <string name="castbridge_change_later">(podes mudar depois no botão HQ)</string>
+    <string name="castbridge_dlna_add_by_ip">Adicionar TV pelo IP…</string>
+    <string name="castbridge_dlna_add_title">Adicionar uma TV DLNA</string>
+    <string name="castbridge_dlna_ip_hint">Endereço IP, por ex. 192.168.1.50</string>
+    <string name="castbridge_dlna_ip_invalid">Escreve o endereço da TV na tua rede de casa, por ex. 192.168.1.50</string>
+    <string name="castbridge_dlna_checking">À procura de uma TV em %1$s…</string>
+    <string name="castbridge_dlna_added">Adicionada: %1$s</string>
+    <string name="castbridge_dlna_full_address">Nenhuma TV respondeu em %1$s. Escreve o endereço completo da descrição da TV, no mesmo IP: http://%2$s:porta/…</string>
+    <string name="castbridge_dlna_not_found">Nenhuma TV DLNA respondeu em %1$s</string>
+    <string name="castbridge_dlna_remove">Remover %1$s</string>
+    <string name="castbridge_dlna_removed">Removida: %1$s</string>
+    <string name="castbridge_dlna_confirm_on_tv">Confirma na TV se permitiste a reprodução deste dispositivo</string>
+    <string name="castbridge_dlna_not_started">A TV não começou o vídeo. Confirma na TV se permitiste a reprodução deste dispositivo e tenta outra vez.</string>
+    <string name="castbridge_dlna_no_answer">%1$s não está a responder</string>
+    <string name="castbridge_dlna_refused">%1$s recusou o vídeo: %2$s</string>
+    <string name="castbridge_stopped_on_tv">A reprodução foi parada na TV</string>
+    <string name="castbridge_ended_on_tv">A transmissão foi terminada na TV</string>
+    <string name="castbridge_cast_ended_code">A transmissão terminou (código %1$d)</string>
 </resources>

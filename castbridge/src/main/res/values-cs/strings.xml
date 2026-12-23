@@ -36,4 +36,21 @@
     <string name="castbridge_resolution">Rozlišení</string>
     <string name="castbridge_quality_for">Kvalita pro \"%1$s\"</string>
     <string name="castbridge_change_later">(později to můžete změnit tlačítkem HQ)</string>
+    <string name="castbridge_dlna_add_by_ip">Přidat TV podle IP…</string>
+    <string name="castbridge_dlna_add_title">Přidat DLNA TV</string>
+    <string name="castbridge_dlna_ip_hint">IP adresa, např. 192.168.1.50</string>
+    <string name="castbridge_dlna_ip_invalid">Zadejte adresu TV ve vaší domácí síti, např. 192.168.1.50</string>
+    <string name="castbridge_dlna_checking">Hledání TV na adrese %1$s…</string>
+    <string name="castbridge_dlna_added">Přidáno: %1$s</string>
+    <string name="castbridge_dlna_full_address">Na adrese %1$s neodpověděla žádná TV. Zadejte úplnou adresu popisu TV na stejné IP: http://%2$s:port/…</string>
+    <string name="castbridge_dlna_not_found">Na adrese %1$s neodpověděla žádná DLNA TV</string>
+    <string name="castbridge_dlna_remove">Odebrat %1$s</string>
+    <string name="castbridge_dlna_removed">Odebráno: %1$s</string>
+    <string name="castbridge_dlna_confirm_on_tv">Potvrďte na TV, že jste tomuto zařízení povolili přehrávání</string>
+    <string name="castbridge_dlna_not_started">TV nespustila video. Potvrďte na TV, že jste tomuto zařízení povolili přehrávání, a zkuste to znovu.</string>
+    <string name="castbridge_dlna_no_answer">Zařízení %1$s neodpovídá</string>
+    <string name="castbridge_dlna_refused">Zařízení %1$s odmítlo video: %2$s</string>
+    <string name="castbridge_stopped_on_tv">Přehrávání bylo na TV zastaveno</string>
+    <string name="castbridge_ended_on_tv">Odesílání bylo na TV ukončeno</string>
+    <string name="castbridge_cast_ended_code">Odesílání skončilo (kód %1$d)</string>
 </resources>

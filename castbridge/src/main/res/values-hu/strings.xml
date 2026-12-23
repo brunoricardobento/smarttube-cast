@@ -36,4 +36,21 @@
     <string name="castbridge_resolution">Felbontás</string>
     <string name="castbridge_quality_for">Minőség ehhez: \"%1$s\"</string>
     <string name="castbridge_change_later">(később módosíthatja a HQ gombbal)</string>
+    <string name="castbridge_dlna_add_by_ip">Tévé hozzáadása IP-cím alapján…</string>
+    <string name="castbridge_dlna_add_title">DLNA-tévé hozzáadása</string>
+    <string name="castbridge_dlna_ip_hint">IP-cím, pl. 192.168.1.50</string>
+    <string name="castbridge_dlna_ip_invalid">Adja meg a tévé címét az otthoni hálózaton, pl. 192.168.1.50</string>
+    <string name="castbridge_dlna_checking">Tévé keresése itt: %1$s…</string>
+    <string name="castbridge_dlna_added">Hozzáadva: %1$s</string>
+    <string name="castbridge_dlna_full_address">Egy tévé sem válaszolt itt: %1$s. Adja meg a tévé leírásának teljes címét ugyanazon az IP-címen: http://%2$s:port/…</string>
+    <string name="castbridge_dlna_not_found">Egy DLNA-tévé sem válaszolt itt: %1$s</string>
+    <string name="castbridge_dlna_remove">%1$s eltávolítása</string>
+    <string name="castbridge_dlna_removed">Eltávolítva: %1$s</string>
+    <string name="castbridge_dlna_confirm_on_tv">Erősítse meg a tévén, hogy engedélyezte a lejátszást erről az eszközről</string>
+    <string name="castbridge_dlna_not_started">A tévé nem indította el a videót. Erősítse meg a tévén, hogy engedélyezte a lejátszást erről az eszközről, majd próbálja újra.</string>
+    <string name="castbridge_dlna_no_answer">%1$s nem válaszol</string>
+    <string name="castbridge_dlna_refused">%1$s elutasította a videót: %2$s</string>
+    <string name="castbridge_stopped_on_tv">A lejátszást leállították a tévén</string>
+    <string name="castbridge_ended_on_tv">Az átküldést leállították a tévén</string>
+    <string name="castbridge_cast_ended_code">Az átküldés véget ért (kód: %1$d)</string>
 </resources>

@@ -36,4 +36,21 @@
     <string name="castbridge_resolution">Резолуција</string>
     <string name="castbridge_quality_for">Квалитет за \"%1$s\"</string>
     <string name="castbridge_change_later">(касније можете то променити дугметом HQ)</string>
+    <string name="castbridge_dlna_add_by_ip">Додај телевизор преко IP адресе…</string>
+    <string name="castbridge_dlna_add_title">Додај DLNA телевизор</string>
+    <string name="castbridge_dlna_ip_hint">IP адреса, нпр. 192.168.1.50</string>
+    <string name="castbridge_dlna_ip_invalid">Унесите адресу телевизора у кућној мрежи, нпр. 192.168.1.50</string>
+    <string name="castbridge_dlna_checking">Тражи се телевизор на %1$s…</string>
+    <string name="castbridge_dlna_added">Додато: %1$s</string>
+    <string name="castbridge_dlna_full_address">Ниједан телевизор се није одазвао на %1$s. Унесите пуну адресу описа телевизора, на истој IP адреси: http://%2$s:порт/…</string>
+    <string name="castbridge_dlna_not_found">Ниједан DLNA телевизор се није одазвао на %1$s</string>
+    <string name="castbridge_dlna_remove">Уклони %1$s</string>
+    <string name="castbridge_dlna_removed">Уклоњено: %1$s</string>
+    <string name="castbridge_dlna_confirm_on_tv">Потврдите на телевизору да сте дозволили овом уређају да пушта садржај</string>
+    <string name="castbridge_dlna_not_started">Телевизор није покренуо видео. Потврдите на телевизору да сте дозволили овом уређају да пушта садржај, па покушајте поново.</string>
+    <string name="castbridge_dlna_no_answer">Уређај %1$s не одговара</string>
+    <string name="castbridge_dlna_refused">Уређај %1$s је одбио видео: %2$s</string>
+    <string name="castbridge_stopped_on_tv">Репродукција је заустављена на телевизору</string>
+    <string name="castbridge_ended_on_tv">Пребацивање је завршено на телевизору</string>
+    <string name="castbridge_cast_ended_code">Пребацивање је завршено (код %1$d)</string>
 </resources>

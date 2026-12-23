@@ -36,4 +36,21 @@
     <string name="castbridge_resolution">Ανάλυση</string>
     <string name="castbridge_quality_for">Ποιότητα για \"%1$s\"</string>
     <string name="castbridge_change_later">(μπορείτε να την αλλάξετε αργότερα με το κουμπί HQ)</string>
+    <string name="castbridge_dlna_add_by_ip">Προσθήκη τηλεόρασης μέσω IP…</string>
+    <string name="castbridge_dlna_add_title">Προσθήκη τηλεόρασης DLNA</string>
+    <string name="castbridge_dlna_ip_hint">Διεύθυνση IP, π.χ. 192.168.1.50</string>
+    <string name="castbridge_dlna_ip_invalid">Εισαγάγετε τη διεύθυνση της τηλεόρασης στο οικιακό σας δίκτυο, π.χ. 192.168.1.50</string>
+    <string name="castbridge_dlna_checking">Αναζήτηση τηλεόρασης στο %1$s…</string>
+    <string name="castbridge_dlna_added">Προστέθηκε: %1$s</string>
+    <string name="castbridge_dlna_full_address">Καμία τηλεόραση δεν απάντησε στο %1$s. Εισαγάγετε την πλήρη διεύθυνση της περιγραφής της τηλεόρασης, στην ίδια IP: http://%2$s:θύρα/…</string>
+    <string name="castbridge_dlna_not_found">Καμία τηλεόραση DLNA δεν απάντησε στο %1$s</string>
+    <string name="castbridge_dlna_remove">Κατάργηση %1$s</string>
+    <string name="castbridge_dlna_removed">Καταργήθηκε: %1$s</string>
+    <string name="castbridge_dlna_confirm_on_tv">Επιβεβαιώστε στην τηλεόραση ότι επιτρέψατε την αναπαραγωγή από αυτήν τη συσκευή</string>
+    <string name="castbridge_dlna_not_started">Η τηλεόραση δεν ξεκίνησε το βίντεο. Επιβεβαιώστε στην τηλεόραση ότι επιτρέψατε την αναπαραγωγή από αυτήν τη συσκευή και δοκιμάστε ξανά.</string>
+    <string name="castbridge_dlna_no_answer">Το %1$s δεν αποκρίνεται</string>
+    <string name="castbridge_dlna_refused">Το %1$s απέρριψε το βίντεο: %2$s</string>
+    <string name="castbridge_stopped_on_tv">Η αναπαραγωγή διακόπηκε στην τηλεόραση</string>
+    <string name="castbridge_ended_on_tv">Η μετάδοση τερματίστηκε στην τηλεόραση</string>
+    <string name="castbridge_cast_ended_code">Η μετάδοση τερματίστηκε (κωδικός %1$d)</string>
 </resources>

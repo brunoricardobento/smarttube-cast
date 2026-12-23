@@ -36,4 +36,21 @@
     <string name="castbridge_resolution">Resolución</string>
     <string name="castbridge_quality_for">Calidade para \"%1$s\"</string>
     <string name="castbridge_change_later">(podes cambiala máis tarde co botón HQ)</string>
+    <string name="castbridge_dlna_add_by_ip">Engadir TV por IP…</string>
+    <string name="castbridge_dlna_add_title">Engadir unha TV DLNA</string>
+    <string name="castbridge_dlna_ip_hint">Enderezo IP, p. ex. 192.168.1.50</string>
+    <string name="castbridge_dlna_ip_invalid">Introduce o enderezo da TV na túa rede doméstica, p. ex. 192.168.1.50</string>
+    <string name="castbridge_dlna_checking">Buscando unha TV en %1$s…</string>
+    <string name="castbridge_dlna_added">Engadida: %1$s</string>
+    <string name="castbridge_dlna_full_address">Ningunha TV respondeu en %1$s. Introduce o enderezo completo da descrición da TV, na mesma IP: http://%2$s:porto/…</string>
+    <string name="castbridge_dlna_not_found">Ningunha TV DLNA respondeu en %1$s</string>
+    <string name="castbridge_dlna_remove">Quitar %1$s</string>
+    <string name="castbridge_dlna_removed">Quitada: %1$s</string>
+    <string name="castbridge_dlna_confirm_on_tv">Confirma na TV que permitiches que este dispositivo reproduza vídeos</string>
+    <string name="castbridge_dlna_not_started">A TV non iniciou o vídeo. Confirma na TV que permitiches que este dispositivo reproduza vídeos e téntao de novo.</string>
+    <string name="castbridge_dlna_no_answer">%1$s non responde</string>
+    <string name="castbridge_dlna_refused">%1$s rexeitou o vídeo: %2$s</string>
+    <string name="castbridge_stopped_on_tv">Detívose a reprodución na TV</string>
+    <string name="castbridge_ended_on_tv">Detívose a emisión na TV</string>
+    <string name="castbridge_cast_ended_code">A emisión finalizou (código %1$d)</string>
 </resources>

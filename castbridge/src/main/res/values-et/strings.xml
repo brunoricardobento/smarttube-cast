@@ -36,4 +36,21 @@
     <string name="castbridge_resolution">Eraldusvõime</string>
     <string name="castbridge_quality_for">Kvaliteet: \"%1$s\"</string>
     <string name="castbridge_change_later">(saad seda hiljem muuta HQ-nupuga)</string>
+    <string name="castbridge_dlna_add_by_ip">Lisa teler IP järgi…</string>
+    <string name="castbridge_dlna_add_title">Lisa DLNA-teler</string>
+    <string name="castbridge_dlna_ip_hint">IP-aadress, nt 192.168.1.50</string>
+    <string name="castbridge_dlna_ip_invalid">Sisesta teleri aadress oma koduvõrgus, nt 192.168.1.50</string>
+    <string name="castbridge_dlna_checking">Teleri otsimine aadressil %1$s…</string>
+    <string name="castbridge_dlna_added">Lisatud: %1$s</string>
+    <string name="castbridge_dlna_full_address">Aadressil %1$s ei vastanud ükski teler. Sisesta teleri kirjelduse täielik aadress samal IP-l: http://%2$s:port/…</string>
+    <string name="castbridge_dlna_not_found">Aadressil %1$s ei vastanud ükski DLNA-teler</string>
+    <string name="castbridge_dlna_remove">Eemalda %1$s</string>
+    <string name="castbridge_dlna_removed">Eemaldatud: %1$s</string>
+    <string name="castbridge_dlna_confirm_on_tv">Kinnita teleris, et lubasid sellel seadmel esitada</string>
+    <string name="castbridge_dlna_not_started">Teler ei käivitanud videot. Kinnita teleris, et lubasid sellel seadmel esitada, ja proovi uuesti.</string>
+    <string name="castbridge_dlna_no_answer">%1$s ei vasta</string>
+    <string name="castbridge_dlna_refused">%1$s keeldus videost: %2$s</string>
+    <string name="castbridge_stopped_on_tv">Esitus peatati teleris</string>
+    <string name="castbridge_ended_on_tv">Ülekanne lõpetati teleris</string>
+    <string name="castbridge_cast_ended_code">Ülekanne lõppes (kood %1$d)</string>
 </resources>

@@ -10,7 +10,10 @@ import java.io.InputStream;
 import java.nio.charset.Charset;
 import java.util.Map;
 
-/** A subtitle track, downloaded from YouTube when the TV first asks for it, cleaned for the Chromecast */
+/**
+ * A subtitle track, downloaded from YouTube when the TV first asks for it, cleaned for the Chromecast (WebVTT) or
+ * turned into SubRip for a DLNA TV.
+ */
 final class CaptionResource implements MediaResource {
     private static final String TAG = "CaptionResource";
     private static final Charset UTF8 = Charset.forName("UTF-8");
@@ -18,12 +21,18 @@ final class CaptionResource implements MediaResource {
     private final Caption mCaption;
     private final Fetcher mFetcher;
     private final Map<String, String> mHeaders;
+    private final boolean mSrt;
     private byte[] mBytes;
 
     CaptionResource(Caption caption, Fetcher fetcher, Map<String, String> headers) {
+        this(caption, fetcher, headers, false);
+    }
+
+    CaptionResource(Caption caption, Fetcher fetcher, Map<String, String> headers, boolean srt) {
         mCaption = caption;
         mFetcher = fetcher;
         mHeaders = headers;
+        mSrt = srt;
     }
 
     private synchronized byte[] bytes() {
@@ -47,7 +56,8 @@ final class CaptionResource implements MediaResource {
                     response.close();
                 }
             }
-            mBytes = VttCleaner.clean(text, mCaption.auto).getBytes(UTF8);
+            String vtt = VttCleaner.clean(text, mCaption.auto);
+            mBytes = (mSrt ? SrtWriter.fromVtt(vtt) : vtt).getBytes(UTF8);
         }
         return mBytes;
     }
@@ -59,7 +69,7 @@ final class CaptionResource implements MediaResource {
 
     @Override
     public String contentType() {
-        return "text/vtt; charset=utf-8";
+        return mSrt ? "text/srt; charset=utf-8" : "text/vtt; charset=utf-8";
     }
 
     @Override

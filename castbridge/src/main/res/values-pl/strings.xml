@@ -36,4 +36,21 @@
     <string name="castbridge_resolution">Rozdzielczość</string>
     <string name="castbridge_quality_for">Jakość dla \"%1$s\"</string>
     <string name="castbridge_change_later">(możesz to później zmienić przyciskiem HQ)</string>
+    <string name="castbridge_dlna_add_by_ip">Dodaj telewizor przez IP…</string>
+    <string name="castbridge_dlna_add_title">Dodaj telewizor DLNA</string>
+    <string name="castbridge_dlna_ip_hint">Adres IP, np. 192.168.1.50</string>
+    <string name="castbridge_dlna_ip_invalid">Wpisz adres telewizora w sieci domowej, np. 192.168.1.50</string>
+    <string name="castbridge_dlna_checking">Szukanie telewizora pod adresem %1$s…</string>
+    <string name="castbridge_dlna_added">Dodano: %1$s</string>
+    <string name="castbridge_dlna_full_address">Żaden telewizor nie odpowiedział pod adresem %1$s. Wpisz pełny adres opisu telewizora, na tym samym IP: http://%2$s:port/…</string>
+    <string name="castbridge_dlna_not_found">Żaden telewizor DLNA nie odpowiedział pod adresem %1$s</string>
+    <string name="castbridge_dlna_remove">Usuń %1$s</string>
+    <string name="castbridge_dlna_removed">Usunięto: %1$s</string>
+    <string name="castbridge_dlna_confirm_on_tv">Potwierdź na telewizorze, że zezwalasz temu urządzeniu na odtwarzanie</string>
+    <string name="castbridge_dlna_not_started">Telewizor nie uruchomił filmu. Potwierdź na telewizorze, że zezwalasz temu urządzeniu na odtwarzanie, i spróbuj ponownie.</string>
+    <string name="castbridge_dlna_no_answer">%1$s nie odpowiada</string>
+    <string name="castbridge_dlna_refused">Urządzenie %1$s odrzuciło film: %2$s</string>
+    <string name="castbridge_stopped_on_tv">Odtwarzanie zostało zatrzymane na telewizorze</string>
+    <string name="castbridge_ended_on_tv">Przesyłanie zostało zakończone na telewizorze</string>
+    <string name="castbridge_cast_ended_code">Przesyłanie zakończone (kod %1$d)</string>
 </resources>

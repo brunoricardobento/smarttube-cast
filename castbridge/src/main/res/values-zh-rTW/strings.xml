@@ -36,4 +36,21 @@
     <string name="castbridge_resolution">解析度</string>
     <string name="castbridge_quality_for">\"%1$s\" 的畫質</string>
     <string name="castbridge_change_later">（之後可透過 HQ 按鈕變更）</string>
+    <string name="castbridge_dlna_add_by_ip">透過 IP 新增電視…</string>
+    <string name="castbridge_dlna_add_title">新增 DLNA 電視</string>
+    <string name="castbridge_dlna_ip_hint">IP 位址，例如 192.168.1.50</string>
+    <string name="castbridge_dlna_ip_invalid">請輸入電視在家用網路中的位址，例如 192.168.1.50</string>
+    <string name="castbridge_dlna_checking">正在 %1$s 尋找電視…</string>
+    <string name="castbridge_dlna_added">已新增：%1$s</string>
+    <string name="castbridge_dlna_full_address">%1$s 上沒有電視回應。請輸入電視描述檔的完整位址（同一 IP）：http://%2$s:連接埠/…</string>
+    <string name="castbridge_dlna_not_found">%1$s 上沒有 DLNA 電視回應</string>
+    <string name="castbridge_dlna_remove">移除 %1$s</string>
+    <string name="castbridge_dlna_removed">已移除：%1$s</string>
+    <string name="castbridge_dlna_confirm_on_tv">請在電視上確認已允許此裝置播放</string>
+    <string name="castbridge_dlna_not_started">電視未開始播放影片。請在電視上確認已允許此裝置播放，然後再試一次。</string>
+    <string name="castbridge_dlna_no_answer">%1$s 沒有回應</string>
+    <string name="castbridge_dlna_refused">%1$s 拒絕了影片：%2$s</string>
+    <string name="castbridge_stopped_on_tv">已在電視上停止播放</string>
+    <string name="castbridge_ended_on_tv">已在電視上結束投放</string>
+    <string name="castbridge_cast_ended_code">投放已結束（代碼 %1$d）</string>
 </resources>

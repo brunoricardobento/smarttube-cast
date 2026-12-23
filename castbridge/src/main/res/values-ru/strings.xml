@@ -36,4 +36,21 @@
     <string name="castbridge_resolution">Разрешение</string>
     <string name="castbridge_quality_for">Качество для \"%1$s\"</string>
     <string name="castbridge_change_later">(позже это можно изменить кнопкой HQ)</string>
+    <string name="castbridge_dlna_add_by_ip">Добавить телевизор по IP…</string>
+    <string name="castbridge_dlna_add_title">Добавить DLNA-телевизор</string>
+    <string name="castbridge_dlna_ip_hint">IP-адрес, например 192.168.1.50</string>
+    <string name="castbridge_dlna_ip_invalid">Введите адрес телевизора в домашней сети, например 192.168.1.50</string>
+    <string name="castbridge_dlna_checking">Поиск телевизора по адресу %1$s…</string>
+    <string name="castbridge_dlna_added">Добавлено: %1$s</string>
+    <string name="castbridge_dlna_full_address">По адресу %1$s телевизор не ответил. Введите полный адрес описания телевизора на том же IP: http://%2$s:порт/…</string>
+    <string name="castbridge_dlna_not_found">DLNA-телевизор по адресу %1$s не ответил</string>
+    <string name="castbridge_dlna_remove">Удалить %1$s</string>
+    <string name="castbridge_dlna_removed">Удалено: %1$s</string>
+    <string name="castbridge_dlna_confirm_on_tv">Подтвердите на телевизоре, что вы разрешили воспроизведение с этого устройства</string>
+    <string name="castbridge_dlna_not_started">Телевизор не запустил видео. Подтвердите на телевизоре, что вы разрешили воспроизведение с этого устройства, и повторите попытку.</string>
+    <string name="castbridge_dlna_no_answer">%1$s не отвечает</string>
+    <string name="castbridge_dlna_refused">Видео отклонено устройством %1$s: %2$s</string>
+    <string name="castbridge_stopped_on_tv">Воспроизведение остановлено на телевизоре</string>
+    <string name="castbridge_ended_on_tv">Трансляция завершена на телевизоре</string>
+    <string name="castbridge_cast_ended_code">Трансляция завершена (код %1$d)</string>
 </resources>

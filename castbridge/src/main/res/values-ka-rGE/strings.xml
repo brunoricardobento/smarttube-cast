@@ -36,4 +36,21 @@
     <string name="castbridge_resolution">გარჩევადობა</string>
     <string name="castbridge_quality_for">ხარისხი: \"%1$s\"</string>
     <string name="castbridge_change_later">(მოგვიანებით შეგიძლიათ შეცვალოთ HQ ღილაკით)</string>
+    <string name="castbridge_dlna_add_by_ip">TV-ის დამატება IP-ით…</string>
+    <string name="castbridge_dlna_add_title">DLNA TV-ის დამატება</string>
+    <string name="castbridge_dlna_ip_hint">IP მისამართი, მაგ. 192.168.1.50</string>
+    <string name="castbridge_dlna_ip_invalid">შეიყვანეთ TV-ის მისამართი სახლის ქსელში, მაგ. 192.168.1.50</string>
+    <string name="castbridge_dlna_checking">TV-ის ძიება მისამართზე %1$s…</string>
+    <string name="castbridge_dlna_added">დამატებულია: %1$s</string>
+    <string name="castbridge_dlna_full_address">მისამართზე %1$s არცერთმა TV-მ არ უპასუხა. შეიყვანეთ TV-ის აღწერის სრული მისამართი იმავე IP-ზე: http://%2$s:პორტი/…</string>
+    <string name="castbridge_dlna_not_found">მისამართზე %1$s არცერთმა DLNA TV-მ არ უპასუხა</string>
+    <string name="castbridge_dlna_remove">%1$s-ის წაშლა</string>
+    <string name="castbridge_dlna_removed">წაშლილია: %1$s</string>
+    <string name="castbridge_dlna_confirm_on_tv">დაადასტურეთ TV-ზე, რომ ამ მოწყობილობას დაკვრის ნება დართეთ</string>
+    <string name="castbridge_dlna_not_started">TV-მ ვიდეო არ ჩართო. დაადასტურეთ TV-ზე, რომ ამ მოწყობილობას დაკვრის ნება დართეთ, და სცადეთ ხელახლა.</string>
+    <string name="castbridge_dlna_no_answer">%1$s არ პასუხობს</string>
+    <string name="castbridge_dlna_refused">%1$s-მა ვიდეო უარყო: %2$s</string>
+    <string name="castbridge_stopped_on_tv">დაკვრა TV-ზე შეჩერდა</string>
+    <string name="castbridge_ended_on_tv">ტრანსლაცია TV-ზე დასრულდა</string>
+    <string name="castbridge_cast_ended_code">ტრანსლაცია დასრულდა (კოდი %1$d)</string>
 </resources>
