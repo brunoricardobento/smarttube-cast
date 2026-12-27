@@ -219,9 +219,15 @@ diagnostic report (what YouTube gave each client) is technical and stays in Engl
 - [x] Quality question on the first connection to a new device; each device remembers its own
 - [ ] DLNA (Samsung): the TV appears in the list (or with Add TV by IP), asks for the OK and plays
 - [x] DLNA (Samsung Q7F): YouTube's own 360p file plays, the fragmented HD file does not start
-- [ ] DLNA (Samsung Q7F): the HD file with the full index plays, with sound and image together
-- [ ] DLNA: pause, seek forward and back, volume, subtitles switched, next video
-- [ ] DLNA: stop while the video is still loading; switch videos several times in a row
+- [x] DLNA (Samsung Q7F): the HD file with the full index plays (build 57)
+- [ ] DLNA (Samsung Q7F): sound and image stay together
+- [x] DLNA (Samsung Q7F): seeking is instant; subtitles can be switched
+- [ ] DLNA: volume moves by 1 per key press (build 57: it worked, but by 4 or 5)
+- [x] DLNA (Samsung Q7F): a 1 h 41 min video takes 17 s to start (its index is read first)
+- [ ] DLNA: switch videos several times in a row (build 57: it switched, a little slowly, but the cast closed once: the
+  old video's file was removed while the TV still played it; fixed, to be tested)
+- [ ] DLNA: next video at the end (build 57: it did not start; end detection made more tolerant, to be tested)
+- [ ] DLNA: pause; stop while the video is still loading
 - [ ] Chromecast after the DLNA changes: Stop while connecting; "stopped on the TV" when ended with the TV's remote
 
 ## License

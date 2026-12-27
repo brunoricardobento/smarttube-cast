@@ -610,6 +610,11 @@ public final class CastBridge {
                     : "YouTube's own file") + ", from " + spec.startPositionMs / 1000 + " s of " + spec.durationMs / 1000 + " s");
         }
 
+        if (dlna) {
+            // The TV must stop the video before its file goes away: left playing while the next one is prepared, it runs
+            // dry and stops by itself, which looks like a stop with its remote and ended the cast
+            mDlna.stop();
+        }
         closeStream();
         mCurrentSpec = picked;
         mFinishedReported = false;
@@ -781,10 +786,13 @@ public final class CastBridge {
         }
     }
 
+    /** A DLNA TV counts its volume in whole numbers, and 5 at a time is a lot on a Samsung: one per key press */
+    private static final double DLNA_VOLUME_STEP = 0.01;
+
     /** @return the TV's new volume (0..1), or -1 when not casting */
     public double adjustVolume(double delta) {
         if (mDlna != null) {
-            double v = mDlna.adjustVolume(delta);
+            double v = mDlna.adjustVolume(delta > 0 ? DLNA_VOLUME_STEP : -DLNA_VOLUME_STEP);
             mDlnaProvider.publish();
             return v;
         }
@@ -977,6 +985,13 @@ public final class CastBridge {
             return renderer != null && renderer == mDlna;
         }
 
+        private void logEnd(String how) {
+            if (current()) {
+                mDlnaLog.add("Taken as " + how + ": at " + renderer.getPositionMs() / 1000 + " s of "
+                        + renderer.getDurationMs() / 1000 + " s");
+            }
+        }
+
         @Override
         public void onPlaying() {
         }
@@ -996,6 +1011,7 @@ public final class CastBridge {
 
         @Override
         public void onFinished() {
+            logEnd("end of the video");
             if (current() && !mFinishedReported && mStream != null && mListener != null) {
                 mFinishedReported = true;
                 mListener.onRemoteFinished();
@@ -1004,6 +1020,7 @@ public final class CastBridge {
 
         @Override
         public void onStoppedOnTv() {
+            logEnd("stopped on the TV");
             if (current()) {
                 endDlna(mContext.getString(R.string.castbridge_stopped_on_tv), true);
             }

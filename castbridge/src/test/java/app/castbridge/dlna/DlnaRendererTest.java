@@ -198,6 +198,80 @@ public class DlnaRendererTest {
     }
 
     @Test
+    public void positionBackToZeroBeforeStoppingIsTheEnd() {
+        renderer.load(load("http://phone/a/video.mp4", 0));
+        loop.advance(2_000);
+        tv.positionMs = 598_000;
+        loop.advance(1_500);
+        tv.positionMs = 0; // still PLAYING
+        loop.advance(1_500);
+        tv.state = "NO_MEDIA_PRESENT";
+        loop.advance(1_500);
+        assertEquals(1, count(events, "finished"));
+        assertFalse(events.contains("stoppedOnTv"));
+    }
+
+    @Test
+    public void aTvThatStaysOnTheLastFrameIsAtTheEnd() {
+        for (String state : new String[]{"PLAYING", "TRANSITIONING"}) {
+            events.clear();
+            renderer.load(load("http://phone/a/video.mp4", 0));
+            loop.advance(2_000);
+            tv.positionMs = 599_000;
+            loop.advance(1_500);
+            tv.state = state;
+            loop.advance(8_000);
+            assertEquals(state, 1, count(events, "finished"));
+        }
+    }
+
+    @Test
+    public void pausedNearTheEndIsNotTheEnd() {
+        renderer.load(load("http://phone/a/video.mp4", 0));
+        loop.advance(2_000);
+        tv.positionMs = 599_000;
+        loop.advance(1_500);
+        tv.state = "PAUSED_PLAYBACK";
+        loop.advance(30_000);
+        assertFalse(events.contains("finished"));
+        assertFalse(events.contains("stoppedOnTv"));
+    }
+
+    @Test
+    public void aTvThatWasSlowToAnswerAtTheEnd() {
+        renderer.load(load("http://phone/a/video.mp4", 0));
+        loop.advance(2_000);
+        tv.positionMs = 590_000;
+        loop.advance(1_500);
+        tv.dead = true;
+        loop.advance(9_000);
+        tv.dead = false;
+        tv.state = "STOPPED";
+        loop.advance(1_500);
+        assertTrue(events.contains("finished"));
+        assertFalse(events.contains("stoppedOnTv"));
+    }
+
+    /** Stopped while the next video is prepared: the TV stopping is ours, not the user's; then the next one plays */
+    @Test
+    public void stoppedForTheNextVideo() {
+        renderer.load(load("http://phone/a/video.mp4", 0));
+        loop.advance(2_000);
+        tv.positionMs = 100_000;
+        loop.advance(1_500);
+        renderer.stop();
+        loop.advance(17_000); // preparing
+        assertEquals("STOPPED", tv.state);
+        assertFalse(events.contains("stoppedOnTv"));
+        assertFalse(events.contains("finished"));
+        renderer.load(load("http://phone/b/video.mp4", 0));
+        loop.advance(2_000);
+        assertEquals("http://phone/b/video.mp4", tv.lastUri);
+        assertEquals("PLAYING", tv.state);
+        assertEquals(2, count(events, "playing"));
+    }
+
+    @Test
     public void aSeekTheTvIgnoredIsSentAgain() {
         renderer.load(load("http://phone/a/video.mp4", 0));
         loop.advance(2_000);
@@ -217,6 +291,20 @@ public class DlnaRendererTest {
         loop.advance(1_000);
         assertEquals(30, (int) tv.volumes.get(tv.volumes.size() - 1));
         assertTrue(tv.volumes.size() <= 2);
+    }
+
+    @Test
+    public void volumeOneAtATime() {
+        renderer.connect();
+        loop.pump(); // the TV is at 12
+        renderer.adjustVolume(0.01);
+        loop.pump();
+        assertEquals(13, (int) tv.volumes.get(tv.volumes.size() - 1));
+        renderer.adjustVolume(-0.01);
+        loop.pump();
+        renderer.adjustVolume(-0.01);
+        loop.pump();
+        assertEquals(11, (int) tv.volumes.get(tv.volumes.size() - 1));
     }
 
     @Test

@@ -26,6 +26,11 @@ public final class DlnaRenderer {
     static final int MAX_REFUSALS = 3;
     /** STOPPED this close to the end counts as the end of the video */
     static final long END_MARGIN_MS = 5_000;
+    /** Some TVs never say STOPPED at the end: this close to it, without moving for END_STILL_MS, counts too */
+    static final long END_STILL_MARGIN_MS = 2_000;
+    static final long END_STILL_MS = 5_000;
+    /** The time since the last known position counts as played, up to this */
+    static final long MAX_UNSEEN_MS = 20_000;
     static final long SEEK_CHECK_MS = 3_000;
     static final int SEEK_TRIES = 3;
     /** A seek that lands this far from where it should is sent again */
@@ -123,6 +128,10 @@ public final class DlnaRenderer {
     private String mState;
     private long mPositionMs = -1;
     private long mDurationMs = -1;
+    /** When the TV last gave a position while playing, or -1 (paused, not started) */
+    private long mPlayingAt = -1;
+    /** When the position last changed */
+    private long mMovedAt;
     private long mPendingStartMs;
     private long mSeekTarget = -1;
     private long mSeekSentAt;
@@ -190,6 +199,8 @@ public final class DlnaRenderer {
         mPositionMs = load.startMs > 0 ? load.startMs : 0;
         mDurationMs = load.durationMs;
         mPendingStartMs = load.startMs;
+        mPlayingAt = -1;
+        mMovedAt = mLoadAt;
         mSeekTarget = -1;
         mMain.cancel(mPollTick);
         mMain.postDelayed(mPollTick, POLL_MS);
@@ -367,24 +378,52 @@ public final class DlnaRenderer {
         }
 
         if ("PLAYING".equals(state) || "PAUSED_PLAYBACK".equals(state)) {
-            if (position >= 0) {
-                mPositionMs = position;
-            }
+            boolean playing = "PLAYING".equals(state);
             if (duration > 0) {
                 mDurationMs = duration;
             }
+            // Going back to 0 at the end, before saying STOPPED, is not a position
+            boolean reset = position == 0 && isAtEnd(mPositionMs, durationMs());
+            if (position >= 0 && !reset) {
+                if (position != mPositionMs) {
+                    mMovedAt = now;
+                }
+                mPositionMs = position;
+                mPlayingAt = playing ? now : -1;
+            }
             checkSeek(now, position);
+            if (playing && stillAtEnd(now)) {
+                end();
+                mCallback.onFinished();
+                return;
+            }
             mCallback.onProgress("PLAYING".equals(state), mPositionMs, mDurationMs);
         } else if ("STOPPED".equals(state) || "NO_MEDIA_PRESENT".equals(state)) {
-            boolean atEnd = isAtEnd(mPositionMs, mDurationMs);
+            // The last position known is up to a few seconds old: count what played since
+            long reached = mPositionMs + (mPlayingAt >= 0 ? Math.min(now - mPlayingAt, MAX_UNSEEN_MS) : 0);
+            boolean atEnd = isAtEnd(reached, durationMs());
             end();
             if (atEnd) {
                 mCallback.onFinished();
             } else {
                 mCallback.onStoppedOnTv();
             }
+        } else if (stillAtEnd(now)) {
+            end();
+            mCallback.onFinished();
         }
         // TRANSITIONING: buffering (after a seek): wait
+    }
+
+    private boolean stillAtEnd(long now) {
+        long duration = durationMs();
+        return duration > 0 && mPositionMs >= duration - END_STILL_MARGIN_MS && now - mMovedAt >= END_STILL_MS;
+    }
+
+    /** The shorter of what the TV and the phone say: a TV may add a second or two that never play */
+    private long durationMs() {
+        long own = mLoad != null ? mLoad.durationMs : -1;
+        return own > 0 && mDurationMs > 0 ? Math.min(own, mDurationMs) : Math.max(own, mDurationMs);
     }
 
     static boolean isAtEnd(long positionMs, long durationMs) {
@@ -466,6 +505,8 @@ public final class DlnaRenderer {
         mSeekSentAt = mMain.now();
         mSeekCheckAt = mSeekSentAt + SEEK_CHECK_MS;
         mPositionMs = mSeekTarget;
+        mPlayingAt = -1;
+        mMovedAt = mSeekSentAt;
         command("Seek", "InstanceID", "0", "Unit", "REL_TIME", "Target", Soap.formatTime(mSeekTarget));
     }
 
@@ -595,6 +636,7 @@ public final class DlnaRenderer {
      */
     public void stop() {
         mStopSentGen = ++mGen;
+        mState = null;
         end();
         mNet.execute(() -> {
             try {
