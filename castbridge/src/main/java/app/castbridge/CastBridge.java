@@ -74,6 +74,9 @@ public final class CastBridge {
         /** The video ended on the device (the app may move to the next one) */
         void onRemoteFinished();
 
+        /** Whether another video is to follow the one on the TV when it ends (the playback mode) */
+        boolean isNextExpected();
+
         /** Playing / paused on the device, and its position: to mirror in the app's own controls */
         void onRemoteProgress(boolean playing, long positionMs, long durationMs);
 
@@ -611,11 +614,20 @@ public final class CastBridge {
         }
 
         if (dlna) {
-            // The TV must stop the video before its file goes away: left playing while the next one is prepared, it runs
-            // dry and stops by itself, which looks like a stop with its remote and ended the cast
-            mDlna.stop();
+            // The TV stays on the old video, paused, while the next one is prepared (stopped, a Samsung goes back to its
+            // channel). The old file stays until then: without it the TV would stop by itself, as if with its remote.
+            if (mDlna.hold()) {
+                if (mStream != null) {
+                    closeHeldStream();
+                    mHeldStream = mStream;
+                    mStream = null;
+                }
+            } else {
+                closeStream();
+            }
+        } else {
+            closeStream();
         }
-        closeStream();
         mCurrentSpec = picked;
         mFinishedReported = false;
         mCancelNotified = false;
@@ -650,6 +662,8 @@ public final class CastBridge {
                 if (ready == null) {
                     if (mDlna != null) {
                         mDlnaLog.add("Prepare failed: " + error);
+                        mDlna.stop(); // it was paused, waiting for this video
+                        closeHeldStream();
                     }
                     error(error);
                     return;
@@ -994,6 +1008,14 @@ public final class CastBridge {
 
         @Override
         public void onPlaying() {
+            if (current()) {
+                closeHeldStream();
+            }
+        }
+
+        @Override
+        public boolean isNextExpected() {
+            return current() && mStream != null && mListener != null && mListener.isNextExpected();
         }
 
         @Override
@@ -1114,7 +1136,18 @@ public final class CastBridge {
         }
     }
 
+    /** DLNA: the video the TV shows, paused, until the next one plays */
+    private StreamSession mHeldStream;
+
+    private void closeHeldStream() {
+        if (mHeldStream != null) {
+            mHeldStream.close();
+            mHeldStream = null;
+        }
+    }
+
     private void closeStream() {
+        closeHeldStream();
         if (mStream != null) {
             mStream.close();
             mStream = null;

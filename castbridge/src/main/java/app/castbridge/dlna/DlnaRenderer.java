@@ -31,6 +31,12 @@ public final class DlnaRenderer {
     static final long END_STILL_MS = 5_000;
     /** The time since the last known position counts as played, up to this */
     static final long MAX_UNSEEN_MS = 20_000;
+    /** Paused this long before the end when another video follows, so that the TV does not close its player */
+    static final long END_PAUSE_MS = 1_500;
+    /** ... and when none came after this long, it plays to its end */
+    static final long END_WAIT_MS = 20_000;
+    /** A video opened over a paused one that is still loading after this: opened again the usual way, with Stop first */
+    static final long DIRECT_LIMIT_MS = 12_000;
     static final long SEEK_CHECK_MS = 3_000;
     static final int SEEK_TRIES = 3;
     /** A seek that lands this far from where it should is sent again */
@@ -48,8 +54,11 @@ public final class DlnaRenderer {
 
         void onProgress(boolean playing, long positionMs, long durationMs);
 
-        /** It stopped at the end */
+        /** It reached the end (stopped, or paused just before it: see {@link #isNextExpected}) */
         void onFinished();
+
+        /** Another video follows this one: the TV is kept on its last image instead of closing its player */
+        boolean isNextExpected();
 
         /** It was stopped on the TV (its remote) before the end */
         void onStoppedOnTv();
@@ -104,6 +113,8 @@ public final class DlnaRenderer {
     private final Clock mMain;
     private final Callback mCallback;
     private final Runnable mPollTick = this::poll;
+    private final Runnable mEndPause = this::pauseAtEnd;
+    private final Runnable mEndWait = this::playToTheEnd;
 
     /** Read on the network thread */
     private volatile int mGen;
@@ -137,6 +148,12 @@ public final class DlnaRenderer {
     private long mSeekSentAt;
     private long mSeekCheckAt;
     private int mSeekTries;
+    /** The TV shows the last video, paused, while the next one is prepared */
+    private boolean mHeld;
+    /** The current video was opened over a paused one, without Stop */
+    private boolean mDirect;
+    private boolean mEndPausePending;
+    private boolean mPausedAtEnd;
     private int mVolume = -1;
     private boolean mVolumeBusy;
     private boolean mMuted;
@@ -203,12 +220,20 @@ public final class DlnaRenderer {
         mMovedAt = mLoadAt;
         mSeekTarget = -1;
         mMain.cancel(mPollTick);
+        cancelEnd();
+        final boolean direct = mHeld;
+        mDirect = direct;
+        mHeld = false;
         mMain.postDelayed(mPollTick, POLL_MS);
-        mNet.execute(() -> start(g, load, true));
+        mNet.execute(() -> start(g, load, !direct, direct));
     }
 
-    /** Network thread: [Stop], SetAVTransportURI when needed, then Play */
-    private void start(int g, Load load, boolean stopFirst) {
+    /**
+     * Network thread: [Stop], SetAVTransportURI, then Play.
+     *
+     * @param direct over a paused video, without Stop: a TV that refuses gets Stop after all
+     */
+    private void start(int g, Load load, boolean stopFirst, boolean direct) {
         if (g != mGen) {
             return;
         }
@@ -232,8 +257,22 @@ public final class DlnaRenderer {
                 load.mimeListener.onMime(mime);
             }
             String didl = Didl.build(load.title, load.url, mime, load.durationMs, load.sizeBytes, load.srtUrl);
-            Soap.call(mHttp, mDevice.avTransportUrl, Soap.AVT, "SetAVTransportURI", "InstanceID", "0",
-                    "CurrentURI", load.url, "CurrentURIMetaData", didl);
+            try {
+                setUri(load, didl);
+            } catch (IOException e) {
+                if (!direct || g != mGen) {
+                    throw e;
+                }
+                try {
+                    Soap.call(mHttp, mDevice.avTransportUrl, Soap.AVT, "Stop", "InstanceID", "0");
+                } catch (IOException ignored) {
+                    // the next call tells
+                }
+                if (g != mGen) {
+                    return;
+                }
+                setUri(load, didl);
+            }
             uriSet = true;
             if (g != mGen) {
                 return;
@@ -271,6 +310,11 @@ public final class DlnaRenderer {
                 fail(FAIL_REFUSED, mLastError);
             }
         });
+    }
+
+    private void setUri(Load load, String didl) throws IOException {
+        Soap.call(mHttp, mDevice.avTransportUrl, Soap.AVT, "SetAVTransportURI", "InstanceID", "0",
+                "CurrentURI", load.url, "CurrentURIMetaData", didl);
     }
 
     /** Network thread. @return false when the TV refused it (705) */
@@ -397,7 +441,10 @@ public final class DlnaRenderer {
                 mCallback.onFinished();
                 return;
             }
-            mCallback.onProgress("PLAYING".equals(state), mPositionMs, mDurationMs);
+            if (playing && !reset && position > 0) {
+                planEndPause(position);
+            }
+            mCallback.onProgress(playing, mPositionMs, mDurationMs);
         } else if ("STOPPED".equals(state) || "NO_MEDIA_PRESENT".equals(state)) {
             // The last position known is up to a few seconds old: count what played since
             long reached = mPositionMs + (mPlayingAt >= 0 ? Math.min(now - mPlayingAt, MAX_UNSEEN_MS) : 0);
@@ -413,6 +460,54 @@ public final class DlnaRenderer {
             mCallback.onFinished();
         }
         // TRANSITIONING: buffering (after a seek): wait
+    }
+
+    /** Near the end, with another video to follow: pause just before it (positions come in whole seconds, once a second) */
+    private void planEndPause(long position) {
+        long left = mDurationMs - position - END_PAUSE_MS;
+        if (mEndPausePending || mDurationMs < 10_000 || left > POLL_MS + 500 || !mCallback.isNextExpected()) {
+            return;
+        }
+        mEndPausePending = true;
+        mMain.postDelayed(mEndPause, Math.max(0, left));
+    }
+
+    private void pauseAtEnd() {
+        mEndPausePending = false;
+        if (mReleased || !mActive || !"PLAYING".equals(mState)) {
+            return;
+        }
+        command("Pause", "InstanceID", "0");
+        end();
+        mPausedAtEnd = true;
+        mMain.postDelayed(mEndWait, END_WAIT_MS);
+        mCallback.onFinished();
+    }
+
+    /** No other video came: let this one end, and the TV do as it always does then */
+    private void playToTheEnd() {
+        if (mReleased || !mPausedAtEnd) {
+            return;
+        }
+        mPausedAtEnd = false;
+        final int g = mGen;
+        mNet.execute(() -> {
+            if (g != mGen) {
+                return;
+            }
+            try {
+                sendPlay();
+            } catch (IOException ignored) {
+                // it stays paused
+            }
+        });
+    }
+
+    private void cancelEnd() {
+        mMain.cancel(mEndPause);
+        mMain.cancel(mEndWait);
+        mEndPausePending = false;
+        mPausedAtEnd = false;
     }
 
     private boolean stillAtEnd(long now) {
@@ -435,9 +530,19 @@ public final class DlnaRenderer {
         mStartBusy = true;
         final int g = mGen;
         final Load load = mLoad;
+        if (mDirect) {
+            if ("TRANSITIONING".equals(mState) && !mPlayRefused && mLastPlayAt - mLoadAt < DIRECT_LIMIT_MS) {
+                mStartBusy = false; // loading: give it time
+                return;
+            }
+            mDirect = false; // opening over the paused video did not work: the usual way
+            mUriSet = false;
+            mNet.execute(() -> start(g, load, true, false));
+            return;
+        }
         final boolean uriSet = mUriSet;
         if (!uriSet) {
-            mNet.execute(() -> start(g, load, false));
+            mNet.execute(() -> start(g, load, false, false));
             return;
         }
         mNet.execute(() -> {
@@ -468,6 +573,8 @@ public final class DlnaRenderer {
     private void end() {
         mActive = false;
         mMain.cancel(mPollTick);
+        mMain.cancel(mEndPause);
+        mEndPausePending = false;
     }
 
     // --- commands (main thread) ---
@@ -480,6 +587,8 @@ public final class DlnaRenderer {
     }
 
     public void pause() {
+        mMain.cancel(mEndPause);
+        mEndPausePending = false;
         command("Pause", "InstanceID", "0");
         if (mStarted) {
             mState = "PAUSED_PLAYBACK";
@@ -500,6 +609,8 @@ public final class DlnaRenderer {
     }
 
     private void seekNow(long positionMs) {
+        mMain.cancel(mEndPause);
+        mEndPausePending = false;
         mSeekTarget = Math.max(0, positionMs);
         mSeekTries = 1;
         mSeekSentAt = mMain.now();
@@ -631,13 +742,53 @@ public final class DlnaRenderer {
     }
 
     /**
+     * Another video is being prepared: the TV stays on the current one, paused, so that it does not close its player.
+     * Its file must stay until the next video plays.
+     *
+     * @return false when nothing was playing yet: stopped instead, the file can go
+     */
+    public boolean hold() {
+        if (mReleased) {
+            return false;
+        }
+        if (mHeld) {
+            return true; // yet another video, before the last one was sent
+        }
+        if (!mStarted || mStopSentGen == mGen) {
+            stop();
+            return false;
+        }
+        final boolean paused = mPausedAtEnd;
+        final int g = paused ? mGen : ++mGen; // at the end, its Pause may still be queued
+        end();
+        cancelEnd();
+        mState = null;
+        mHeld = true;
+        if (!paused) {
+            mNet.execute(() -> {
+                if (g != mGen) {
+                    return;
+                }
+                try {
+                    Soap.call(mHttp, mDevice.avTransportUrl, Soap.AVT, "Pause", "InstanceID", "0");
+                } catch (IOException ignored) {
+                    // already paused or stopped
+                }
+            });
+        }
+        return true;
+    }
+
+    /**
      * Stops at once: nothing queued for the video reaches the TV after this, and Stop is sent last (the phone does not
      * wait for it). No callback after this.
      */
     public void stop() {
         mStopSentGen = ++mGen;
         mState = null;
+        mHeld = false;
         end();
+        cancelEnd();
         mNet.execute(() -> {
             try {
                 Soap.call(mHttp, mDevice.avTransportUrl, Soap.AVT, "Stop", "InstanceID", "0");

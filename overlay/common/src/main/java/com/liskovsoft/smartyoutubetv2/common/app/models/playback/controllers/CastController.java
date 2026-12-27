@@ -599,6 +599,13 @@ public class CastController extends BasePlayerController implements CastBridge.L
     }
 
     @Override
+    public boolean isNextExpected() {
+        return getPlayer() != null && getMainController() != null
+                && com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData.instance(getContext()).getPlaybackMode()
+                != com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants.PLAYBACK_MODE_PAUSE;
+    }
+
+    @Override
     public void onRemoteFinished() {
         if (getPlayer() == null || getMainController() == null) {
             return;

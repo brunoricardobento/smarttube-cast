@@ -17,6 +17,7 @@ public class DlnaRendererTest {
     private List<String> events;
     private DlnaRenderer renderer;
     private final List<String> mimes = new ArrayList<>();
+    private boolean next;
 
     @Before
     public void setUp() {
@@ -39,6 +40,11 @@ public class DlnaRendererTest {
             @Override
             public void onFinished() {
                 events.add("finished");
+            }
+
+            @Override
+            public boolean isNextExpected() {
+                return next;
             }
 
             @Override
@@ -269,6 +275,131 @@ public class DlnaRendererTest {
         assertEquals("http://phone/b/video.mp4", tv.lastUri);
         assertEquals("PLAYING", tv.state);
         assertEquals(2, count(events, "playing"));
+    }
+
+    private void playAThenHold() {
+        renderer.load(load("http://phone/a/video.mp4", 0));
+        loop.advance(2_000);
+        tv.positionMs = 100_000;
+        loop.advance(1_500);
+        tv.actions.clear();
+        assertTrue(renderer.hold());
+        loop.advance(17_000); // preparing
+        assertEquals("PAUSED_PLAYBACK", tv.state);
+    }
+
+    @Test
+    public void theNextVideoOpensOverThePausedOne() {
+        playAThenHold();
+        assertTrue(renderer.hold()); // yet another one was chosen
+        renderer.load(load("http://phone/b/video.mp4", 0));
+        loop.advance(2_000);
+        assertEquals("http://phone/b/video.mp4", tv.lastUri);
+        assertEquals("PLAYING", tv.state);
+        assertEquals("the TV never leaves its player", 0, tv.count("Stop"));
+        assertEquals(1, tv.count("Pause"));
+        assertEquals(2, count(events, "playing"));
+        assertEquals(2, events.size());
+    }
+
+    @Test
+    public void aTvThatWantsStopFirstGetsIt() {
+        tv.onlyWhenStopped = true;
+        playAThenHold();
+        renderer.load(load("http://phone/b/video.mp4", 0));
+        loop.advance(2_000);
+        assertEquals("http://phone/b/video.mp4", tv.lastUri);
+        assertEquals("PLAYING", tv.state);
+        assertEquals(1, tv.count("Stop"));
+    }
+
+    @Test
+    public void aTvStuckOnThePausedVideoIsStartedTheUsualWay() {
+        tv.stuckWhenDirect = true;
+        playAThenHold();
+        renderer.load(load("http://phone/b/video.mp4", 0));
+        loop.advance(8_000);
+        assertEquals("PLAYING", tv.state);
+        assertEquals(1, tv.count("Stop"));
+        assertEquals(2, count(events, "playing"));
+    }
+
+    @Test
+    public void stopWhilePreparingStopsThePausedVideo() {
+        playAThenHold();
+        renderer.release();
+        loop.advance(30_000);
+        assertEquals("STOPPED", tv.state);
+        assertEquals("Stop", tv.last());
+        assertEquals(1, count(events, "playing"));
+    }
+
+    /** A Stop could close the TV's question */
+    @Test
+    public void noStopWhileWaitingForThePermission() {
+        tv.needsPermission = true;
+        renderer.load(load("http://phone/a/video.mp4", 0));
+        loop.advance(30_000);
+        assertEquals(1, tv.count("Stop"));
+        assertTrue(tv.count("Play") > 5);
+    }
+
+    @Test
+    public void nothingToHoldBeforeItPlays() {
+        tv.needsPermission = true;
+        renderer.load(load("http://phone/a/video.mp4", 0));
+        loop.advance(2_000);
+        assertFalse(renderer.hold());
+        loop.pump();
+        assertEquals("Stop", tv.last());
+    }
+
+    @Test
+    public void pausedJustBeforeTheEndWhenAnotherFollows() {
+        next = true;
+        renderer.load(load("http://phone/a/video.mp4", 0));
+        loop.advance(2_000);
+        tv.positionMs = 597_000;
+        loop.advance(3_000);
+        assertEquals(1, count(events, "finished"));
+        assertEquals("PAUSED_PLAYBACK", tv.state);
+        tv.actions.clear();
+        assertTrue(renderer.hold());
+        loop.advance(30_000); // a long preparation: it stays paused
+        assertEquals("PAUSED_PLAYBACK", tv.state);
+        renderer.load(load("http://phone/b/video.mp4", 0));
+        loop.advance(2_000);
+        assertEquals("PLAYING", tv.state);
+        assertEquals(0, tv.count("Stop"));
+        assertEquals(1, count(events, "finished"));
+    }
+
+    @Test
+    public void playsToTheEndWhenNoVideoCame() {
+        next = true;
+        renderer.load(load("http://phone/a/video.mp4", 0));
+        loop.advance(2_000);
+        tv.positionMs = 597_000;
+        loop.advance(3_000);
+        assertEquals("PAUSED_PLAYBACK", tv.state);
+        loop.advance(DlnaRenderer.END_WAIT_MS);
+        assertEquals("PLAYING", tv.state);
+        assertEquals(1, count(events, "finished"));
+    }
+
+    @Test
+    public void aSeekBackCancelsThePauseAtTheEnd() {
+        next = true;
+        renderer.load(load("http://phone/a/video.mp4", 0));
+        loop.advance(2_000);
+        tv.positionMs = 597_000;
+        while (tv.count("GetPositionInfo") < 1 || renderer.getPositionMs() != 597_000) {
+            loop.advance(100);
+        }
+        renderer.seek(10_000);
+        loop.advance(5_000);
+        assertEquals("PLAYING", tv.state);
+        assertFalse(events.contains("finished"));
     }
 
     @Test

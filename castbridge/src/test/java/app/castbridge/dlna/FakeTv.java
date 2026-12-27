@@ -23,6 +23,11 @@ final class FakeTv implements DlnaHttp {
     String lastMetadata;
     String sink = "http-get:*:video/mp4:*,http-get:*:video/x-mkv:*";
     Runnable onSetUri;
+    /** SetAVTransportURI is refused unless stopped */
+    boolean onlyWhenStopped;
+    /** Opened over another video, it accepts everything but never plays */
+    boolean stuckWhenDirect;
+    private boolean stuck;
 
     @Override
     public Response get(String url) throws IOException {
@@ -44,6 +49,11 @@ final class FakeTv implements DlnaHttp {
                 state = "STOPPED";
                 return ok(action, "");
             case "SetAVTransportURI":
+                boolean direct = "PLAYING".equals(state) || "PAUSED_PLAYBACK".equals(state);
+                if (direct && onlyWhenStopped) {
+                    return fault(701, "Transition not available");
+                }
+                stuck = direct && stuckWhenDirect;
                 lastUri = arg(body, "CurrentURI");
                 lastMetadata = arg(body, "CurrentURIMetaData");
                 state = "STOPPED";
@@ -56,7 +66,9 @@ final class FakeTv implements DlnaHttp {
                 if (needsPermission && !allowed) {
                     return fault(705, "Transport is locked");
                 }
-                state = "PLAYING";
+                if (!stuck) {
+                    state = "PLAYING";
+                }
                 return ok(action, "");
             case "Pause":
                 state = "PAUSED_PLAYBACK";

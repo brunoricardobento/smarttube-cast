@@ -105,6 +105,9 @@ app installs **next to** the official SmartTube instead of replacing it. It adds
       SetAVTransportURI (with DIDL-Lite) then Play; pause, Seek (REL_TIME), volume and mute; the state and position are
       asked every second. Stopped near the end: next video. Stopped elsewhere on the TV: "Playback was stopped on the
       TV".
+    - **Between videos:** the TV stays on the old video, paused, while the next one is prepared, and the next one is
+      opened over it (stopped, a Samsung goes back to its channel). When another video follows, the pause comes about a
+      second before the end. A TV that does not take this gets Stop first.
     - **The TV's OK:** while the TV does not start (UPnP error 705, or TRANSITIONING / STOPPED), Play is sent again every
       4 s; after 8 s the phone says to confirm on the TV that this device may play; after 2 minutes it gives up.
     - **Subtitles:** SubRip, in the DIDL-Lite and in Samsung's `CaptionInfo.sec` header. A TV reads them only when it
@@ -220,14 +223,12 @@ diagnostic report (what YouTube gave each client) is technical and stays in Engl
 - [ ] DLNA (Samsung): the TV appears in the list (or with Add TV by IP), asks for the OK and plays
 - [x] DLNA (Samsung Q7F): YouTube's own 360p file plays, the fragmented HD file does not start
 - [x] DLNA (Samsung Q7F): the HD file with the full index plays (build 57)
-- [ ] DLNA (Samsung Q7F): sound and image stay together
-- [x] DLNA (Samsung Q7F): seeking is instant; subtitles can be switched
-- [ ] DLNA: volume moves by 1 per key press (build 57: it worked, but by 4 or 5)
+- [x] DLNA (Samsung Q7F): sound and image stay together; pause and resume
+- [x] DLNA (Samsung Q7F): seeking is instant; subtitles can be switched; volume moves by 1 per key press
 - [x] DLNA (Samsung Q7F): a 1 h 41 min video takes 17 s to start (its index is read first)
-- [ ] DLNA: switch videos several times in a row (build 57: it switched, a little slowly, but the cast closed once: the
-  old video's file was removed while the TV still played it; fixed, to be tested)
-- [ ] DLNA: next video at the end (build 57: it did not start; end detection made more tolerant, to be tested)
-- [ ] DLNA: pause; stop while the video is still loading
+- [x] DLNA (Samsung Q7F): stop while the video is still loading
+- [x] DLNA (Samsung Q7F): switching videos several times, and the next video at the end (build 58)
+- [ ] DLNA: between two videos the TV stays on the old one, paused, instead of going back to its channel (build 58 did)
 - [ ] Chromecast after the DLNA changes: Stop while connecting; "stopped on the TV" when ended with the TV's remote
 
 ## License
