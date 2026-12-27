@@ -139,7 +139,7 @@ public class IndexedStreamTest {
                 dropped.setSoLinger(true, 0); // cut, not closed politely
                 dropped.getOutputStream().write(("GET " + uri.getPath() + " HTTP/1.1\r\nHost: x\r\n\r\n").getBytes("US-ASCII"));
                 HttpURLConnection other = connect("GET", "bytes=" + i * 50_000 + "-");
-                assertEquals(206, other.getResponseCode());
+                assertEquals("round " + i, 206, other.getResponseCode());
                 InputStream in = other.getInputStream();
                 new DataInputStream(dropped.getInputStream()).readFully(new byte[1000]);
                 dropped.close();
@@ -147,6 +147,26 @@ public class IndexedStreamTest {
             }
         }
         assertEquals(200, connect("HEAD", null).getResponseCode());
+    }
+
+    /** Stopping ends the connections the TV still holds open: nothing is answered on them afterwards */
+    @Test
+    public void stoppingClosesOpenConnections() throws Exception {
+        mSession = open(() -> false);
+        URI uri = URI.create(mSession.getUrl());
+        try (Socket held = new Socket(uri.getHost(), uri.getPort())) {
+            held.setSoTimeout(10_000);
+            held.getOutputStream().write(("HEAD " + uri.getPath() + " HTTP/1.1\r\nHost: x\r\n\r\n").getBytes("US-ASCII"));
+            assertEquals('H', held.getInputStream().read());
+            mServer.stop();
+            int left;
+            try {
+                left = all(held.getInputStream()).length; // the rest of that answer, then the end
+            } catch (java.net.SocketException e) {
+                left = 0; // cut: also the end
+            }
+            assertTrue("only the answer already sent: " + left, left < 2000);
+        }
     }
 
     @Test

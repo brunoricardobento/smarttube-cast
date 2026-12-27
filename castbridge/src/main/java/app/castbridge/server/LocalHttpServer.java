@@ -12,9 +12,11 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketException;
 import java.nio.charset.Charset;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.SynchronousQueue;
@@ -34,6 +36,8 @@ public final class LocalHttpServer {
     private static final int CHUNK = 256 * 1024;
 
     private final Map<String, MediaResource> mRoutes = new ConcurrentHashMap<>();
+    /** Open connections: stopping closes them, or they would stay for as long as the TV keeps them */
+    private final Set<Socket> mSockets = Collections.newSetFromMap(new ConcurrentHashMap<Socket, Boolean>());
     private ServerSocket mServerSocket;
     private ExecutorService mPool;
     private Thread mAcceptThread;
@@ -84,6 +88,9 @@ public final class LocalHttpServer {
         if (mPool != null) {
             mPool.shutdownNow();
             mPool = null;
+        }
+        for (Socket socket : mSockets) {
+            closeQuietly(socket);
         }
     }
 
@@ -149,6 +156,7 @@ public final class LocalHttpServer {
     }
 
     private void handle(Socket socket) {
+        mSockets.add(socket); // before looking at mRunning, so that stop() misses none
         try {
             socket.setSoTimeout(SOCKET_TIMEOUT_MS);
             socket.setTcpNoDelay(true);
@@ -175,6 +183,7 @@ public final class LocalHttpServer {
             // Only this connection ends: uncaught, it would close the app
             Log.w(TAG, "connection failed", e);
         } finally {
+            mSockets.remove(socket);
             closeQuietly(socket);
         }
     }
