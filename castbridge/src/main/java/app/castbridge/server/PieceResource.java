@@ -73,10 +73,23 @@ public final class PieceResource implements MediaResource {
         final SegmentCache cache;
         final Segment segment;
         final PatchSpec patchSpec;
+        /** The part of the segment used: from this byte, this many */
+        final long from;
+        final long count;
+        /** What the TV is playing when it reads this */
+        final double timeSec;
         private List<FragmentPatcher.Patch> mPatches;
 
         SegmentPiece(long outStart, SegmentCache cache, Segment segment, PatchSpec patchSpec) {
+            this(outStart, cache, segment, patchSpec, 0, segment.length(), segment.timeSec);
+        }
+
+        SegmentPiece(long outStart, SegmentCache cache, Segment segment, PatchSpec patchSpec, long from, long count,
+                     double timeSec) {
             super(outStart);
+            this.from = from;
+            this.count = count;
+            this.timeSec = timeSec;
             this.cache = cache;
             this.segment = segment;
             this.patchSpec = patchSpec;
@@ -84,17 +97,17 @@ public final class PieceResource implements MediaResource {
 
         @Override
         long length() {
-            return segment.length();
+            return count;
         }
 
         @Override
         int read(long offsetInPiece, byte[] buf, int off, int len) throws IOException, InterruptedException {
             for (int attempt = 0; ; attempt++) {
-                File file = cache.get(segment);
+                File file = cache.get(segment, timeSec);
                 try (RandomAccessFile raf = new RandomAccessFile(file, "r")) {
                     List<FragmentPatcher.Patch> patches = patches(raf);
-                    int n = (int) Math.min(len, segment.length() - offsetInPiece);
-                    raf.seek(offsetInPiece);
+                    int n = (int) Math.min(len, count - offsetInPiece);
+                    raf.seek(from + offsetInPiece);
                     raf.readFully(buf, off, n);
                     if (patches != null) {
                         FragmentPatcher.apply(patches, offsetInPiece, buf, off, n);
@@ -135,6 +148,16 @@ public final class PieceResource implements MediaResource {
         public Builder segment(SegmentCache cache, Segment segment, PatchSpec patch) {
             mPieces.add(new SegmentPiece(mLength, cache, segment, patch));
             mLength += segment.length();
+            return this;
+        }
+
+        /** Only count bytes of the segment, from this one on; timeSec: what they play */
+        public Builder part(SegmentCache cache, Segment segment, long from, long count, double timeSec) {
+            if (from < 0 || count <= 0 || from + count > segment.length()) {
+                throw new IllegalArgumentException("Part outside its segment");
+            }
+            mPieces.add(new SegmentPiece(mLength, cache, segment, null, from, count, timeSec));
+            mLength += count;
             return this;
         }
 

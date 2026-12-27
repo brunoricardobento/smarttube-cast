@@ -108,7 +108,8 @@ public final class CastBridge {
     private boolean mAskingQuality;
     private MediaSpec mCurrentSpec;
     private StreamSession mStream;
-    private int mGeneration;
+    /** Changed on the main thread; the worker reads it to give up on a video no longer wanted */
+    private volatile int mGeneration;
     private long mLastPositionMs = -1;
     private boolean mFinishedReported;
     private WifiManager.WifiLock mWifiLock;
@@ -592,12 +593,12 @@ public final class CastBridge {
             error(mContext.getString(R.string.castbridge_no_stream));
             return;
         }
-        // WebM (VP9) cannot go as one MP4: DASH. A DLNA TV takes only one file: always MP4.
+        // WebM (VP9) cannot go as one MP4: DASH. A DLNA TV takes only one file: always an ordinary MP4.
         if (dlna && picked.streams.needsDash()) {
             error(mContext.getString(R.string.castbridge_no_stream));
             return;
         }
-        final StreamSession.Mode mode = dlna ? StreamSession.Mode.MUXED_MP4
+        final StreamSession.Mode mode = dlna ? StreamSession.Mode.INDEXED_MP4
                 : picked.streams.needsDash() ? StreamSession.Mode.DASH : getMode();
         if (mListener != null) {
             mListener.onStreamsChosen(picked.streams.label()
@@ -605,7 +606,7 @@ public final class CastBridge {
         }
 
         if (dlna) {
-            mDlnaLog.start(picked.streams.label() + ", " + (picked.streams.isAdaptive() ? "joined MP4 (fragments)"
+            mDlnaLog.start(picked.streams.label() + ", " + (picked.streams.isAdaptive() ? "joined MP4 (full index)"
                     : "YouTube's own file") + ", from " + spec.startPositionMs / 1000 + " s of " + spec.durationMs / 1000 + " s");
         }
 
@@ -624,10 +625,13 @@ public final class CastBridge {
             String failure = null;
             try {
                 mServer.start();
-                stream = StreamSession.open(picked, mode, fetcher, mServer, cacheRoot, host);
+                stream = StreamSession.open(picked, mode, fetcher, mServer, cacheRoot, host,
+                        () -> generation != mGeneration);
             } catch (IOException | RuntimeException e) {
                 Log.e(TAG, "Prepare failed", e);
                 failure = e.getMessage() != null ? e.getMessage() : e.toString();
+            } catch (OutOfMemoryError e) {
+                failure = "Not enough memory"; // the index of a video many hours long
             }
             final StreamSession ready = stream;
             final String error = failure;
@@ -646,6 +650,9 @@ public final class CastBridge {
                     return;
                 }
                 mStream = ready;
+                if (mDlna != null && ready.getNote() != null) {
+                    mDlnaLog.add("Prepared: " + ready.getNote());
+                }
                 if (mDlna != null) {
                     loadDlna(ready, picked, picked.startPositionMs);
                 } else {
@@ -1021,7 +1028,8 @@ public final class CastBridge {
             if (reason == DlnaRenderer.FAIL_NOT_STARTED) {
                 message = mContext.getString(R.string.castbridge_dlna_not_started);
             } else if (reason == DlnaRenderer.FAIL_REFUSED) {
-                message = mContext.getString(R.string.castbridge_dlna_refused, name, detail != null ? detail : "?");
+                message = mContext.getString(R.string.castbridge_dlna_refused, name, detail != null ? detail : "?")
+                        + "\n" + mContext.getString(R.string.castbridge_dlna_confirm_on_tv);
             } else {
                 message = mContext.getString(R.string.castbridge_dlna_no_answer, name);
             }

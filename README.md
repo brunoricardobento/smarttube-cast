@@ -96,7 +96,12 @@ app installs **next to** the official SmartTube instead of replacing it. It adds
     - **Add TV by IP** (first entry in the list): a private IPv4; Samsung's description (`http://IP:9197/dmr`) is tried,
       and when it fails the full description address is asked, on the same IP. Added TVs are saved, checked on every
       search, and can be removed from the same entry.
-    - **Playing:** always one MP4 file (not DASH), under the MIME type the TV lists in GetProtocolInfo.
+    - **The file:** one ordinary MP4, not fragmented (a Samsung Q7F did not start the fragmented one, but played an
+      ordinary one). The phone reads only the header of each fragment, which says where every frame is, and builds the
+      full index (`moov`) that goes first; the frames are then downloaded as the TV asks for them and copied as they
+      are, about a second of sound and a second of video at a time. Nothing is encoded, and only the index is kept in
+      memory. The total size is exact, so byte ranges (seeking) work.
+    - **Playing:** the file goes under the MIME type the TV lists in GetProtocolInfo.
       SetAVTransportURI (with DIDL-Lite) then Play; pause, Seek (REL_TIME), volume and mute; the state and position are
       asked every second. Stopped near the end: next video. Stopped elsewhere on the TV: "Playback was stopped on the
       TV".
@@ -182,7 +187,7 @@ of our files, not as a conflict.
   would fail on Android 14. 21.4+ fixes it, but needs a newer `androidx.core` than the one SmartTube enforces (1.9).
 - Needs Android 5+ on the phone. Without **Google Play** (Fire TV) there are no Chromecasts; DLNA TVs still work.
 - **DLNA**: speed is always 1×; DLNA TVs differ a lot, and only Samsung's behaviour was known when this was written.
-  The video goes as a fragmented MP4 (`moov` + `sidx` + fragments): most TVs play it, but not every one.
+  Each video takes a little longer to start than on a Chromecast, because its full index is built first.
 - SmartTube now uses `androidx.media` 1.6.0 (required by the Cast library) instead of 1.2.0: confirm that the normal
   player still works fine.
 
@@ -213,6 +218,8 @@ diagnostic report (what YouTube gave each client) is technical and stays in Engl
   above 1080p
 - [x] Quality question on the first connection to a new device; each device remembers its own
 - [ ] DLNA (Samsung): the TV appears in the list (or with Add TV by IP), asks for the OK and plays
+- [x] DLNA (Samsung Q7F): YouTube's own 360p file plays, the fragmented HD file does not start
+- [ ] DLNA (Samsung Q7F): the HD file with the full index plays, with sound and image together
 - [ ] DLNA: pause, seek forward and back, volume, subtitles switched, next video
 - [ ] DLNA: stop while the video is still loading; switch videos several times in a row
 - [ ] Chromecast after the DLNA changes: Stop while connecting; "stopped on the TV" when ended with the TV's remote

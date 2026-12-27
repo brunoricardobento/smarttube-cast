@@ -114,6 +114,11 @@ public final class SegmentCache {
      * Blocks until the segment is on disk and returns its file. Also moves the playhead there and queues what follows.
      */
     public File get(Segment segment) throws IOException, InterruptedException {
+        return get(segment, segment.timeSec);
+    }
+
+    /** The same, when what is read plays at timeSec (a point inside the segment) */
+    public File get(Segment segment, double timeSec) throws IOException, InterruptedException {
         Entry entry;
         synchronized (this) {
             checkOpen();
@@ -129,7 +134,7 @@ public final class SegmentCache {
             }
         }
 
-        onRead(segment.timeSec);
+        onRead(timeSec);
 
         long deadline = System.currentTimeMillis() + READ_WAIT_MS;
         synchronized (this) {

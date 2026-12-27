@@ -19,6 +19,11 @@ android {
         targetCompatibility JavaVersion.VERSION_1_8
     }
 
+    testOptions {
+        // android.util.Log does nothing in the JVM tests, so the server and the cache can be tested there
+        unitTests.returnDefaultValues = true
+    }
+
     lintOptions {
         abortOnError false
     }

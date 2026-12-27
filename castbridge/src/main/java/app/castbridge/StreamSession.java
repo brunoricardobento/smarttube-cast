@@ -15,6 +15,7 @@ import java.util.Map;
 
 import app.castbridge.cache.Segment;
 import app.castbridge.cache.SegmentCache;
+import app.castbridge.mp4.IndexedLayout;
 import app.castbridge.mp4.MuxLayout;
 import app.castbridge.mp4.TrackIndex;
 import app.castbridge.net.Fetcher;
@@ -35,8 +36,10 @@ public final class StreamSession {
     private static final long WEBM_BLOCK = 4L * 1024 * 1024;
 
     public enum Mode {
-        /** Video and sound joined into one fragmented MP4 (also what DLNA renderers need) */
+        /** Video and sound joined into one fragmented MP4 */
         MUXED_MP4,
+        /** Video and sound joined into one ordinary MP4 with a full index at the start, for DLNA TVs */
+        INDEXED_MP4,
         /** Both tracks as they are, plus a DASH manifest */
         DASH
     }
@@ -47,6 +50,8 @@ public final class StreamSession {
     private final String mUrl;
     private final String mContentType;
     private final long mDurationMs;
+    /** How it was prepared, for the diagnostic, or null */
+    private String mNote;
 
     private StreamSession(LocalHttpServer server, String prefix, SegmentCache cache, String url, String contentType, long durationMs) {
         mServer = server;
@@ -79,6 +84,10 @@ public final class StreamSession {
     /** The address the TV opens */
     public String getUrl() {
         return mUrl;
+    }
+
+    public String getNote() {
+        return mNote;
     }
 
     public String getContentType() {
@@ -127,7 +136,7 @@ public final class StreamSession {
      * Network: runs on a background thread.
      */
     public static StreamSession open(MediaSpec spec, Mode mode, Fetcher fetcher, LocalHttpServer server,
-                                     File cacheRoot, String hostAddress) throws IOException {
+                                     File cacheRoot, String hostAddress, FragmentHeaders.Cancel cancel) throws IOException {
         String token = randomToken();
         String prefix = "/" + token + "/";
         String base = "http://" + hostAddress + ":" + server.getPort() + prefix;
@@ -163,6 +172,20 @@ public final class StreamSession {
                     String mpd = DashManifest.build(sel.video, video, "v.mp4", sel.audio, audio, "a.mp4", durationMs);
                     server.register(prefix + "manifest.mpd", PieceResource.ofText(mpd, "application/dash+xml"));
                     session = new StreamSession(server, prefix, cache, base + "manifest.mpd", "application/dash+xml", durationMs);
+                } else if (mode == Mode.INDEXED_MP4) {
+                    FragmentHeaders read = FragmentHeaders.read(fetcher, spec.headers, video, sel.video.url, audio, sel.audio.url, cancel);
+                    IndexedLayout layout = IndexedLayout.build(video, read.video, audio, read.audio);
+                    PieceResource.Builder b = new PieceResource.Builder().bytes(layout.header);
+                    for (IndexedLayout.Part p : layout.parts) {
+                        Segment s = segments.get(p.trackId == IndexedLayout.VIDEO_TRACK_ID ? "v" : "a").get(p.fragment);
+                        b.part(cache, s, p.offset, p.length, p.timeSec);
+                    }
+                    if (b.length() != layout.totalLength) {
+                        throw new IllegalStateException("Layout length mismatch: " + b.length() + " != " + layout.totalLength);
+                    }
+                    server.register(prefix + "video.mp4", b.build("video/mp4"));
+                    session = new StreamSession(server, prefix, cache, base + "video.mp4", "video/mp4", durationMs);
+                    session.mNote = read.note + ", index " + layout.header.length / 1024 + " KB";
                 } else {
                     MuxLayout layout = MuxLayout.build(video, audio, durationMs);
                     PieceResource.Builder b = new PieceResource.Builder().bytes(layout.header);
@@ -321,7 +344,7 @@ public final class StreamSession {
         return index;
     }
 
-    private static byte[] fetch(Fetcher fetcher, String url, long start, long end, Map<String, String> headers) throws IOException {
+    static byte[] fetch(Fetcher fetcher, String url, long start, long end, Map<String, String> headers) throws IOException {
         IOException last = null;
         for (int attempt = 1; attempt <= 3; attempt++) {
             Fetcher.Response r = null;

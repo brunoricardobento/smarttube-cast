@@ -121,15 +121,23 @@ public final class LocalHttpServer {
     }
 
     private void acceptLoop() {
-        while (mRunning) {
+        ServerSocket server = mServerSocket;
+        while (mRunning && server != null) {
             Socket socket;
             try {
-                socket = mServerSocket.accept();
+                socket = server.accept();
             } catch (IOException e) {
-                if (mRunning) {
-                    Log.w(TAG, "accept: " + e.getMessage());
+                if (!mRunning || server.isClosed()) {
+                    return;
                 }
-                return;
+                // One connection that failed (e.g. dropped before it was taken) must not end the server
+                Log.w(TAG, "accept: " + e.getMessage());
+                try {
+                    Thread.sleep(100);
+                } catch (InterruptedException ie) {
+                    return;
+                }
+                continue;
             }
             try {
                 mPool.execute(() -> handle(socket));
@@ -163,6 +171,9 @@ public final class LocalHttpServer {
             Log.d(TAG, "connection: " + e.getMessage());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
+        } catch (RuntimeException e) {
+            // Only this connection ends: uncaught, it would close the app
+            Log.w(TAG, "connection failed", e);
         } finally {
             closeQuietly(socket);
         }
