@@ -19,6 +19,7 @@ public final class QualityPrefs {
     private static final String KEY_DEVICES = "devices";
     private static final String KEY_DASH = "dash";
     private static final String KEY_CAPTIONS = "captions";
+    private static final String KEY_TV_FOR_SENT = "tv_for_sent";
 
     private final SharedPreferences mPrefs;
 
@@ -45,6 +46,15 @@ public final class QualityPrefs {
 
     public void setCaptionLanguage(String language) {
         mPrefs.edit().putString(KEY_CAPTIONS, language != null ? language : "").apply();
+    }
+
+    /** The list of TVs opens by itself for a video another app sent (phones and tablets only) */
+    public boolean isTvAskedForSentVideo() {
+        return mPrefs.getBoolean(KEY_TV_FOR_SENT, true);
+    }
+
+    public void setTvAskedForSentVideo(boolean ask) {
+        mPrefs.edit().putBoolean(KEY_TV_FOR_SENT, ask).apply();
     }
 
     /** The fixed choices (QualityPreset.choices()), lowest first */

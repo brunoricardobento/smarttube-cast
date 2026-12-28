@@ -15,6 +15,7 @@
     <string name="castbridge_quality_title">Qualitat a la TV</string>
     <string name="castbridge_recommended">recomanat</string>
     <string name="castbridge_dash_mode">Mode DASH: activat per a Chromecast i Android TV · desactiva\'l només per enviar per DLNA</string>
+    <string name="castbridge_ask_tv_for_sent">Tria la TV de seguida quan una altra aplicació envia un vídeo</string>
     <string name="castbridge_next_device">el dispositiu següent</string>
     <string name="castbridge_sabr_only">YouTube només ha donat el fitxer de 360p per a aquest vídeo: no hi ha cap flux HD per emetre</string>
     <string name="castbridge_report">Diagnòstic de l\'últim vídeo</string>

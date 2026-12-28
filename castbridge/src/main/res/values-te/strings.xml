@@ -15,6 +15,7 @@
     <string name="castbridge_quality_title">TVలో నాణ్యత</string>
     <string name="castbridge_recommended">సిఫార్సు చేయబడింది</string>
     <string name="castbridge_dash_mode">DASH మోడ్: Chromecast, Android TV కోసం ఆన్ · DLNA ద్వారా పంపడానికి మాత్రమే ఆఫ్ చేయండి</string>
+    <string name="castbridge_ask_tv_for_sent">మరో యాప్ వీడియో పంపినప్పుడు వెంటనే టీవీని ఎంచుకోండి</string>
     <string name="castbridge_next_device">తదుపరి పరికరం</string>
     <string name="castbridge_sabr_only">ఈ వీడియోకు YouTube 360p ఫైల్‌ను మాత్రమే ఇచ్చింది: ప్రసారం చేయడానికి HD స్ట్రీమ్ లేదు</string>
     <string name="castbridge_report">చివరి వీడియో డయాగ్నస్టిక్</string>

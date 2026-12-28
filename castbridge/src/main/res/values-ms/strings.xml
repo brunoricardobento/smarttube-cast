@@ -15,6 +15,7 @@
     <string name="castbridge_quality_title">Kualiti pada TV</string>
     <string name="castbridge_recommended">disyorkan</string>
     <string name="castbridge_dash_mode">Mod DASH: hidup untuk Chromecast dan Android TV · matikan hanya untuk hantar melalui DLNA</string>
+    <string name="castbridge_ask_tv_for_sent">Pilih TV terus apabila aplikasi lain menghantar video</string>
     <string name="castbridge_next_device">peranti seterusnya</string>
     <string name="castbridge_sabr_only">YouTube hanya memberikan fail 360p untuk video ini: tiada strim HD untuk dihantar</string>
     <string name="castbridge_report">Diagnostik video terakhir</string>

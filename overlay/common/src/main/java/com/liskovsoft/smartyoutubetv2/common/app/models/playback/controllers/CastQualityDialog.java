@@ -15,7 +15,8 @@ import app.castbridge.R;
 
 /**
  * The quality the TV gets (a file of this fork): opened by the HQ button on the cast panel or a long press on the Cast
- * button, and asked once the first time a device is used. The MP4 / DASH mode, then the fixed H.264 choices (the
+ * button, and asked once the first time a device is used. The MP4 / DASH mode, whether a video sent by another app
+ * opens the list of TVs, then the fixed H.264 choices (the
  * Chromecast v2 one in another colour), the one this device uses ticked (remembered per Cast device). Built with
  * SmartTube's own dialogs: touch and remote work.
  */
@@ -60,6 +61,12 @@ final class CastQualityDialog {
             mBridge.setMode(option.isSelected() ? StreamSession.Mode.DASH : StreamSession.Mode.MUXED_MP4);
             onChanged.run();
         }, mBridge.getMode() == StreamSession.Mode.DASH));
+
+        if (CastPlayerUi.isHandheld(mActivity)) {
+            mDialog.appendSingleSwitch(UiOptionItem.from(str(R.string.castbridge_ask_tv_for_sent),
+                    option -> mBridge.getQualityPrefs().setTvAskedForSentVideo(option.isSelected()),
+                    mBridge.getQualityPrefs().isTvAskedForSentVideo()));
+        }
 
         // Separator: a row that does nothing
         mDialog.appendSingleButton(UiOptionItem.from(separator(str(R.string.castbridge_resolution)), option -> { }));

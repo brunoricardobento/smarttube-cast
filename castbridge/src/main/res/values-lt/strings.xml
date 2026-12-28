@@ -15,6 +15,7 @@
     <string name="castbridge_quality_title">Kokybė TV</string>
     <string name="castbridge_recommended">rekomenduojama</string>
     <string name="castbridge_dash_mode">DASH režimas: įjungtas Chromecast ir Android TV · išjunkite tik siųsdami per DLNA</string>
+    <string name="castbridge_ask_tv_for_sent">Iškart pasirinkti televizorių, kai kita programa atsiunčia vaizdo įrašą</string>
     <string name="castbridge_next_device">kitas įrenginys</string>
     <string name="castbridge_sabr_only">YouTube šiam vaizdo įrašui pateikė tik 360p failą: nėra HD srauto perdavimui</string>
     <string name="castbridge_report">Paskutinio vaizdo įrašo diagnostika</string>

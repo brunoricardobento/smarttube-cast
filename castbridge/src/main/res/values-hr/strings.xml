@@ -15,6 +15,7 @@
     <string name="castbridge_quality_title">Kvaliteta na TV-u</string>
     <string name="castbridge_recommended">preporučeno</string>
     <string name="castbridge_dash_mode">DASH način: uključen za Chromecast i Android TV · isključi samo za slanje putem DLNA-a</string>
+    <string name="castbridge_ask_tv_for_sent">Odaberi TV odmah kada druga aplikacija pošalje videozapis</string>
     <string name="castbridge_next_device">sljedeći uređaj</string>
     <string name="castbridge_sabr_only">YouTube je za ovaj videozapis dao samo datoteku od 360p: nema HD streama za emitiranje</string>
     <string name="castbridge_report">Dijagnostika posljednjeg videozapisa</string>

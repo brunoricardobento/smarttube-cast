@@ -15,6 +15,7 @@
     <string name="castbridge_quality_title">Laatu TV:ssä</string>
     <string name="castbridge_recommended">suositus</string>
     <string name="castbridge_dash_mode">DASH-tila: päällä Chromecastille ja Android TV:lle · pois vain DLNA-lähetystä varten</string>
+    <string name="castbridge_ask_tv_for_sent">Valitse TV heti, kun toinen sovellus lähettää videon</string>
     <string name="castbridge_next_device">seuraava laite</string>
     <string name="castbridge_sabr_only">YouTube antoi tälle videolle vain 360p-tiedoston: castattavaa HD-streamia ei ole</string>
     <string name="castbridge_report">Viimeisen videon diagnostiikka</string>

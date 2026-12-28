@@ -15,6 +15,7 @@
     <string name="castbridge_quality_title">Jakość na telewizorze</string>
     <string name="castbridge_recommended">zalecane</string>
     <string name="castbridge_dash_mode">Tryb DASH: włączony dla Chromecast i Android TV · wyłącz tylko przy wysyłaniu przez DLNA</string>
+    <string name="castbridge_ask_tv_for_sent">Wybierz telewizor od razu, gdy inna aplikacja wyśle film</string>
     <string name="castbridge_next_device">następne urządzenie</string>
     <string name="castbridge_sabr_only">YouTube udostępnił dla tego filmu tylko plik 360p: brak strumienia HD do przesłania</string>
     <string name="castbridge_report">Diagnostyka ostatniego filmu</string>

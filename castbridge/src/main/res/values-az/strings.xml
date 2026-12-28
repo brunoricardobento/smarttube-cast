@@ -15,6 +15,7 @@
     <string name="castbridge_quality_title">TV-də keyfiyyət</string>
     <string name="castbridge_recommended">tövsiyə olunur</string>
     <string name="castbridge_dash_mode">DASH rejimi: Chromecast və Android TV üçün aktiv · yalnız DLNA ilə göndərmək üçün söndürün</string>
+    <string name="castbridge_ask_tv_for_sent">Başqa tətbiq video göndərəndə televizoru dərhal seç</string>
     <string name="castbridge_next_device">növbəti cihaz</string>
     <string name="castbridge_sabr_only">YouTube bu video üçün yalnız 360p fayl verdi: yayımlamaq üçün HD axın yoxdur</string>
     <string name="castbridge_report">Son videonun diaqnostikası</string>

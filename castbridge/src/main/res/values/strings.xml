@@ -15,6 +15,7 @@
     <string name="castbridge_quality_title">Quality on the TV</string>
     <string name="castbridge_recommended">recommended</string>
     <string name="castbridge_dash_mode">DASH mode: on for Chromecast and Android TV · off only to send via DLNA</string>
+    <string name="castbridge_ask_tv_for_sent">Choose the TV right away when another app sends a video</string>
     <string name="castbridge_next_device">next device</string>
     <string name="castbridge_sabr_only">YouTube only gave the 360p file for this video: no HD stream to cast</string>
     <string name="castbridge_report">Diagnostic of the last video</string>

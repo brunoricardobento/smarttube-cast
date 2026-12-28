@@ -15,6 +15,7 @@
     <string name="castbridge_quality_title">Kvalitāte TV</string>
     <string name="castbridge_recommended">ieteicams</string>
     <string name="castbridge_dash_mode">DASH režīms: ieslēgts Chromecast un Android TV · izslēdziet tikai sūtīšanai, izmantojot DLNA</string>
+    <string name="castbridge_ask_tv_for_sent">Izvēlēties TV uzreiz, kad cita lietotne nosūta video</string>
     <string name="castbridge_next_device">nākamā ierīce</string>
     <string name="castbridge_sabr_only">YouTube šim videoklipam nodrošināja tikai 360p failu: nav HD straumes pārraidei</string>
     <string name="castbridge_report">Pēdējā videoklipa diagnostika</string>

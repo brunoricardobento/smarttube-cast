@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
 import android.app.Activity;
+import android.os.SystemClock;
 import android.view.KeyEvent;
 
 import com.liskovsoft.googlecommon.common.helpers.DefaultHeaders;
@@ -28,6 +29,7 @@ import app.castbridge.MediaSpec;
 import app.castbridge.StreamCandidate;
 import app.castbridge.StreamPicker;
 import app.castbridge.StreamSession;
+import app.castbridge.VideoHandOff;
 import app.castbridge.net.Fetcher;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.Disposable;
@@ -224,6 +226,23 @@ public class CastController extends BasePlayerController implements CastBridge.L
         }
     }
 
+    /**
+     * The player has a video that another app sent: the list of TVs opens, as if the Cast button was pressed. While
+     * casting there is nothing to ask: onVideoLoaded sends it to the TV.
+     */
+    private void askTvIfSent(Video item) {
+        if (item == null || !VideoHandOff.get().take(item.videoId, SystemClock.elapsedRealtime())
+                || mCasting || item.isLive || !CastPlayerUi.isHandheld(getContext()) || !CastBridge.isAvailable(getContext())) {
+            return;
+        }
+        if (mBridge == null) {
+            onInit();
+        }
+        if (mBridge != null && mBridge.getQualityPrefs().isTvAskedForSentVideo()) {
+            onCastButton();
+        }
+    }
+
     private void onCastButton() {
         if (mBridge == null) {
             onInit();
@@ -247,7 +266,13 @@ public class CastController extends BasePlayerController implements CastBridge.L
             return;
         }
         long position = getPlayer() != null ? getPlayer().getPositionMs() : 0;
-        loadSpec(video, position, spec -> mBridge.requestCast(activity, spec));
+        loadSpec(video, position, spec -> {
+            // It can take seconds: the player may be closed, or on another video, by now
+            Video now = getVideo();
+            if (!activity.isFinishing() && !activity.isDestroyed() && now != null && video.videoId.equals(now.videoId)) {
+                mBridge.requestCast(activity, spec);
+            }
+        });
     }
 
     /** Long press: quality on the TV (favourites per device, MP4 / DASH) */
@@ -493,6 +518,7 @@ public class CastController extends BasePlayerController implements CastBridge.L
 
     @Override
     public void onVideoLoaded(Video item) {
+        askTvIfSent(item);
         if (!mCasting || mBridge == null || item == null || item.videoId == null) {
             return;
         }

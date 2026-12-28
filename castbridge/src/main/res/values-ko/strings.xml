@@ -15,6 +15,7 @@
     <string name="castbridge_quality_title">TV 화질</string>
     <string name="castbridge_recommended">권장</string>
     <string name="castbridge_dash_mode">DASH 모드: Chromecast 및 Android TV에서는 사용 · DLNA로 보낼 때만 사용 안함</string>
+    <string name="castbridge_ask_tv_for_sent">다른 앱에서 동영상을 보내면 바로 TV 선택</string>
     <string name="castbridge_next_device">다음 기기</string>
     <string name="castbridge_sabr_only">YouTube에서 이 동영상의 360p 파일만 제공했습니다. 전송할 수 있는 HD 스트림이 없습니다</string>
     <string name="castbridge_report">마지막 동영상 진단</string>

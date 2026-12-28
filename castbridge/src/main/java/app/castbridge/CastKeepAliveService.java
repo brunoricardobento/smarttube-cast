@@ -82,7 +82,8 @@ public class CastKeepAliveService extends Service {
         Intent open = null;
         if (videoId != null) {
             open = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/watch?v=" + videoId))
-                    .setPackage(context.getPackageName()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    .setPackage(context.getPackageName()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    .putExtra(VideoHandOff.EXTRA_OWN, true);
             if (context.getPackageManager().resolveActivity(open, 0) == null) {
                 open = null;
             }

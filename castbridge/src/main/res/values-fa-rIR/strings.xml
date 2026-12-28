@@ -15,6 +15,7 @@
     <string name="castbridge_quality_title">کیفیت روی تلویزیون</string>
     <string name="castbridge_recommended">پیشنهادی</string>
     <string name="castbridge_dash_mode">حالت DASH: روشن برای Chromecast و Android TV · فقط برای ارسال از طریق DLNA خاموش کنید</string>
+    <string name="castbridge_ask_tv_for_sent">انتخاب فوری تلویزیون وقتی برنامهٔ دیگری ویدیو می‌فرستد</string>
     <string name="castbridge_next_device">دستگاه بعدی</string>
     <string name="castbridge_sabr_only">YouTube فقط فایل 360p را برای این ویدیو ارائه کرد: جریان HD برای پخش وجود ندارد</string>
     <string name="castbridge_report">گزارش عیب‌یابی آخرین ویدیو</string>

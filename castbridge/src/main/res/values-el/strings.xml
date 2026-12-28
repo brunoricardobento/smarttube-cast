@@ -15,6 +15,7 @@
     <string name="castbridge_quality_title">Ποιότητα στην τηλεόραση</string>
     <string name="castbridge_recommended">συνιστάται</string>
     <string name="castbridge_dash_mode">Λειτουργία DASH: ενεργή για Chromecast και Android TV · απενεργοποιήστε μόνο για αποστολή μέσω DLNA</string>
+    <string name="castbridge_ask_tv_for_sent">Επιλογή τηλεόρασης αμέσως όταν άλλη εφαρμογή στέλνει βίντεο</string>
     <string name="castbridge_next_device">επόμενη συσκευή</string>
     <string name="castbridge_sabr_only">Το YouTube έδωσε μόνο το αρχείο 360p για αυτό το βίντεο: δεν υπάρχει ροή HD για μετάδοση</string>
     <string name="castbridge_report">Διάγνωση του τελευταίου βίντεο</string>

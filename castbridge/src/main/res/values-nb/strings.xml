@@ -15,6 +15,7 @@
     <string name="castbridge_quality_title">Kvalitet på TV-en</string>
     <string name="castbridge_recommended">anbefalt</string>
     <string name="castbridge_dash_mode">DASH-modus: på for Chromecast og Android TV · av bare for sending via DLNA</string>
+    <string name="castbridge_ask_tv_for_sent">Velg TV-en med en gang når en annen app sender en video</string>
     <string name="castbridge_next_device">neste enhet</string>
     <string name="castbridge_sabr_only">YouTube ga bare 360p-filen for denne videoen: ingen HD-strøm å caste</string>
     <string name="castbridge_report">Diagnostikk for siste video</string>

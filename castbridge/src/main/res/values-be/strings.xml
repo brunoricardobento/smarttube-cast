@@ -15,6 +15,7 @@
     <string name="castbridge_quality_title">Якасць на тэлевізары</string>
     <string name="castbridge_recommended">рэкамендуецца</string>
     <string name="castbridge_dash_mode">Рэжым DASH: уключаны для Chromecast і Android TV · выключайце толькі для адпраўкі праз DLNA</string>
+    <string name="castbridge_ask_tv_for_sent">Адразу выбіраць тэлевізар, калі іншая праграма дасылае відэа</string>
     <string name="castbridge_next_device">наступная прылада</string>
     <string name="castbridge_sabr_only">YouTube даў для гэтага відэа толькі файл 360p: няма струменя HD для трансляцыі</string>
     <string name="castbridge_report">Дыягностыка апошняга відэа</string>

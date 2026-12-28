@@ -15,6 +15,7 @@
     <string name="castbridge_quality_title">Kualitas di TV</string>
     <string name="castbridge_recommended">disarankan</string>
     <string name="castbridge_dash_mode">Mode DASH: aktif untuk Chromecast dan Android TV · nonaktifkan hanya untuk mengirim lewat DLNA</string>
+    <string name="castbridge_ask_tv_for_sent">Langsung pilih TV saat aplikasi lain mengirim video</string>
     <string name="castbridge_next_device">perangkat berikutnya</string>
     <string name="castbridge_sabr_only">YouTube hanya memberikan file 360p untuk video ini: tidak ada stream HD untuk ditransmisikan</string>
     <string name="castbridge_report">Diagnostik video terakhir</string>

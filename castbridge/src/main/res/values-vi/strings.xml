@@ -15,6 +15,7 @@
     <string name="castbridge_quality_title">Chất lượng trên TV</string>
     <string name="castbridge_recommended">đề xuất</string>
     <string name="castbridge_dash_mode">Chế độ DASH: bật cho Chromecast và Android TV · chỉ tắt khi gửi qua DLNA</string>
+    <string name="castbridge_ask_tv_for_sent">Chọn TV ngay khi ứng dụng khác gửi video</string>
     <string name="castbridge_next_device">thiết bị tiếp theo</string>
     <string name="castbridge_sabr_only">YouTube chỉ cung cấp tệp 360p cho video này: không có luồng HD để truyền</string>
     <string name="castbridge_report">Chẩn đoán video gần nhất</string>

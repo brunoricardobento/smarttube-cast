@@ -15,6 +15,7 @@
     <string name="castbridge_quality_title">Qualidade na TV</string>
     <string name="castbridge_recommended">recomendado</string>
     <string name="castbridge_dash_mode">Modo DASH: ativado para Chromecast e Android TV · desative apenas para enviar via DLNA</string>
+    <string name="castbridge_ask_tv_for_sent">Escolher a TV logo que outro app enviar um vídeo</string>
     <string name="castbridge_next_device">próximo dispositivo</string>
     <string name="castbridge_sabr_only">O YouTube só forneceu o arquivo de 360p deste vídeo: não há stream HD para transmitir</string>
     <string name="castbridge_report">Diagnóstico do último vídeo</string>

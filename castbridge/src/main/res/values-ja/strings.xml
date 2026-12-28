@@ -15,6 +15,7 @@
     <string name="castbridge_quality_title">テレビでの画質</string>
     <string name="castbridge_recommended">おすすめ</string>
     <string name="castbridge_dash_mode">DASHモード: ChromecastとAndroid TVではオン · DLNAで送信する場合のみオフ</string>
+    <string name="castbridge_ask_tv_for_sent">他のアプリから動画が送られたらすぐにテレビを選ぶ</string>
     <string name="castbridge_next_device">次のデバイス</string>
     <string name="castbridge_sabr_only">YouTubeからこの動画の360pファイルしか提供されませんでした。キャストできるHDストリームはありません</string>
     <string name="castbridge_report">前回の動画の診断</string>

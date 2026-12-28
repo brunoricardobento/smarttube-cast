@@ -15,6 +15,7 @@
     <string name="castbridge_quality_title">电视画质</string>
     <string name="castbridge_recommended">推荐</string>
     <string name="castbridge_dash_mode">DASH 模式：为 Chromecast 和 Android TV 开启 · 仅在通过 DLNA 发送时关闭</string>
+    <string name="castbridge_ask_tv_for_sent">其他应用发送视频时立即选择电视</string>
     <string name="castbridge_next_device">下一台设备</string>
     <string name="castbridge_sabr_only">YouTube 只为此视频提供了 360p 文件：没有可投放的 HD 流</string>
     <string name="castbridge_report">上一个视频的诊断信息</string>

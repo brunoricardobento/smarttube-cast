@@ -87,6 +87,10 @@ app installs **next to** the official SmartTube instead of replacing it. It adds
 9. **System bars.** On first launch on a phone or tablet, `CastStartupProvider` turns off SmartTube's "Fullscreen mode
    (no system bars)" once, so the Android bar stays visible. Anyone who turns it back on in the settings keeps it on.
    On the TV it leaves it alone.
+   It also notices a video sent by **another app** (Share, a YouTube link, or an "external downloader" button set to the
+   package `org.smarttube.stable.cast`): once the player has the video, the list of TVs opens by itself; while casting,
+   the video goes straight to the TV. Phones and tablets only; a switch in the TV quality menu turns it off. The other
+   app sends just the link: neither its queue nor, usually, the position comes along.
 
 10. **DLNA TVs** (`dlna/`). They appear in the same device list as the Chromecasts:
     - **Finding them** (`DlnaFinder`): only while the list is open, an SSDP M-SEARCH goes to the multicast group
@@ -238,6 +242,9 @@ diagnostic report (what YouTube gave each client) is technical and stays in Engl
 - [x] DLNA (Samsung Q7F): switching videos several times, and the next video at the end (build 58)
 - [x] DLNA (Samsung Q7F): switching videos, and going to the next one at the end, with the old one paused (build 59)
 - [ ] DLNA (Samsung Q7F): a TV used before is listed again after an update (build 59: it did not appear)
+- [x] Another app's "external downloader" button opens the video here
+- [ ] The list of TVs opens by itself for a video sent by another app; not for videos opened here or after the switch is
+  off; while casting, the video goes straight to the TV
 - [ ] Chromecast after the DLNA changes: Stop while connecting; "stopped on the TV" when ended with the TV's remote
 
 ## License
