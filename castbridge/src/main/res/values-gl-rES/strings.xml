@@ -44,7 +44,8 @@
     <string name="castbridge_dlna_added">Engadida: %1$s</string>
     <string name="castbridge_dlna_full_address">Ningunha TV respondeu en %1$s. Introduce o enderezo completo da descrición da TV, na mesma IP: http://%2$s:porto/…</string>
     <string name="castbridge_dlna_not_found">Ningunha TV DLNA respondeu en %1$s</string>
-    <string name="castbridge_dlna_remove">Quitar %1$s</string>
+    <string name="castbridge_dlna_forget">Esquecer esta TV</string>
+    <string name="castbridge_dlna_not_answering">non responde</string>
     <string name="castbridge_dlna_removed">Quitada: %1$s</string>
     <string name="castbridge_dlna_confirm_on_tv">Confirma na TV que permitiches que este dispositivo reproduza vídeos</string>
     <string name="castbridge_dlna_not_started">A TV non iniciou o vídeo. Confirma na TV que permitiches que este dispositivo reproduza vídeos e téntao de novo.</string>

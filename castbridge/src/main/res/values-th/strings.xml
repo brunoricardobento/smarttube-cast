@@ -44,7 +44,8 @@
     <string name="castbridge_dlna_added">เพิ่มแล้ว: %1$s</string>
     <string name="castbridge_dlna_full_address">ไม่มีทีวีตอบกลับที่ %1$s ป้อนที่อยู่เต็มของคำอธิบายทีวีบน IP เดียวกัน: http://%2$s:พอร์ต/…</string>
     <string name="castbridge_dlna_not_found">ไม่มีทีวี DLNA ตอบกลับที่ %1$s</string>
-    <string name="castbridge_dlna_remove">นำ %1$s ออก</string>
+    <string name="castbridge_dlna_forget">ลืมทีวีเครื่องนี้</string>
+    <string name="castbridge_dlna_not_answering">ไม่ตอบสนอง</string>
     <string name="castbridge_dlna_removed">นำออกแล้ว: %1$s</string>
     <string name="castbridge_dlna_confirm_on_tv">ยืนยันบนทีวีว่าคุณอนุญาตให้อุปกรณ์นี้เล่นได้</string>
     <string name="castbridge_dlna_not_started">ทีวีไม่ได้เริ่มเล่นวิดีโอ ยืนยันบนทีวีว่าคุณอนุญาตให้อุปกรณ์นี้เล่นได้ แล้วลองอีกครั้ง</string>

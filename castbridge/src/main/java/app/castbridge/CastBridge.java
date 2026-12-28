@@ -176,8 +176,13 @@ public final class CastBridge {
         }
 
         @Override
-        public void onDlnaUnselected() {
-            endDlna(null, false);
+        public void onDlnaUnselected(String udn) {
+            if (mConfirming != null && mConfirming.udn.equals(udn)) {
+                cancelConfirming();
+            }
+            if (mDlna != null && mDlna.getDevice().udn.equals(udn)) {
+                endDlna(null, false);
+            }
         }
 
         @Override
@@ -218,6 +223,10 @@ public final class CastBridge {
         public void onSessionEnded(CastSession session, int error) {
             if (mDlna != null) {
                 return; // a DLNA TV was chosen instead: it goes on
+            }
+            if (mConfirming != null) {
+                mCastEndedMeanwhile = true; // the same, once that TV is confirmed
+                return;
             }
             boolean requested = mStopRequested;
             mStopRequested = false;
@@ -478,7 +487,7 @@ public final class CastBridge {
             return;
         }
         try {
-            DlnaRouteProvider provider = new DlnaRouteProvider(mContext, mDlnaHttp, mDlnaHost);
+            DlnaRouteProvider provider = new DlnaRouteProvider(mContext, mDlnaHttp, mClock, mDlnaHost);
             MediaRouter router = MediaRouter.getInstance(mContext);
             router.addProvider(provider);
             router.addCallback(MediaRouteSelector.EMPTY, mRouterCallback, MediaRouter.CALLBACK_FLAG_UNFILTERED_EVENTS);
@@ -973,7 +982,44 @@ public final class CastBridge {
 
     // --- DLNA ---
 
-    private void onDlnaSelected(DlnaDevice device) {
+    /** The DLNA TV chosen, while its description is read again; null when none */
+    private DlnaDevice mConfirming;
+    /** The Chromecast session ended while a DLNA TV was being confirmed */
+    private boolean mCastEndedMeanwhile;
+
+    /** Chosen in the list: used only if the same TV still answers at that address */
+    private void onDlnaSelected(final DlnaDevice device) {
+        if (mDlna != null && mDlna.getDevice().udn.equals(device.udn)) {
+            return;
+        }
+        mConfirming = device;
+        mDlnaProvider.confirm(device, fresh -> {
+            if (mConfirming != device) {
+                return; // stopped, or another device chosen meanwhile
+            }
+            if (fresh != null) {
+                mConfirming = null;
+                mCastEndedMeanwhile = false;
+                connectDlna(fresh);
+                return;
+            }
+            mPending = null;
+            unselectDlna(); // clears mConfirming, through onDlnaUnselected
+            cancelConfirming();
+            notice(mContext.getString(R.string.castbridge_dlna_no_answer, device.name));
+        });
+    }
+
+    private void cancelConfirming() {
+        mConfirming = null;
+        if (mCastEndedMeanwhile) {
+            mCastEndedMeanwhile = false;
+            mStopRequested = false;
+            onDisconnected();
+        }
+    }
+
+    private void connectDlna(DlnaDevice device) {
         if (mDlna != null) {
             if (mDlna.getDevice().udn.equals(device.udn)) {
                 return;
@@ -1010,6 +1056,7 @@ public final class CastBridge {
         public void onPlaying() {
             if (current()) {
                 closeHeldStream();
+                mDlnaProvider.remember(renderer.getDevice());
             }
         }
 
@@ -1116,18 +1163,22 @@ public final class CastBridge {
             mDlnaProvider.setConnected(null);
         }
         if (unselect) {
-            try {
-                MediaRouter router = MediaRouter.getInstance(mContext);
-                MediaRouter.RouteInfo selected = router.getSelectedRoute();
-                if (selected != null && selected.supportsControlCategory(DlnaRouteProvider.CATEGORY)) {
-                    router.getDefaultRoute().select(); // its onUnselect finds mDlna null: nothing more
-                }
-            } catch (RuntimeException e) {
-                Log.w(TAG, "Unselect: " + e);
-            }
+            unselectDlna(); // its onUnselect finds mDlna null: nothing more
         }
         onDisconnected();
         notice(notice);
+    }
+
+    private void unselectDlna() {
+        try {
+            MediaRouter router = MediaRouter.getInstance(mContext);
+            MediaRouter.RouteInfo selected = router.getSelectedRoute();
+            if (selected != null && selected.supportsControlCategory(DlnaRouteProvider.CATEGORY)) {
+                router.getDefaultRoute().select();
+            }
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Unselect: " + e);
+        }
     }
 
     private void notice(String message) {

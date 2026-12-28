@@ -44,7 +44,8 @@
     <string name="castbridge_dlna_added">U shtua: %1$s</string>
     <string name="castbridge_dlna_full_address">Asnjë TV nuk u përgjigj në %1$s. Shkruaj adresën e plotë të përshkrimit të TV-së, në të njëjtën IP: http://%2$s:porta/…</string>
     <string name="castbridge_dlna_not_found">Asnjë TV DLNA nuk u përgjigj në %1$s</string>
-    <string name="castbridge_dlna_remove">Hiq %1$s</string>
+    <string name="castbridge_dlna_forget">Harroje këtë televizor</string>
+    <string name="castbridge_dlna_not_answering">nuk përgjigjet</string>
     <string name="castbridge_dlna_removed">U hoq: %1$s</string>
     <string name="castbridge_dlna_confirm_on_tv">Konfirmo në TV që e lejove këtë pajisje të luajë</string>
     <string name="castbridge_dlna_not_started">TV-ja nuk e nisi videon. Konfirmo në TV që e lejove këtë pajisje të luajë, pastaj provo përsëri.</string>

@@ -11,9 +11,7 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -21,7 +19,7 @@ import app.castbridge.R;
 
 /**
  * "Add TV by IP": a private IPv4 (Samsung's description at :9197/dmr is tried), or, when that fails, the full
- * description address on the same IP. Also lists the TVs added this way, to remove them.
+ * description address on the same IP. Also lists the remembered TVs, to forget them.
  */
 public final class AddTvDialog {
     private static final ExecutorService CHECKER = Executors.newSingleThreadExecutor(r -> {
@@ -51,17 +49,17 @@ public final class AddTvDialog {
     }
 
     private void start() {
-        final Map<String, String> saved = mProvider.saved();
+        final List<DlnaFinder.Tv> saved = mProvider.remembered();
         if (saved.isEmpty()) {
             askAddress(null, null, null);
             return;
         }
-        final List<String> urls = new ArrayList<>(saved.keySet());
-        String[] items = new String[urls.size() + 1];
+        String[] items = new String[saved.size() + 1];
         items[0] = mActivity.getString(R.string.castbridge_dlna_add_by_ip);
-        for (int i = 0; i < urls.size(); i++) {
-            String host = DlnaAddress.hostOf(urls.get(i));
-            items[i + 1] = mActivity.getString(R.string.castbridge_dlna_remove, saved.get(urls.get(i)) + " (" + host + ")");
+        for (int i = 0; i < saved.size(); i++) {
+            DlnaFinder.Tv tv = saved.get(i);
+            items[i + 1] = mActivity.getString(R.string.castbridge_dlna_forget) + ": " + tv.name + " ("
+                    + DlnaAddress.hostOf(tv.url) + ")";
         }
         new AlertDialog.Builder(mThemed)
                 .setTitle(R.string.castbridge_dlna_add_title)
@@ -69,13 +67,32 @@ public final class AddTvDialog {
                     if (which == 0) {
                         askAddress(null, null, null);
                     } else {
-                        String url = urls.get(which - 1);
-                        mProvider.remove(url);
-                        toast(mActivity.getString(R.string.castbridge_dlna_removed, saved.get(url)));
+                        forget(saved.get(which - 1));
                     }
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
+    }
+
+    private void forget(DlnaFinder.Tv tv) {
+        mProvider.forget(tv.id);
+        toast(mActivity.getString(R.string.castbridge_dlna_removed, tv.name));
+    }
+
+    /** A TV that is not answering was tapped: it can be forgotten */
+    public static void showNotAnswering(Activity activity, DlnaRouteProvider provider, String id) {
+        for (DlnaFinder.Tv tv : provider.remembered()) {
+            if (tv.id.equals(id)) {
+                AddTvDialog dialog = new AddTvDialog(activity, provider, null); // asks nothing
+                new AlertDialog.Builder(dialog.mThemed)
+                        .setTitle(tv.name)
+                        .setMessage(activity.getString(R.string.castbridge_dlna_no_answer, tv.name))
+                        .setPositiveButton(R.string.castbridge_dlna_forget, (d, w) -> dialog.forget(tv))
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show();
+                return;
+            }
+        }
     }
 
     /**
@@ -124,7 +141,7 @@ public final class AddTvDialog {
     private void check(final String url, final String ip) {
         toast(mActivity.getString(R.string.castbridge_dlna_checking, url));
         CHECKER.execute(() -> {
-            DlnaDevice device = DlnaRouteProvider.describe(mHttp, url);
+            DlnaDevice device = DlnaFinder.read(mHttp, url);
             mMain.post(() -> {
                 if (device != null) {
                     mProvider.add(device);

@@ -44,7 +44,8 @@
     <string name="castbridge_dlna_added">Добавено: %1$s</string>
     <string name="castbridge_dlna_full_address">Няма отговор от телевизор на %1$s. Въведете пълния адрес на описанието на телевизора на същия IP: http://%2$s:порт/…</string>
     <string name="castbridge_dlna_not_found">Няма отговор от DLNA телевизор на %1$s</string>
-    <string name="castbridge_dlna_remove">Премахване на %1$s</string>
+    <string name="castbridge_dlna_forget">Забравяне на този телевизор</string>
+    <string name="castbridge_dlna_not_answering">не отговаря</string>
     <string name="castbridge_dlna_removed">Премахнато: %1$s</string>
     <string name="castbridge_dlna_confirm_on_tv">Потвърдете на телевизора, че сте разрешили възпроизвеждане от това устройство</string>
     <string name="castbridge_dlna_not_started">Телевизорът не стартира видеото. Потвърдете на телевизора, че сте разрешили възпроизвеждане от това устройство, и опитайте отново.</string>

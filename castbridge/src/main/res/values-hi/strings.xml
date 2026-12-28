@@ -44,7 +44,8 @@
     <string name="castbridge_dlna_added">जोड़ा गया: %1$s</string>
     <string name="castbridge_dlna_full_address">%1$s पर किसी टीवी ने जवाब नहीं दिया। उसी IP पर टीवी के डिस्क्रिप्शन का पूरा पता डालें: http://%2$s:पोर्ट/…</string>
     <string name="castbridge_dlna_not_found">%1$s पर किसी DLNA टीवी ने जवाब नहीं दिया</string>
-    <string name="castbridge_dlna_remove">%1$s हटाएं</string>
+    <string name="castbridge_dlna_forget">इस टीवी को भूल जाएं</string>
+    <string name="castbridge_dlna_not_answering">जवाब नहीं दे रहा है</string>
     <string name="castbridge_dlna_removed">हटाया गया: %1$s</string>
     <string name="castbridge_dlna_confirm_on_tv">टीवी पर पुष्टि करें कि आपने इस डिवाइस को चलाने की अनुमति दी है</string>
     <string name="castbridge_dlna_not_started">टीवी ने वीडियो शुरू नहीं किया। टीवी पर पुष्टि करें कि आपने इस डिवाइस को चलाने की अनुमति दी है, फिर दोबारा कोशिश करें।</string>

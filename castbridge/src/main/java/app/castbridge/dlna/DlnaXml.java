@@ -18,6 +18,9 @@ import javax.xml.parsers.DocumentBuilderFactory;
  * no DTD or external entity is ever read.
  */
 public final class DlnaXml {
+    /** The UDN given to a renderer that sent none: this and its address */
+    static final String NO_UDN = "location:";
+
     private DlnaXml() {
     }
 
@@ -82,9 +85,10 @@ public final class DlnaXml {
 
     /**
      * The renderer in a device description, read from location: its name, UDN and the control addresses of
-     * AVTransport, RenderingControl and ConnectionManager. Every address must be on the same host as location.
+     * AVTransport, RenderingControl and ConnectionManager. Every address must be on the same host as location: with
+     * one elsewhere the whole description is refused.
      *
-     * @return null when there is no AVTransport (not a renderer) or the XML is not usable
+     * @return null when there is no AVTransport (not a renderer), or the description is refused or not usable
      */
     public static DlnaDevice parseDescription(String xml, String location) {
         Document doc = parse(xml);
@@ -100,9 +104,10 @@ public final class DlnaXml {
             String urlBase = first(doc, "URLBase");
             if (urlBase != null && !urlBase.isEmpty()) {
                 URL b = new URL(urlBase);
-                if (host.equalsIgnoreCase(b.getHost()) && "http".equalsIgnoreCase(b.getProtocol())) {
-                    base = b;
+                if (!host.equalsIgnoreCase(b.getHost()) || !"http".equalsIgnoreCase(b.getProtocol())) {
+                    return null;
                 }
+                base = b;
             }
         } catch (Exception e) {
             return null;
@@ -119,9 +124,13 @@ public final class DlnaXml {
                 continue;
             }
             String type = child(service, "serviceType");
-            String control = resolve(base, child(service, "controlURL"), host);
-            if (type == null || control == null) {
+            String path = child(service, "controlURL");
+            if (type == null || path == null || path.isEmpty()) {
                 continue;
+            }
+            String control = resolve(base, path, host);
+            if (control == null) {
+                return null;
             }
             if (type.contains(":AVTransport:") && avt == null) {
                 avt = control;
@@ -149,7 +158,7 @@ public final class DlnaXml {
             udn = first(doc, "UDN");
         }
         if (udn == null || udn.isEmpty()) {
-            udn = "location:" + location;
+            udn = NO_UDN + location;
         }
         return new DlnaDevice(udn.trim(), name.trim(), location, avt, rc, cm, host);
     }

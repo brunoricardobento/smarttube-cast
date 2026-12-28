@@ -44,7 +44,8 @@
     <string name="castbridge_dlna_added">Đã thêm: %1$s</string>
     <string name="castbridge_dlna_full_address">Không có TV nào phản hồi tại %1$s. Nhập địa chỉ đầy đủ của tệp mô tả TV, trên cùng IP: http://%2$s:cổng/…</string>
     <string name="castbridge_dlna_not_found">Không có TV DLNA nào phản hồi tại %1$s</string>
-    <string name="castbridge_dlna_remove">Xóa %1$s</string>
+    <string name="castbridge_dlna_forget">Quên TV này</string>
+    <string name="castbridge_dlna_not_answering">không phản hồi</string>
     <string name="castbridge_dlna_removed">Đã xóa: %1$s</string>
     <string name="castbridge_dlna_confirm_on_tv">Hãy xác nhận trên TV rằng bạn đã cho phép thiết bị này phát</string>
     <string name="castbridge_dlna_not_started">TV không bắt đầu phát video. Hãy xác nhận trên TV rằng bạn đã cho phép thiết bị này phát, rồi thử lại.</string>

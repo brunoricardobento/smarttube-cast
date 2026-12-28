@@ -89,13 +89,21 @@ app installs **next to** the official SmartTube instead of replacing it. It adds
    On the TV it leaves it alone.
 
 10. **DLNA TVs** (`dlna/`). They appear in the same device list as the Chromecasts:
-    - **Finding them:** each time the list opens, an SSDP M-SEARCH goes to the multicast group (239.255.255.250:1900)
-      from the phone's Wi-Fi address, three times, with a Wi-Fi multicast lock. Each answer's description (`LOCATION`)
-      gives the name, the UDN and the AVTransport / RenderingControl / ConnectionManager addresses. A TV is listed once
-      per UDN, and only addresses on the IP that answered (a private one) are used.
+    - **Finding them** (`DlnaFinder`): only while the list is open, an SSDP M-SEARCH goes to the multicast group
+      (239.255.255.250:1900) from the phone's Wi-Fi address, every 6 seconds, with a Wi-Fi multicast lock. Each answer's
+      description (`LOCATION`) gives the name, the UDN and the AVTransport / RenderingControl / ConnectionManager
+      addresses. Only addresses of the local network are accepted, all on the IP that answered; otherwise the whole
+      answer is refused.
+    - **Remembered TVs:** a TV is remembered (name, UDN, address) once it played a video, or when added by its IP. Each
+      is asked directly on every search, in parallel, with 5 seconds to answer: a Samsung can stop answering the search
+      while it still answers there. One that does not answer is dimmed at the end of the list; a tap offers "Forget this
+      TV". Rows never move while the list is open.
+    - **The same TV:** a TV is its UDN, listed once. Its address changes only when nobody answers as that TV at the old
+      one. The description is read again, and the UDN checked, before casting to it.
+    - **Known limit:** a TV that got another IP *and* does not answer the search cannot be found. Reserve its IP in the
+      router.
     - **Add TV by IP** (first entry in the list): a private IPv4; Samsung's description (`http://IP:9197/dmr`) is tried,
-      and when it fails the full description address is asked, on the same IP. Added TVs are saved, checked on every
-      search, and can be removed from the same entry.
+      and when it fails the full description address is asked, on the same IP. Remembered TVs can be forgotten there.
     - **The file:** one ordinary MP4, not fragmented (a Samsung Q7F did not start the fragmented one, but played an
       ordinary one). The phone reads only the header of each fragment, which says where every frame is, and builds the
       full index (`moov`) that goes first; the frames are then downloaded as the TV asks for them and copied as they
@@ -228,7 +236,8 @@ diagnostic report (what YouTube gave each client) is technical and stays in Engl
 - [x] DLNA (Samsung Q7F): a 1 h 41 min video takes 17 s to start (its index is read first)
 - [x] DLNA (Samsung Q7F): stop while the video is still loading
 - [x] DLNA (Samsung Q7F): switching videos several times, and the next video at the end (build 58)
-- [ ] DLNA: between two videos the TV stays on the old one, paused, instead of going back to its channel (build 58 did)
+- [x] DLNA (Samsung Q7F): switching videos, and going to the next one at the end, with the old one paused (build 59)
+- [ ] DLNA (Samsung Q7F): a TV used before is listed again after an update (build 59: it did not appear)
 - [ ] Chromecast after the DLNA changes: Stop while connecting; "stopped on the TV" when ended with the TV's remote
 
 ## License

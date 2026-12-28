@@ -44,7 +44,8 @@
     <string name="castbridge_dlna_added">追加しました: %1$s</string>
     <string name="castbridge_dlna_full_address">%1$sで応答したテレビはありません。同じIPで、テレビのデバイス記述の完全なアドレスを入力してください: http://%2$s:ポート/…</string>
     <string name="castbridge_dlna_not_found">%1$sで応答したDLNAテレビはありません</string>
-    <string name="castbridge_dlna_remove">%1$sを削除</string>
+    <string name="castbridge_dlna_forget">このテレビを削除</string>
+    <string name="castbridge_dlna_not_answering">応答なし</string>
     <string name="castbridge_dlna_removed">削除しました: %1$s</string>
     <string name="castbridge_dlna_confirm_on_tv">このデバイスからの再生を許可したことをテレビで確認してください</string>
     <string name="castbridge_dlna_not_started">テレビで動画が開始されませんでした。このデバイスからの再生を許可したことをテレビで確認してから、もう一度お試しください。</string>

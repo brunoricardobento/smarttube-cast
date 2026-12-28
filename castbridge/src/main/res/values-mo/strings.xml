@@ -44,7 +44,8 @@
     <string name="castbridge_dlna_added">Adăugat: %1$s</string>
     <string name="castbridge_dlna_full_address">Niciun TV nu a răspuns la %1$s. Introdu adresa completă a descrierii TV-ului, pe același IP: http://%2$s:port/…</string>
     <string name="castbridge_dlna_not_found">Niciun TV DLNA nu a răspuns la %1$s</string>
-    <string name="castbridge_dlna_remove">Elimină %1$s</string>
+    <string name="castbridge_dlna_forget">Uită acest televizor</string>
+    <string name="castbridge_dlna_not_answering">nu răspunde</string>
     <string name="castbridge_dlna_removed">Eliminat: %1$s</string>
     <string name="castbridge_dlna_confirm_on_tv">Confirmă pe TV că ai permis acestui dispozitiv să redea</string>
     <string name="castbridge_dlna_not_started">TV-ul nu a pornit videoclipul. Confirmă pe TV că ai permis acestui dispozitiv să redea, apoi încearcă din nou.</string>

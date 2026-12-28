@@ -44,7 +44,8 @@
     <string name="castbridge_dlna_added">Додато: %1$s</string>
     <string name="castbridge_dlna_full_address">Ниједан телевизор се није одазвао на %1$s. Унесите пуну адресу описа телевизора, на истој IP адреси: http://%2$s:порт/…</string>
     <string name="castbridge_dlna_not_found">Ниједан DLNA телевизор се није одазвао на %1$s</string>
-    <string name="castbridge_dlna_remove">Уклони %1$s</string>
+    <string name="castbridge_dlna_forget">Заборави овај ТВ</string>
+    <string name="castbridge_dlna_not_answering">не одговара</string>
     <string name="castbridge_dlna_removed">Уклоњено: %1$s</string>
     <string name="castbridge_dlna_confirm_on_tv">Потврдите на телевизору да сте дозволили овом уређају да пушта садржај</string>
     <string name="castbridge_dlna_not_started">Телевизор није покренуо видео. Потврдите на телевизору да сте дозволили овом уређају да пушта садржај, па покушајте поново.</string>

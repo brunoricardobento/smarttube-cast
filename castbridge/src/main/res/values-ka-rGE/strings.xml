@@ -44,7 +44,8 @@
     <string name="castbridge_dlna_added">დამატებულია: %1$s</string>
     <string name="castbridge_dlna_full_address">მისამართზე %1$s არცერთმა TV-მ არ უპასუხა. შეიყვანეთ TV-ის აღწერის სრული მისამართი იმავე IP-ზე: http://%2$s:პორტი/…</string>
     <string name="castbridge_dlna_not_found">მისამართზე %1$s არცერთმა DLNA TV-მ არ უპასუხა</string>
-    <string name="castbridge_dlna_remove">%1$s-ის წაშლა</string>
+    <string name="castbridge_dlna_forget">ამ ტელევიზორის დავიწყება</string>
+    <string name="castbridge_dlna_not_answering">არ პასუხობს</string>
     <string name="castbridge_dlna_removed">წაშლილია: %1$s</string>
     <string name="castbridge_dlna_confirm_on_tv">დაადასტურეთ TV-ზე, რომ ამ მოწყობილობას დაკვრის ნება დართეთ</string>
     <string name="castbridge_dlna_not_started">TV-მ ვიდეო არ ჩართო. დაადასტურეთ TV-ზე, რომ ამ მოწყობილობას დაკვრის ნება დართეთ, და სცადეთ ხელახლა.</string>

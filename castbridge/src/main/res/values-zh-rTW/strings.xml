@@ -44,7 +44,8 @@
     <string name="castbridge_dlna_added">已新增：%1$s</string>
     <string name="castbridge_dlna_full_address">%1$s 上沒有電視回應。請輸入電視描述檔的完整位址（同一 IP）：http://%2$s:連接埠/…</string>
     <string name="castbridge_dlna_not_found">%1$s 上沒有 DLNA 電視回應</string>
-    <string name="castbridge_dlna_remove">移除 %1$s</string>
+    <string name="castbridge_dlna_forget">忘記此電視</string>
+    <string name="castbridge_dlna_not_answering">沒有回應</string>
     <string name="castbridge_dlna_removed">已移除：%1$s</string>
     <string name="castbridge_dlna_confirm_on_tv">請在電視上確認已允許此裝置播放</string>
     <string name="castbridge_dlna_not_started">電視未開始播放影片。請在電視上確認已允許此裝置播放，然後再試一次。</string>

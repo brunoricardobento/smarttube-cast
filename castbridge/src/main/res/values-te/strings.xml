@@ -44,7 +44,8 @@
     <string name="castbridge_dlna_added">జోడించబడింది: %1$s</string>
     <string name="castbridge_dlna_full_address">%1$s వద్ద ఏ TV స్పందించలేదు. అదే IPలో TV వివరణ యొక్క పూర్తి చిరునామాను నమోదు చేయండి: http://%2$s:పోర్ట్/…</string>
     <string name="castbridge_dlna_not_found">%1$s వద్ద ఏ DLNA TV స్పందించలేదు</string>
-    <string name="castbridge_dlna_remove">%1$sని తీసివేయండి</string>
+    <string name="castbridge_dlna_forget">ఈ టీవీని మర్చిపోండి</string>
+    <string name="castbridge_dlna_not_answering">స్పందించడం లేదు</string>
     <string name="castbridge_dlna_removed">తీసివేయబడింది: %1$s</string>
     <string name="castbridge_dlna_confirm_on_tv">ఈ పరికరం ప్లే చేయడానికి మీరు అనుమతించినట్లు TVలో నిర్ధారించండి</string>
     <string name="castbridge_dlna_not_started">TV వీడియోను ప్రారంభించలేదు. ఈ పరికరం ప్లే చేయడానికి మీరు అనుమతించినట్లు TVలో నిర్ధారించి, మళ్లీ ప్రయత్నించండి.</string>

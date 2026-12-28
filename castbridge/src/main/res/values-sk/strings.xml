@@ -44,7 +44,8 @@
     <string name="castbridge_dlna_added">Pridané: %1$s</string>
     <string name="castbridge_dlna_full_address">Na adrese %1$s neodpovedal žiadny televízor. Zadajte úplnú adresu popisu televízora na rovnakej IP: http://%2$s:port/…</string>
     <string name="castbridge_dlna_not_found">Na adrese %1$s neodpovedal žiadny televízor DLNA</string>
-    <string name="castbridge_dlna_remove">Odstrániť %1$s</string>
+    <string name="castbridge_dlna_forget">Zabudnúť tento televízor</string>
+    <string name="castbridge_dlna_not_answering">neodpovedá</string>
     <string name="castbridge_dlna_removed">Odstránené: %1$s</string>
     <string name="castbridge_dlna_confirm_on_tv">Potvrďte v televízore, že ste tomuto zariadeniu povolili prehrávanie</string>
     <string name="castbridge_dlna_not_started">Televízor nespustil video. Potvrďte v televízore, že ste tomuto zariadeniu povolili prehrávanie, a skúste to znova.</string>

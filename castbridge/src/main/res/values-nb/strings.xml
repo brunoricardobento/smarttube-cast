@@ -44,7 +44,8 @@
     <string name="castbridge_dlna_added">Lagt til: %1$s</string>
     <string name="castbridge_dlna_full_address">Ingen TV svarte på %1$s. Skriv inn den fullstendige adressen til TV-ens beskrivelse, på samme IP: http://%2$s:port/…</string>
     <string name="castbridge_dlna_not_found">Ingen DLNA-TV svarte på %1$s</string>
-    <string name="castbridge_dlna_remove">Fjern %1$s</string>
+    <string name="castbridge_dlna_forget">Glem denne TV-en</string>
+    <string name="castbridge_dlna_not_answering">svarer ikke</string>
     <string name="castbridge_dlna_removed">Fjernet: %1$s</string>
     <string name="castbridge_dlna_confirm_on_tv">Bekreft på TV-en at du har tillatt denne enheten å spille av</string>
     <string name="castbridge_dlna_not_started">TV-en startet ikke videoen. Bekreft på TV-en at du har tillatt denne enheten å spille av, og prøv igjen.</string>

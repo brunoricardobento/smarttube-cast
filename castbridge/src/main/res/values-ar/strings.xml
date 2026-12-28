@@ -44,7 +44,8 @@
     <string name="castbridge_dlna_added">تمت الإضافة: %1$s</string>
     <string name="castbridge_dlna_full_address">لم يستجب أي تلفزيون على %1$s. أدخل العنوان الكامل لملف وصف التلفزيون، على عنوان IP نفسه: http://%2$s:port/…</string>
     <string name="castbridge_dlna_not_found">لم يستجب أي تلفزيون DLNA على %1$s</string>
-    <string name="castbridge_dlna_remove">إزالة %1$s</string>
+    <string name="castbridge_dlna_forget">نسيان هذا التلفزيون</string>
+    <string name="castbridge_dlna_not_answering">لا يستجيب</string>
     <string name="castbridge_dlna_removed">تمت الإزالة: %1$s</string>
     <string name="castbridge_dlna_confirm_on_tv">أكّد على التلفزيون أنك سمحت لهذا الجهاز بالتشغيل</string>
     <string name="castbridge_dlna_not_started">لم يبدأ التلفزيون تشغيل الفيديو. أكّد على التلفزيون أنك سمحت لهذا الجهاز بالتشغيل، ثم حاول مرة أخرى.</string>

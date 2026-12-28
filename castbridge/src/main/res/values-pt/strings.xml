@@ -44,7 +44,8 @@
     <string name="castbridge_dlna_added">Adicionada: %1$s</string>
     <string name="castbridge_dlna_full_address">Nenhuma TV respondeu em %1$s. Escreve o endereço completo da descrição da TV, no mesmo IP: http://%2$s:porta/…</string>
     <string name="castbridge_dlna_not_found">Nenhuma TV DLNA respondeu em %1$s</string>
-    <string name="castbridge_dlna_remove">Remover %1$s</string>
+    <string name="castbridge_dlna_forget">Esquecer esta TV</string>
+    <string name="castbridge_dlna_not_answering">sem resposta</string>
     <string name="castbridge_dlna_removed">Removida: %1$s</string>
     <string name="castbridge_dlna_confirm_on_tv">Confirma na TV se permitiste a reprodução deste dispositivo</string>
     <string name="castbridge_dlna_not_started">A TV não começou o vídeo. Confirma na TV se permitiste a reprodução deste dispositivo e tenta outra vez.</string>

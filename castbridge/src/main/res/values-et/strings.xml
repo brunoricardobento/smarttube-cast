@@ -44,7 +44,8 @@
     <string name="castbridge_dlna_added">Lisatud: %1$s</string>
     <string name="castbridge_dlna_full_address">Aadressil %1$s ei vastanud ükski teler. Sisesta teleri kirjelduse täielik aadress samal IP-l: http://%2$s:port/…</string>
     <string name="castbridge_dlna_not_found">Aadressil %1$s ei vastanud ükski DLNA-teler</string>
-    <string name="castbridge_dlna_remove">Eemalda %1$s</string>
+    <string name="castbridge_dlna_forget">Unusta see teler</string>
+    <string name="castbridge_dlna_not_answering">ei vasta</string>
     <string name="castbridge_dlna_removed">Eemaldatud: %1$s</string>
     <string name="castbridge_dlna_confirm_on_tv">Kinnita teleris, et lubasid sellel seadmel esitada</string>
     <string name="castbridge_dlna_not_started">Teler ei käivitanud videot. Kinnita teleris, et lubasid sellel seadmel esitada, ja proovi uuesti.</string>

@@ -44,7 +44,8 @@
     <string name="castbridge_dlna_added">נוספה: %1$s</string>
     <string name="castbridge_dlna_full_address">אף טלוויזיה לא ענתה בכתובת %1$s. יש להזין את הכתובת המלאה של קובץ התיאור של הטלוויזיה, באותה כתובת IP: http://%2$s:port/…</string>
     <string name="castbridge_dlna_not_found">אף טלוויזיית DLNA לא ענתה בכתובת %1$s</string>
-    <string name="castbridge_dlna_remove">הסרת %1$s</string>
+    <string name="castbridge_dlna_forget">שכחת הטלוויזיה הזו</string>
+    <string name="castbridge_dlna_not_answering">לא מגיבה</string>
     <string name="castbridge_dlna_removed">הוסרה: %1$s</string>
     <string name="castbridge_dlna_confirm_on_tv">יש לאשר בטלוויזיה שהמכשיר הזה רשאי להפעיל סרטונים</string>
     <string name="castbridge_dlna_not_started">הטלוויזיה לא הפעילה את הסרטון. יש לאשר בטלוויזיה שהמכשיר הזה רשאי להפעיל סרטונים ולנסות שוב.</string>

@@ -25,6 +25,11 @@ public final class Ssdp {
     public static final String MEDIA_RENDERER = "urn:schemas-upnp-org:device:MediaRenderer:1";
     private static final Charset ASCII = Charset.forName("US-ASCII");
 
+    /** Ends a search early */
+    public interface Cancel {
+        boolean isCancelled();
+    }
+
     private Ssdp() {
     }
 
@@ -83,7 +88,7 @@ public final class Ssdp {
      *
      * @return the LOCATION addresses heard, without repeats
      */
-    public static Set<String> search(String localIp, int rounds, long windowMs) throws IOException {
+    public static Set<String> search(String localIp, int rounds, long windowMs, Cancel cancel) throws IOException {
         Set<String> locations = new LinkedHashSet<>();
         InetAddress local = InetAddress.getByName(localIp);
         try (MulticastSocket socket = new MulticastSocket(new InetSocketAddress(local, 0))) {
@@ -100,7 +105,7 @@ public final class Ssdp {
             long nextSend = System.currentTimeMillis();
             int sent = 0;
             long end = Long.MAX_VALUE;
-            while (true) {
+            while (!cancel.isCancelled()) {
                 long now = System.currentTimeMillis();
                 if (sent < rounds && now >= nextSend) {
                     for (String st : new String[] {AV_TRANSPORT, MEDIA_RENDERER}) {

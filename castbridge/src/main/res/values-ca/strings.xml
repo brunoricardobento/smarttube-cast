@@ -44,7 +44,8 @@
     <string name="castbridge_dlna_added">Afegit: %1$s</string>
     <string name="castbridge_dlna_full_address">Cap TV ha respost a %1$s. Introdueix l\'adreça completa de la descripció de la TV, a la mateixa IP: http://%2$s:port/…</string>
     <string name="castbridge_dlna_not_found">Cap TV DLNA ha respost a %1$s</string>
-    <string name="castbridge_dlna_remove">Elimina %1$s</string>
+    <string name="castbridge_dlna_forget">Oblida aquest televisor</string>
+    <string name="castbridge_dlna_not_answering">no respon</string>
     <string name="castbridge_dlna_removed">Eliminat: %1$s</string>
     <string name="castbridge_dlna_confirm_on_tv">Confirma a la TV que has permès la reproducció des d\'aquest dispositiu</string>
     <string name="castbridge_dlna_not_started">La TV no ha iniciat el vídeo. Confirma a la TV que has permès la reproducció des d\'aquest dispositiu i torna-ho a provar.</string>

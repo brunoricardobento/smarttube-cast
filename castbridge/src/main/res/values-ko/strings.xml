@@ -44,7 +44,8 @@
     <string name="castbridge_dlna_added">추가됨: %1$s</string>
     <string name="castbridge_dlna_full_address">%1$s에서 응답한 TV가 없습니다. 같은 IP에서 TV 설명 문서의 전체 주소를 입력하세요: http://%2$s:포트/…</string>
     <string name="castbridge_dlna_not_found">%1$s에서 응답한 DLNA TV가 없습니다</string>
-    <string name="castbridge_dlna_remove">%1$s 삭제</string>
+    <string name="castbridge_dlna_forget">이 TV 저장 해제</string>
+    <string name="castbridge_dlna_not_answering">응답 없음</string>
     <string name="castbridge_dlna_removed">삭제됨: %1$s</string>
     <string name="castbridge_dlna_confirm_on_tv">TV에서 이 기기의 재생을 허용했는지 확인하세요</string>
     <string name="castbridge_dlna_not_started">TV에서 동영상이 시작되지 않았습니다. TV에서 이 기기의 재생을 허용했는지 확인한 후 다시 시도하세요.</string>

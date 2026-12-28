@@ -58,11 +58,11 @@ public class DlnaXmlTest {
     }
 
     @Test
-    public void urlBaseOnAnotherHostIsIgnored() {
-        String xml = SAMSUNG.replace("<specVersion>", "<URLBase>http://203.0.113.9/</URLBase><specVersion>");
-        DlnaDevice d = DlnaXml.parseDescription(xml, "http://192.168.1.20:9197/dmr");
-        assertNotNull(d);
-        assertEquals("http://192.168.1.20:9197/upnp/control/AVTransport1", d.avTransportUrl);
+    public void anyAddressOnAnotherHostIsRefused() {
+        String base = SAMSUNG.replace("<specVersion>", "<URLBase>http://203.0.113.9/</URLBase><specVersion>");
+        assertNull(DlnaXml.parseDescription(base, "http://192.168.1.20:9197/dmr"));
+        String volume = SAMSUNG.replace("/upnp/control/RenderingControl1", "http://192.168.1.30:9197/upnp/control/RenderingControl1");
+        assertNull(DlnaXml.parseDescription(volume, "http://192.168.1.20:9197/dmr"));
     }
 
     @Test

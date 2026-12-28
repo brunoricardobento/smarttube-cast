@@ -22,11 +22,6 @@ public final class DlnaDevice {
         this.host = host;
     }
 
-    /** The route id in the device list */
-    public String routeId() {
-        return DlnaRouteProvider.ROUTE_PREFIX + udn;
-    }
-
     @Override
     public String toString() {
         return name + " (" + host + ")";

@@ -44,7 +44,8 @@
     <string name="castbridge_dlna_added">Eklendi: %1$s</string>
     <string name="castbridge_dlna_full_address">%1$s adresinde hiçbir TV yanıt vermedi. Aynı IP üzerinde TV\'nin açıklamasının tam adresini girin: http://%2$s:port/…</string>
     <string name="castbridge_dlna_not_found">%1$s adresinde hiçbir DLNA TV yanıt vermedi</string>
-    <string name="castbridge_dlna_remove">%1$s cihazını kaldır</string>
+    <string name="castbridge_dlna_forget">Bu TV\'yi unut</string>
+    <string name="castbridge_dlna_not_answering">yanıt vermiyor</string>
     <string name="castbridge_dlna_removed">Kaldırıldı: %1$s</string>
     <string name="castbridge_dlna_confirm_on_tv">Bu cihazın oynatmasına izin verdiğinizi TV\'de onaylayın</string>
     <string name="castbridge_dlna_not_started">TV videoyu başlatmadı. Bu cihazın oynatmasına izin verdiğinizi TV\'de onaylayın, ardından tekrar deneyin.</string>

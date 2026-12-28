@@ -44,7 +44,8 @@
     <string name="castbridge_dlna_added">已添加：%1$s</string>
     <string name="castbridge_dlna_full_address">%1$s 上没有电视响应。请输入电视描述文件的完整地址（同一 IP）：http://%2$s:端口/…</string>
     <string name="castbridge_dlna_not_found">%1$s 上没有 DLNA 电视响应</string>
-    <string name="castbridge_dlna_remove">移除 %1$s</string>
+    <string name="castbridge_dlna_forget">忘记此电视</string>
+    <string name="castbridge_dlna_not_answering">无响应</string>
     <string name="castbridge_dlna_removed">已移除：%1$s</string>
     <string name="castbridge_dlna_confirm_on_tv">请在电视上确认已允许此设备播放</string>
     <string name="castbridge_dlna_not_started">电视未开始播放视频。请在电视上确认已允许此设备播放，然后重试。</string>

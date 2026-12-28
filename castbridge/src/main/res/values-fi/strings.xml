@@ -44,7 +44,8 @@
     <string name="castbridge_dlna_added">Lisätty: %1$s</string>
     <string name="castbridge_dlna_full_address">Mikään TV ei vastannut osoitteessa %1$s. Anna TV:n kuvaustiedoston koko osoite samalla IP:llä: http://%2$s:portti/…</string>
     <string name="castbridge_dlna_not_found">Mikään DLNA-TV ei vastannut osoitteessa %1$s</string>
-    <string name="castbridge_dlna_remove">Poista %1$s</string>
+    <string name="castbridge_dlna_forget">Unohda tämä TV</string>
+    <string name="castbridge_dlna_not_answering">ei vastaa</string>
     <string name="castbridge_dlna_removed">Poistettu: %1$s</string>
     <string name="castbridge_dlna_confirm_on_tv">Vahvista TV:ssä, että sallit tämän laitteen toistaa</string>
     <string name="castbridge_dlna_not_started">TV ei aloittanut videota. Vahvista TV:ssä, että sallit tämän laitteen toistaa, ja yritä uudelleen.</string>

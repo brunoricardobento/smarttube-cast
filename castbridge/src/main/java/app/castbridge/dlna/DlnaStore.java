@@ -3,11 +3,11 @@ package app.castbridge.dlna;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 
-/** TVs added by their address: description address -> name. Checked again on every search. */
-final class DlnaStore {
+/** The remembered TVs, one per line: description address, name, UDN (lines of older versions have no UDN) */
+final class DlnaStore implements DlnaFinder.Store {
     private static final String PREFS = "castbridge_dlna";
     private static final String KEY = "saved";
 
@@ -17,35 +17,58 @@ final class DlnaStore {
         mPrefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    synchronized Map<String, String> list() {
-        Map<String, String> out = new LinkedHashMap<>();
-        String raw = mPrefs.getString(KEY, "");
-        for (String line : raw.split("\n")) {
-            int tab = line.indexOf('\t');
-            if (tab > 0) {
-                out.put(line.substring(0, tab), line.substring(tab + 1));
+    @Override
+    public List<DlnaFinder.Saved> list() {
+        return parse(mPrefs.getString(KEY, ""));
+    }
+
+    @Override
+    public void put(DlnaFinder.Saved tv) {
+        List<DlnaFinder.Saved> all = without(tv.url);
+        all.add(tv);
+        save(all);
+    }
+
+    @Override
+    public void remove(String url) {
+        save(without(url));
+    }
+
+    private List<DlnaFinder.Saved> without(String url) {
+        List<DlnaFinder.Saved> out = new ArrayList<>();
+        for (DlnaFinder.Saved s : list()) {
+            if (!s.url.equals(url)) {
+                out.add(s);
             }
         }
         return out;
     }
 
-    synchronized void put(String descriptionUrl, String name) {
-        Map<String, String> all = list();
-        all.put(descriptionUrl, name.replace('\t', ' ').replace('\n', ' '));
-        save(all);
+    private void save(List<DlnaFinder.Saved> all) {
+        mPrefs.edit().putString(KEY, format(all)).apply();
     }
 
-    synchronized void remove(String descriptionUrl) {
-        Map<String, String> all = list();
-        all.remove(descriptionUrl);
-        save(all);
-    }
-
-    private void save(Map<String, String> all) {
-        StringBuilder sb = new StringBuilder();
-        for (Map.Entry<String, String> e : all.entrySet()) {
-            sb.append(e.getKey()).append('\t').append(e.getValue()).append('\n');
+    static List<DlnaFinder.Saved> parse(String raw) {
+        List<DlnaFinder.Saved> out = new ArrayList<>();
+        for (String line : raw.split("\n")) {
+            String[] parts = line.split("\t");
+            if (parts.length >= 2 && !parts[0].isEmpty()) {
+                out.add(new DlnaFinder.Saved(parts.length > 2 && !parts[2].isEmpty() ? parts[2] : null, parts[1], parts[0]));
+            }
         }
-        mPrefs.edit().putString(KEY, sb.toString()).apply();
+        return out;
+    }
+
+    static String format(List<DlnaFinder.Saved> all) {
+        StringBuilder sb = new StringBuilder();
+        for (DlnaFinder.Saved s : all) {
+            sb.append(clean(s.url)).append('\t').append(clean(s.name)).append('\t').append(s.udn != null ? clean(s.udn) : "")
+                    .append('\n');
+        }
+        return sb.toString();
+    }
+
+    private static String clean(String s) {
+        return s.replace('\t', ' ').replace('\n', ' ').replace('\r', ' ');
     }
 }

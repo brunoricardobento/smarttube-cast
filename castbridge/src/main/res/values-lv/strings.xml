@@ -44,7 +44,8 @@
     <string name="castbridge_dlna_added">Pievienots: %1$s</string>
     <string name="castbridge_dlna_full_address">Adresē %1$s neatbildēja neviens TV. Ievadiet pilnu TV apraksta adresi tajā pašā IP: http://%2$s:ports/…</string>
     <string name="castbridge_dlna_not_found">Adresē %1$s neatbildēja neviens DLNA TV</string>
-    <string name="castbridge_dlna_remove">Noņemt %1$s</string>
+    <string name="castbridge_dlna_forget">Aizmirst šo televizoru</string>
+    <string name="castbridge_dlna_not_answering">neatbild</string>
     <string name="castbridge_dlna_removed">Noņemts: %1$s</string>
     <string name="castbridge_dlna_confirm_on_tv">Apstipriniet TV, ka atļāvāt šai ierīcei atskaņot saturu</string>
     <string name="castbridge_dlna_not_started">TV nesāka atskaņot video. Apstipriniet TV, ka atļāvāt šai ierīcei atskaņot saturu, un mēģiniet vēlreiz.</string>

@@ -44,7 +44,8 @@
     <string name="castbridge_dlna_added">Προστέθηκε: %1$s</string>
     <string name="castbridge_dlna_full_address">Καμία τηλεόραση δεν απάντησε στο %1$s. Εισαγάγετε την πλήρη διεύθυνση της περιγραφής της τηλεόρασης, στην ίδια IP: http://%2$s:θύρα/…</string>
     <string name="castbridge_dlna_not_found">Καμία τηλεόραση DLNA δεν απάντησε στο %1$s</string>
-    <string name="castbridge_dlna_remove">Κατάργηση %1$s</string>
+    <string name="castbridge_dlna_forget">Διαγραφή αυτής της τηλεόρασης από τη μνήμη</string>
+    <string name="castbridge_dlna_not_answering">δεν αποκρίνεται</string>
     <string name="castbridge_dlna_removed">Καταργήθηκε: %1$s</string>
     <string name="castbridge_dlna_confirm_on_tv">Επιβεβαιώστε στην τηλεόραση ότι επιτρέψατε την αναπαραγωγή από αυτήν τη συσκευή</string>
     <string name="castbridge_dlna_not_started">Η τηλεόραση δεν ξεκίνησε το βίντεο. Επιβεβαιώστε στην τηλεόραση ότι επιτρέψατε την αναπαραγωγή από αυτήν τη συσκευή και δοκιμάστε ξανά.</string>

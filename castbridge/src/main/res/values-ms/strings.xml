@@ -44,7 +44,8 @@
     <string name="castbridge_dlna_added">Ditambah: %1$s</string>
     <string name="castbridge_dlna_full_address">Tiada TV menjawab di %1$s. Masukkan alamat penuh perihalan TV, pada IP yang sama: http://%2$s:port/…</string>
     <string name="castbridge_dlna_not_found">Tiada TV DLNA menjawab di %1$s</string>
-    <string name="castbridge_dlna_remove">Alih keluar %1$s</string>
+    <string name="castbridge_dlna_forget">Lupakan TV ini</string>
+    <string name="castbridge_dlna_not_answering">tidak menjawab</string>
     <string name="castbridge_dlna_removed">Dialih keluar: %1$s</string>
     <string name="castbridge_dlna_confirm_on_tv">Sahkan pada TV bahawa anda telah membenarkan peranti ini untuk memainkan video</string>
     <string name="castbridge_dlna_not_started">TV tidak memulakan video. Sahkan pada TV bahawa anda telah membenarkan peranti ini untuk memainkan video, kemudian cuba lagi.</string>

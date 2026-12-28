@@ -5,7 +5,6 @@ import android.os.Build;
 import android.util.Log;
 import android.view.ContextThemeWrapper;
 
-import androidx.mediarouter.app.MediaRouteChooserDialog;
 import androidx.mediarouter.app.MediaRouteControllerDialog;
 import androidx.mediarouter.media.MediaRouteSelector;
 import androidx.mediarouter.media.MediaRouter;
@@ -67,58 +66,12 @@ public final class RoutePicker {
             return;
         }
 
-        if (dlna != null) {
-            dlna.scan(); // a fresh search each time the list opens
-        }
-
-        MediaRouteChooserDialog dialog = new DedupChooserDialog(themed, activity.getPackageName());
+        DeviceListDialog dialog = new DeviceListDialog(themed, activity, dlna);
         dialog.setRouteSelector(selector);
+        if (dlna != null) {
+            dlna.openList(dialog); // before the list is filled: an old state is not shown
+        }
         dialog.show();
-    }
-
-    /**
-     * Android 11+ lists each Cast device twice: once from the Cast SDK (in this app) and once from the system's media
-     * router (Google Play services). One per device is kept, the Cast SDK's one when there is a choice. DLNA TVs are
-     * left as they are: they already come once per UPnP device (UDN).
-     */
-    private static final class DedupChooserDialog extends MediaRouteChooserDialog {
-        private final String mOwnPackage;
-
-        DedupChooserDialog(android.content.Context context, String ownPackage) {
-            super(context, 0);
-            mOwnPackage = ownPackage;
-        }
-
-        @Override
-        public void onFilterRoutes(java.util.List<MediaRouter.RouteInfo> routes) {
-            super.onFilterRoutes(routes);
-            java.util.Map<String, MediaRouter.RouteInfo> byName = new java.util.LinkedHashMap<>();
-            java.util.List<MediaRouter.RouteInfo> dlnaRoutes = new java.util.ArrayList<>();
-            for (MediaRouter.RouteInfo route : routes) {
-                if (route.supportsControlCategory(DlnaRouteProvider.CATEGORY)) {
-                    dlnaRoutes.add(route);
-                    continue;
-                }
-                String key = String.valueOf(route.getName()).trim().toLowerCase(java.util.Locale.ROOT);
-                MediaRouter.RouteInfo kept = byName.get(key);
-                if (kept == null || (!isOwn(kept) && isOwn(route))) {
-                    byName.put(key, route);
-                }
-            }
-            if (byName.size() + dlnaRoutes.size() < routes.size()) {
-                routes.clear();
-                routes.addAll(byName.values());
-                routes.addAll(dlnaRoutes);
-            }
-        }
-
-        private boolean isOwn(MediaRouter.RouteInfo route) {
-            try {
-                return mOwnPackage.equals(route.getProvider().getPackageName());
-            } catch (RuntimeException e) {
-                return false;
-            }
-        }
     }
 
     /**
