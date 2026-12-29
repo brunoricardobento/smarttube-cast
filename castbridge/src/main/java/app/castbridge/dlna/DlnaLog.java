@@ -9,7 +9,7 @@ import java.util.Locale;
 import app.castbridge.server.HttpLog;
 
 /**
- * What happened between the phone and a DLNA TV, for the diagnostic the user can copy: what the phone asked the TV,
+ * What happened between the phone and a TV (DLNA, or a Chromecast's start), for the diagnostic the user can copy: what the phone asked the TV,
  * the states it went through, and what the TV downloaded. One section per video sent, the last few kept, so two tries
  * can be compared. No addresses or tokens. Any thread.
  */
@@ -62,8 +62,18 @@ public final class DlnaLog implements HttpLog {
     }
 
     private final Deque<Section> mSections = new ArrayDeque<>();
+    private final String mKind;
     private String mDevice = "";
     private String mTakes = "";
+
+    public DlnaLog() {
+        this("DLNA");
+    }
+
+    /** kind: what the report is about, its first word */
+    public DlnaLog(String kind) {
+        mKind = kind;
+    }
 
     /** The TV in use */
     public synchronized void device(String name) {
@@ -88,6 +98,11 @@ public final class DlnaLog implements HttpLog {
         entry(text);
     }
 
+    /** A line whose result comes later */
+    public Line begin(String text) {
+        return entry(text);
+    }
+
     @Override
     public Line request(String text) {
         return entry("TV > " + text);
@@ -106,7 +121,7 @@ public final class DlnaLog implements HttpLog {
 
     public synchronized String text() {
         StringBuilder sb = new StringBuilder();
-        sb.append("DLNA: ").append(mDevice).append('\n');
+        sb.append(mKind).append(": ").append(mDevice).append('\n');
         if (!mTakes.isEmpty()) {
             sb.append("Takes: ").append(mTakes).append('\n');
         }

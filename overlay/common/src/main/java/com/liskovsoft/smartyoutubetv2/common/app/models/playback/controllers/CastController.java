@@ -352,6 +352,12 @@ public class CastController extends BasePlayerController implements CastBridge.L
                 dialog.closeDialog();
                 CastQualityDialog.showDlnaReport(activity, mBridge);
             }));
+        } else if (!mBridge.isDlna() && mBridge.getStartReport() != null) {
+            Activity activity = getActivity();
+            dialog.appendSingleButton(UiOptionItem.from(c.getString(app.castbridge.R.string.castbridge_report) + " (Chromecast)", option -> {
+                dialog.closeDialog();
+                CastQualityDialog.showStartReport(activity, mBridge);
+            }));
         }
         dialog.showDialog(c.getString(app.castbridge.R.string.castbridge_more));
     }
@@ -731,6 +737,7 @@ public class CastController extends BasePlayerController implements CastBridge.L
             mFormatAction.dispose();
         }
         final String videoId = video.videoId;
+        final long startMs = SystemClock.elapsedRealtime();
         // Already in SmartTube's cache when the video is playing: no new request
         mFormatAction = getMediaItemService().getFormatInfoObserve(videoId)
                 // SmartTube may hand the result over on the main thread: the other clients are asked in the background
@@ -747,6 +754,8 @@ public class CastController extends BasePlayerController implements CastBridge.L
                     MediaSpec spec = buildSpec(video, found.info, found.userAgent, positionMs);
                     if (spec != null) {
                         mCastVideoId = videoId;
+                        mBridge.noteAddresses(String.format(java.util.Locale.ROOT, "Addresses from YouTube: %.1f s before this (%s)",
+                                (SystemClock.elapsedRealtime() - startMs) / 1000.0, found.client));
                         callback.onSpec(spec);
                     }
                 }, error -> onCastError(error.getMessage() != null ? error.getMessage() : error.toString()));

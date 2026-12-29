@@ -248,8 +248,11 @@ diagnostic report (what YouTube gave each client) is technical and stays in Engl
 - [x] Android TV with Chromecast after the DLNA changes: works (build 61)
 - [ ] Chromecast v2: the progress bar sometimes stays in front of the video (seen on build 61, cause not found; not the
   subtitles: it also went away with all 157 declared)
-- [ ] Chromecast v2: starts sooner with only the video's own subtitles declared (measured: 8 s with none, 18 s with 157);
-  choosing one of YouTube's translations opens the video again at the same point
+- [x] Chromecast v2: starts sooner with only the video's own subtitles declared (build 64; the same video took 8 s with
+  none and 18 s with 157)
+- [ ] Chromecast v2: choosing one of YouTube's translations opens the video again at the same point
+- [ ] Chromecast v2: the time to switch videos still varies (build 64: 16.5, 13.7 and 3.5 s from the load to the image).
+  It can start in about 3 s, so the rest looks like waiting for data; the ••• menu has a report to see where
 - [ ] Chromecast after the DLNA changes: Stop while connecting; "stopped on the TV" when ended with the TV's remote
 
 ## License

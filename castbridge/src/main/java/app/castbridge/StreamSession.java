@@ -6,12 +6,15 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InterruptedIOException;
 import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
 
 import app.castbridge.cache.Segment;
 import app.castbridge.cache.SegmentCache;
@@ -150,8 +153,16 @@ public final class StreamSession {
         }
 
         if (sel.isAdaptive()) {
+            // Both at the same time, so that a Chromecast starts sooner
+            FutureTask<TrackIndex> audioIndex = null;
+            if (mode != Mode.INDEXED_MP4) {
+                audioIndex = new FutureTask<>(() -> readIndex(fetcher, sel.audio, spec.headers));
+                Thread t = new Thread(audioIndex, "CastBridge-index");
+                t.setDaemon(true);
+                t.start();
+            }
             TrackIndex video = readIndex(fetcher, sel.video, spec.headers);
-            TrackIndex audio = readIndex(fetcher, sel.audio, spec.headers);
+            TrackIndex audio = audioIndex != null ? await(audioIndex) : readIndex(fetcher, sel.audio, spec.headers);
             long durationMs = spec.durationMs > 0 ? spec.durationMs : Math.max(video.durationUs(), audio.durationUs()) / 1000;
 
             Map<String, String> urls = new HashMap<>();
@@ -342,6 +353,20 @@ public final class StreamSession {
             throw new IOException("itag " + c.itag + ": " + e.getMessage(), e);
         }
         return index;
+    }
+
+    private static TrackIndex await(FutureTask<TrackIndex> task) throws IOException {
+        try {
+            return task.get();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new InterruptedIOException("Interrupted");
+        } catch (ExecutionException e) {
+            if (e.getCause() instanceof IOException) {
+                throw (IOException) e.getCause();
+            }
+            throw new IOException(e.getCause());
+        }
     }
 
     static byte[] fetch(Fetcher fetcher, String url, long start, long end, Map<String, String> headers) throws IOException {

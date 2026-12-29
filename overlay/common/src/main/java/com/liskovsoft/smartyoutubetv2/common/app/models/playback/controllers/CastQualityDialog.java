@@ -151,6 +151,14 @@ final class CastQualityDialog {
         }
     }
 
+    /** Where the time went until the last videos played on the Chromecast */
+    static void showStartReport(Activity activity, CastBridge bridge) {
+        String report = bridge.getStartReport();
+        if (report != null) {
+            showText(activity, report);
+        }
+    }
+
     private static void showText(Activity activity, String text) {
         if (activity == null || activity.isFinishing()) {
             return;

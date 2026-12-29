@@ -75,13 +75,17 @@ public class IndexedStreamTest {
     }
 
     private StreamSession open(FragmentHeaders.Cancel cancel) throws IOException {
+        return open(StreamSession.Mode.INDEXED_MP4, mFetcher, cancel);
+    }
+
+    private StreamSession open(StreamSession.Mode mode, Fetcher fetcher, FragmentHeaders.Cancel cancel) throws IOException {
         MediaSpec spec = new MediaSpec("id", Arrays.asList(
                 candidate("v", "video/mp4; codecs=\"avc1.64001f\"", mVideo),
                 candidate("a", "audio/mp4; codecs=\"mp4a.40.2\"", mAudio)), Collections.<StreamCandidate>emptyList(),
                 "Title", null, null, 20_000, 0, null)
                 .pickedFor(new QualityPreset("test", "test", QualityPreset.Codec.H264, 1080, 60));
         assertTrue(spec.streams.isAdaptive());
-        return StreamSession.open(spec, StreamSession.Mode.INDEXED_MP4, mFetcher, mServer, folder.getRoot(), "127.0.0.1", cancel);
+        return StreamSession.open(spec, mode, fetcher, mServer, folder.getRoot(), "127.0.0.1", cancel);
     }
 
     private static byte[] all(InputStream in) throws IOException {
@@ -166,6 +170,40 @@ public class IndexedStreamTest {
                 left = 0; // cut: also the end
             }
             assertTrue("only the answer already sent: " + left, left < 2000);
+        }
+    }
+
+    /** A Chromecast's start: neither track's index waits for the other's */
+    @Test
+    public void dashReadsBothIndexesAtTheSameTime() throws IOException {
+        java.util.concurrent.CountDownLatch both = new java.util.concurrent.CountDownLatch(2);
+        mSession = open(StreamSession.Mode.DASH, (url, start, end, headers) -> {
+            both.countDown();
+            try {
+                if (!both.await(5, java.util.concurrent.TimeUnit.SECONDS)) {
+                    throw new IOException("one waited for the other");
+                }
+            } catch (InterruptedException e) {
+                throw new IOException(e);
+            }
+            return mFetcher.open(url, start, end, headers);
+        }, () -> false);
+        String manifest = new String(all(connect("GET", null).getInputStream()), "UTF-8");
+        assertTrue(manifest, manifest.contains("v.mp4") && manifest.contains("a.mp4"));
+    }
+
+    @Test
+    public void dashWithoutItsSoundFails() {
+        try {
+            mSession = open(StreamSession.Mode.DASH, (url, start, end, headers) -> {
+                if (url.equals("a")) {
+                    throw new IOException("HTTP 403");
+                }
+                return mFetcher.open(url, start, end, headers);
+            }, () -> false);
+            fail();
+        } catch (IOException expected) {
+            assertTrue(expected.getMessage(), expected.getMessage().contains("403"));
         }
     }
 

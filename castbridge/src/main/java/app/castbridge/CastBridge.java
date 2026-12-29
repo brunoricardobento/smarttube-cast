@@ -47,6 +47,7 @@ import app.castbridge.dlna.DlnaRouteProvider;
 import app.castbridge.dlna.LoggedHttp;
 import app.castbridge.net.Fetcher;
 import app.castbridge.net.HttpUrlFetcher;
+import app.castbridge.net.LoggedFetcher;
 import app.castbridge.net.NetUtils;
 import app.castbridge.server.LocalHttpServer;
 
@@ -125,6 +126,11 @@ public final class CastBridge {
         return t;
     });
     private final DlnaLog mDlnaLog = new DlnaLog();
+    /** How each of the last videos started on a Chromecast: where the time went, until it plays */
+    private final DlnaLog mStartLog = new DlnaLog("Chromecast");
+    private String mAddressesNote;
+    /** The last state noted for the video that is starting; null once it plays */
+    private String mStartState;
     /** Test choice: YouTube's single 360p file, untouched, to a DLNA TV. Not remembered after the app closes. */
     private boolean mDlnaSingleFile;
     private DlnaRouteProvider mDlnaProvider;
@@ -287,6 +293,7 @@ public final class CastBridge {
             if (status == null) {
                 return;
             }
+            noteStart(status);
             if (status.getPlayerState() == MediaStatus.PLAYER_STATE_IDLE) {
                 int reason = status.getIdleReason();
                 if (reason == MediaStatus.IDLE_REASON_FINISHED && !mFinishedReported && mStream != null) {
@@ -646,13 +653,23 @@ public final class CastBridge {
         } else {
             closeStream();
         }
+        if (!dlna) {
+            mStartLog.device(device);
+            mStartLog.start(picked.streams.label() + ", " + mode + ", subtitles " + picked.captions.size());
+            if (mAddressesNote != null) {
+                mStartLog.add(mAddressesNote);
+            }
+            mStartState = "";
+            mServer.setLog(mStartLog);
+        }
+        mAddressesNote = null;
         mCurrentSpec = picked;
         mFinishedReported = false;
         mCancelNotified = false;
         CastKeepAliveService.showVideo(mContext, getDeviceName(), spec.id, spec.title); // tap: back to this video
         CastReturnChip.update(true, spec.id, spec.title); // and on the app's other screens
         final int generation = ++mGeneration;
-        final Fetcher fetcher = mFetcher;
+        final Fetcher fetcher = dlna ? mFetcher : new LoggedFetcher(mFetcher, mStartLog::begin);
         final File cacheRoot = new File(mContext.getCacheDir(), "castbridge");
 
         mWorker.execute(() -> {
@@ -693,6 +710,7 @@ public final class CastBridge {
                 if (mDlna != null) {
                     loadDlna(ready, picked, picked.startPositionMs);
                 } else {
+                    mStartLog.add("Ready: sent to the Chromecast");
                     load(ready, picked);
                 }
             });
@@ -769,6 +787,38 @@ public final class CastBridge {
     /** From the next video sent (or {@link #recast()}) */
     public void setDlnaSingleFile(boolean single) {
         mDlnaSingleFile = single;
+    }
+
+    /** How long getting the video's addresses from YouTube took, for the report of the next video sent */
+    public void noteAddresses(String note) {
+        mAddressesNote = note;
+    }
+
+    /** How the last videos started on the Chromecast, to copy; null when none did */
+    public String getStartReport() {
+        return mStartLog.isEmpty() ? null : mStartLog.text();
+    }
+
+    /** Notes the Chromecast's states until the video plays; then nothing more, not even the requests */
+    private void noteStart(MediaStatus status) {
+        if (mStartState == null || mDlna != null || mStream == null) {
+            return;
+        }
+        int s = status.getPlayerState();
+        String state = s == MediaStatus.PLAYER_STATE_PLAYING ? "PLAYING" : s == MediaStatus.PLAYER_STATE_BUFFERING ? "BUFFERING"
+                : s == MediaStatus.PLAYER_STATE_LOADING ? "LOADING" : s == MediaStatus.PLAYER_STATE_PAUSED ? "PAUSED"
+                : s == MediaStatus.PLAYER_STATE_IDLE ? "IDLE" : "state " + s;
+        // Until it opens the new video, the status is still the old one's
+        MediaInfo media = status.getMediaInfo();
+        if (media == null || !mStream.getUrl().equals(media.getContentId()) || state.equals(mStartState)) {
+            return;
+        }
+        mStartState = state;
+        mStartLog.add("Chromecast: " + state);
+        if (s == MediaStatus.PLAYER_STATE_PLAYING) {
+            mStartState = null;
+            mServer.setLog(null);
+        }
     }
 
     /** What went on with the DLNA TV for the last videos, to copy; null when none was used */
