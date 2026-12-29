@@ -57,14 +57,11 @@ public final class MediaSpec {
 
     /** The same video with the streams picked for a quality favourite */
     public MediaSpec pickedFor(QualityPreset preset) {
-        return new MediaSpec(id, adaptive, progressive, StreamPicker.pick(adaptive, progressive, preset), title, subtitle,
-                imageUrl, durationMs, startPositionMs, headers, captions);
-    }
-
-    /** The same video as YouTube's single 360p file (empty streams when there is none) */
-    public MediaSpec pickedSingleFile() {
-        return new MediaSpec(id, adaptive, progressive, StreamPicker.pickSingle(progressive), title, subtitle,
-                imageUrl, durationMs, startPositionMs, headers, captions);
+        StreamPicker.Selection picked = preset.isSingleFile() ? StreamPicker.pickSingle(progressive) : null;
+        if (picked == null || picked.isEmpty()) {
+            picked = StreamPicker.pick(adaptive, progressive, preset); // a video without a single file: 360p, joined
+        }
+        return new MediaSpec(id, adaptive, progressive, picked, title, subtitle, imageUrl, durationMs, startPositionMs, headers, captions);
     }
 
     /** The same video, starting somewhere else (to re-send it in another quality from where the TV was) */

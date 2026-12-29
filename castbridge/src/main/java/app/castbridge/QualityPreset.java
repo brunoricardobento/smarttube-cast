@@ -24,6 +24,7 @@ public final class QualityPreset {
     }
 
     public static final String BUILT_IN_ID = "chromecast_v2";
+    private static final String SINGLE_FILE_ID = "single_360p";
 
     public final String id;
     public final String name;
@@ -45,18 +46,24 @@ public final class QualityPreset {
 
     /**
      * The only choices offered: what was seen working on real TVs (H.264; the clients with plain addresses stop at
-     * 1080p, AV1/VP9 never played), lowest first. The Chromecast v2 one is the default.
+     * 1080p, AV1/VP9 never played), lowest first, then YouTube's own 360p file. The Chromecast v2 one is the default.
      */
     public static java.util.List<QualityPreset> choices() {
         return java.util.Arrays.asList(
                 new QualityPreset("h264_720p30", "720p30 H.264", Codec.H264, 720, 30),
                 new QualityPreset("h264_720p60", "720p60 H.264", Codec.H264, 720, 60),
                 builtIn(),
-                new QualityPreset("h264_1080p60", "1080p60 H.264", Codec.H264, 1080, 60));
+                new QualityPreset("h264_1080p60", "1080p60 H.264", Codec.H264, 1080, 60),
+                new QualityPreset(SINGLE_FILE_ID, "360p MP4", Codec.H264, 360, 30));
     }
 
     public boolean isBuiltIn() {
         return BUILT_IN_ID.equals(id);
+    }
+
+    /** YouTube's own file with image and sound (360p), as it is: the least data, for a slow Wi-Fi or a weak receiver */
+    public boolean isSingleFile() {
+        return SINGLE_FILE_ID.equals(id);
     }
 
     /** "2160p60 VP9" */
@@ -72,6 +79,9 @@ public final class QualityPreset {
      * e.g. "1080p30 or 720p60 H.264" (or = the word in the user's language). 60 fps favourites: as qualityLabel().
      */
     public String ruleLabel(String or) {
+        if (isSingleFile()) {
+            return name;
+        }
         if (maxFps < 60) {
             long budget = (long) maxHeight * maxHeight * maxFps;
             for (int h : HIGH_FPS_HEIGHTS) {

@@ -55,7 +55,6 @@ final class CastQualityDialog {
     private void showMain(Runnable onChanged) {
         String device = device();
         QualityPreset current = mBridge.getQualityPrefs().forDevice(device);
-        boolean single = mBridge.isDlna() && mBridge.isDlnaSingleFile();
 
         mDialog.appendSingleSwitch(UiOptionItem.from(str(R.string.castbridge_dash_mode), option -> {
             mBridge.setMode(option.isSelected() ? StreamSession.Mode.DASH : StreamSession.Mode.MUXED_MP4);
@@ -72,26 +71,15 @@ final class CastQualityDialog {
         mDialog.appendSingleButton(UiOptionItem.from(separator(str(R.string.castbridge_resolution)), option -> { }));
 
         for (QualityPreset p : mBridge.getQualityPrefs().list()) {
-            mDialog.appendSingleButton(UiOptionItem.from(title(p, !single && p.id.equals(current.id)), option -> {
+            mDialog.appendSingleButton(UiOptionItem.from(title(p, p.id.equals(current.id)), option -> {
                 mDialog.closeDialog();
-                if (single || !p.id.equals(mBridge.getQualityPrefs().forDevice(device).id)) {
-                    mBridge.setDlnaSingleFile(false);
+                if (!p.id.equals(mBridge.getQualityPrefs().forDevice(device).id)) {
                     mBridge.getQualityPrefs().setForDevice(device, p.id);
                     onChanged.run();
                 }
             }));
         }
 
-        if (mBridge.isDlna()) {
-            // Test: YouTube's own file, to tell whether a TV refuses the joined MP4
-            mDialog.appendSingleButton(UiOptionItem.from((single ? "✓ " : "") + "360p MP4 (TEST)", option -> {
-                mDialog.closeDialog();
-                if (!single) {
-                    mBridge.setDlnaSingleFile(true);
-                    onChanged.run();
-                }
-            }));
-        }
         if (mBridge.getDlnaReport() != null && (mBridge.isDlna() || !mBridge.isConnected())) {
             mDialog.appendSingleButton(UiOptionItem.from(str(R.string.castbridge_report) + " (DLNA)", option -> {
                 mDialog.closeDialog();

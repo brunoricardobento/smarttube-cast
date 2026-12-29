@@ -129,8 +129,7 @@ app installs **next to** the official SmartTube instead of replacing it. It adds
       thread; a newer video or a stop drops what an older one still had queued, and Stop is the last thing sent.
       A TV that stops answering for 20 s ends the session.
     - **Diagnostic** (••• on the panel, or the quality list; DLNA only): what the phone asked the TV, the states it went
-      through and every request it made to the phone's server, for the last videos, with a Copy button. The quality list
-      also has "360p MP4 (TEST)", which sends YouTube's own single file, to tell whether a TV refuses the joined MP4.
+      through and every request it made to the phone's server, for the last videos, with a Copy button.
 
 **Stopping.** While a device is connecting, or a video is still being prepared, the Cast button opens the device
 dialog with "Stop casting", for Chromecasts and DLNA TVs. Casting ended on the TV itself is reported as such.
@@ -142,7 +141,8 @@ outside git (the `signing/` folder is in `.gitignore`); without them, updates ca
 
 **Quality on the TV** (panel button, which shows the resolution in use, e.g. "1080p60"; or a long press on the Cast
 button). The DASH mode switch and four H.264 resolutions, the only ones seen working: 720p30, 720p60,
-"1080p30 or 720p60" (Chromecast v2, recommended, in blue) and 1080p60; the current one marked with ✓. The choice is
+"1080p30 or 720p60" (Chromecast v2, recommended, in blue) and 1080p60; then "360p MP4", YouTube's own file with image
+and sound, which needs the least Wi-Fi. The current one is marked with ✓. The choice is
 saved **per Cast device** (by name). On the first cast to a new device it asks once, before sending the video; closing
 without choosing keeps the recommended one. Changing it during the cast resends the video from where the TV is. The
 diagnostic (what YouTube gave each client) is no longer in any menu: it opens on its own when the TV ends up at 360p.
@@ -251,9 +251,11 @@ diagnostic report (what YouTube gave each client) is technical and stays in Engl
 - [x] Chromecast v2: starts sooner with only the video's own subtitles declared (build 64; the same video took 8 s with
   none and 18 s with 157)
 - [ ] Chromecast v2: choosing one of YouTube's translations opens the video again at the same point
-- [ ] Chromecast v2: the time to switch videos varies (build 64: 16.5, 13.7 and 3.5 s from the load to the image; build
-  65: 5.7, 4.9, 8.4 and 6.6 s). In build 65 the phone always had the data ready; it was downloading 90 s of video over
-  the same Wi-Fi meanwhile. Now only the first seconds until the Chromecast plays: to be measured
+- [x] Chromecast v2: the time to switch videos depends on the Wi-Fi (from the load to the image, four videos each: 6.4 s on
+  average in build 65; 12.2 s and then 5.9 s in build 66). The same video took 15.4 s and 5.9 s with the same build: the
+  phone had the data ready both times, sending it to the Chromecast was what took long
+- [ ] Chromecast v2: a video stopped just after starting (once, build 66, on a slow Wi-Fi; the download of build 65 is back)
+- [ ] "360p MP4" on a Chromecast and an Android TV, and remembered for each device
 - [ ] Chromecast after the DLNA changes: Stop while connecting; "stopped on the TV" when ended with the TV's remote
 
 ## License

@@ -131,8 +131,6 @@ public final class CastBridge {
     private String mAddressesNote;
     /** The last state noted for the video that is starting; null once it plays */
     private String mStartState;
-    /** Test choice: YouTube's single 360p file, untouched, to a DLNA TV. Not remembered after the app closes. */
-    private boolean mDlnaSingleFile;
     private DlnaRouteProvider mDlnaProvider;
     /** The DLNA TV in use, or null */
     private DlnaRenderer mDlna;
@@ -616,7 +614,7 @@ public final class CastBridge {
         }
 
         // The streams for this device's quality favourite (H.264 1080p30 for a Chromecast v2 by default)
-        final MediaSpec picked = dlna && mDlnaSingleFile ? spec.pickedSingleFile() : spec.pickedFor(currentPreset());
+        final MediaSpec picked = spec.pickedFor(currentPreset());
         if (picked.streams.isEmpty()) {
             error(mContext.getString(R.string.castbridge_no_stream));
             return;
@@ -630,7 +628,7 @@ public final class CastBridge {
                 : picked.streams.needsDash() ? StreamSession.Mode.DASH : getMode();
         if (mListener != null) {
             mListener.onStreamsChosen(picked.streams.label()
-                    + (dlna ? " (DLNA)" : mode == StreamSession.Mode.DASH ? " (DASH)" : ""));
+                    + (dlna ? " (DLNA)" : mode == StreamSession.Mode.DASH && picked.streams.isAdaptive() ? " (DASH)" : ""));
         }
 
         if (dlna) {
@@ -655,7 +653,7 @@ public final class CastBridge {
         }
         if (!dlna) {
             mStartLog.device(device);
-            mStartLog.start(picked.streams.label() + ", " + mode + ", subtitles " + picked.captions.size());
+            mStartLog.start(picked.streams.label() + ", " + (picked.streams.isAdaptive() ? mode : "YouTube's own file") + ", subtitles " + picked.captions.size());
             if (mAddressesNote != null) {
                 mStartLog.add(mAddressesNote);
             }
@@ -712,7 +710,6 @@ public final class CastBridge {
                 } else {
                     mStartLog.add("Ready: sent to the Chromecast");
                     load(ready, picked);
-                    mHandler.postDelayed(ready::started, START_LIMIT_MS); // if it never says that it plays
                 }
             });
         });
@@ -781,16 +778,6 @@ public final class CastBridge {
         return mDlna != null;
     }
 
-    public boolean isDlnaSingleFile() {
-        return mDlnaSingleFile;
-    }
-
-    /** From the next video sent (or {@link #recast()}) */
-    public void setDlnaSingleFile(boolean single) {
-        mDlnaSingleFile = single;
-    }
-
-    private static final long START_LIMIT_MS = 20_000;
 
     /** How long getting the video's addresses from YouTube took, for the report of the next video sent */
     public void noteAddresses(String note) {
@@ -820,7 +807,6 @@ public final class CastBridge {
         mStartLog.add("Chromecast: " + state);
         if (s == MediaStatus.PLAYER_STATE_PLAYING) {
             mStartLog.add(mStream.getDownloadedBytes() / 1024 + " KB from YouTube until then");
-            mStream.started();
             mStartState = null;
             mServer.setLog(null);
         }

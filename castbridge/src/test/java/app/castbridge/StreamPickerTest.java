@@ -158,15 +158,40 @@ public class StreamPickerTest {
     }
 
     @Test
-    public void choicesAreTheFourH264OnesWithTheChromecastV2One() {
+    public void choicesAreTheH264OnesThenTheSingleFile() {
         List<QualityPreset> c = QualityPreset.choices();
-        assertEquals(4, c.size());
+        assertEquals(5, c.size());
         assertEquals("720p30 H.264", c.get(0).ruleLabel("ou"));
         assertEquals("720p60 H.264", c.get(1).ruleLabel("ou"));
         assertTrue(c.get(2).isBuiltIn());
         assertEquals("1080p60 H.264", c.get(3).ruleLabel("ou"));
+        assertFalse(c.get(3).isSingleFile());
+        assertTrue(c.get(4).isSingleFile());
+        assertEquals("360p MP4", c.get(4).ruleLabel("ou"));
         for (QualityPreset p : c) {
             assertEquals(QualityPreset.Codec.H264, p.codec);
         }
+    }
+
+    private static MediaSpec spec(List<StreamCandidate> adaptive, List<StreamCandidate> progressive) {
+        return new MediaSpec("id", adaptive, progressive, "", "", null, 60_000, 0, java.util.Collections.emptyMap());
+    }
+
+    @Test
+    public void the360pChoiceSendsTheSingleFile() {
+        List<StreamCandidate> file = java.util.Collections.singletonList(
+                video("18", "video/mp4; codecs=\"avc1.42001E, mp4a.40.2\"", 360, 30, 500_000));
+        MediaSpec both = spec(youtubeLike(), file);
+        assertEquals("360p MP4", both.pickedFor(QualityPreset.choices().get(4)).streams.label());
+        assertEquals("1080p30 H.264 + AAC", both.pickedFor(QualityPreset.builtIn()).streams.label());
+    }
+
+    @Test
+    public void the360pChoiceWithoutASingleFileJoins360p() {
+        List<StreamCandidate> list = youtubeLike();
+        list.add(video("134", "video/mp4; codecs=\"avc1.4d401e\"", 360, 30, 600_000));
+        StreamPicker.Selection s = spec(list, new ArrayList<>()).pickedFor(QualityPreset.choices().get(4)).streams;
+        assertEquals("134", s.video.itag);
+        assertEquals("140", s.audio.itag);
     }
 }

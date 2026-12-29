@@ -57,7 +57,7 @@ public final class QualityPrefs {
         mPrefs.edit().putBoolean(KEY_TV_FOR_SENT, ask).apply();
     }
 
-    /** The fixed choices (QualityPreset.choices()), lowest first */
+    /** The fixed choices (QualityPreset.choices()) */
     public List<QualityPreset> list() {
         return QualityPreset.choices();
     }

@@ -747,7 +747,7 @@ public class CastController extends BasePlayerController implements CastBridge.L
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(found -> {
-                    if (found.sabrOnly) {
+                    if (found.sabrOnly && !mBridge.currentPreset().isSingleFile()) {
                         // only the 360p single file is left: show what each client got
                         CastQualityDialog.showReport(getActivity(), getContext().getString(app.castbridge.R.string.castbridge_sabr_only));
                     }

@@ -16,7 +16,7 @@ import java.util.List;
 
 import app.castbridge.net.Fetcher;
 
-/** What is downloaded while a video starts, and after */
+/** How far ahead the video is downloaded */
 public class SegmentCacheTest {
     private static final int SIZE = 100;
 
@@ -60,35 +60,19 @@ public class SegmentCacheTest {
     }
 
     @Test
-    public void onlyTheFirstSecondsUntilItPlays() throws Exception {
-        mCache.starting(12);
+    public void downloadsAsFarAheadAsAsked() throws Exception {
         mCache.prefetchFrom(0);
-        assertSettlesAt(3); // at 0, 5 and 10 s
-        mCache.started();
-        assertSettlesAt(19); // up to 90 s
+        assertSettlesAt(19); // the pieces that start at 0 to 90 s
     }
 
     @Test
-    public void whatTheTvAsksForComesWhileStarting() throws Exception {
-        mCache.starting(12);
+    public void whatTheTvAsksForDoesNotWaitForTheRest() throws Exception {
+        mCache.setRateLimit(500);
         mCache.prefetchFrom(0);
-        assertEquals(SIZE, mCache.get(mSegments.get(10)).length()); // 50 s: a jump right at the start
-        assertTrue(mCache.isCached(mSegments.get(10)));
-    }
-
-    @Test
-    public void withoutAStartAsUsual() throws Exception {
-        mCache.prefetchFrom(0);
-        assertSettlesAt(19);
-        mCache.started(); // changes nothing
-        assertSettlesAt(19);
-    }
-
-    @Test
-    public void startedAfterClosingDoesNothing() {
-        mCache.starting(12);
-        mCache.close();
-        mCache.started();
-        assertEquals(0, cached());
+        long startNs = System.nanoTime();
+        mCache.get(mSegments.get(35)); // a jump to 175 s
+        double sec = (System.nanoTime() - startNs) / 1e9;
+        assertTrue("waited " + sec + " s", sec < 2);
+        assertTrue(mCache.isCached(mSegments.get(35)));
     }
 }

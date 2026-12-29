@@ -65,8 +65,6 @@ public final class SegmentCache {
     private final AtomicLong mDownloadedBytes = new AtomicLong();
     private final double mAheadSec;
     private final long mMaxBytes;
-    /** While the video starts on the TV: less than {@link #mAheadSec}; 0 = no longer starting */
-    private volatile double mStartAheadSec;
     private volatile boolean mClosed;
     private volatile double mPlayheadSec;
     /**
@@ -104,22 +102,6 @@ public final class SegmentCache {
         });
         for (int i = 0; i < DOWNLOAD_THREADS; i++) {
             mExecutor.execute(this::downloadLoop);
-        }
-    }
-
-    /**
-     * Until {@link #started()}, downloads only this far ahead. The phone receives from YouTube and sends to the TV over
-     * the same Wi-Fi: a TV that is filling its buffer should not share it with a minute and a half of video.
-     */
-    public void starting(double aheadSec) {
-        mStartAheadSec = aheadSec;
-    }
-
-    /** The TV plays: goes on downloading as far ahead as usual */
-    public void started() {
-        if (mStartAheadSec > 0) {
-            mStartAheadSec = 0;
-            onRead(mPlayheadSec);
         }
     }
 
@@ -264,13 +246,12 @@ public final class SegmentCache {
                 mEntries.remove(e.segment.key());
             }
             // Queue everything in [timeSec, timeSec + ahead], by time across sources
-            double aheadSec = mStartAheadSec > 0 ? Math.min(mStartAheadSec, mAheadSec) : mAheadSec;
             for (Map.Entry<String, List<Segment>> source : mSegments.entrySet()) {
                 for (Segment s : source.getValue()) {
                     if (s.endSec <= timeSec) {
                         continue;
                     }
-                    if (s.timeSec > timeSec + aheadSec) {
+                    if (s.timeSec > timeSec + mAheadSec) {
                         break;
                     }
                     Entry e = mEntries.get(s.key());
