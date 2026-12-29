@@ -105,7 +105,9 @@ public final class DlnaLog implements HttpLog {
 
     @Override
     public Line request(String text) {
-        return entry("TV > " + text);
+        // Which program a Chromecast uses is known, and long
+        int agent = "DLNA".equals(mKind) ? -1 : text.indexOf(" user-agent=");
+        return entry("TV > " + (agent > 0 ? text.substring(0, agent) : text));
     }
 
     private synchronized Entry entry(String text) {

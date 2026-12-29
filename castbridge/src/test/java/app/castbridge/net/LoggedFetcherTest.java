@@ -64,6 +64,12 @@ public class LoggedFetcherTest {
     }
 
     @Test
+    public void aChromecastsRequestsWithoutItsProgram() {
+        mLog.request("GET v.mp4 range=bytes=0-739 user-agent=Mozilla/5.0 (X11) CrKey/1.56").result("206");
+        assertTrue(mLog.text(), mLog.text().contains("TV > GET v.mp4 range=bytes=0-739 -> 206"));
+    }
+
+    @Test
     public void itags() {
         assertEquals("298", LoggedFetcher.itag(URL));
         assertEquals("140", LoggedFetcher.itag("https://x/videoplayback?itag=140"));

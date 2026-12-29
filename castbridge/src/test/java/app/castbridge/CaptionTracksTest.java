@@ -14,7 +14,7 @@ public class CaptionTracksTest {
     private static final String URL = "https://www.youtube.com/api/timedtext?v=x&fmt=vtt&lang=en";
 
     private static Caption own(String language) {
-        return new Caption(language, language, URL, false);
+        return new Caption(language, language, URL + "&name=" + language, false);
     }
 
     private static Caption translated(String language) {
@@ -50,6 +50,14 @@ public class CaptionTracksTest {
         List<Caption> captions = Arrays.asList(own("en"), own("pt"), translated("fr"), own("es"));
         assertEquals(Arrays.asList(0, 1, 3), declared(captions, -1));
         assertEquals("not twice", Arrays.asList(0, 1, 3), declared(captions, 1));
+    }
+
+    /** SmartTube also lists the original language among the translations, with the original's address */
+    @Test
+    public void theSameTrackOnce() {
+        List<Caption> captions = automaticOnly();
+        captions.set(71, new Caption("en", "English*", captions.get(0).url, true));
+        assertEquals(Arrays.asList(0), declared(captions, -1));
     }
 
     @Test

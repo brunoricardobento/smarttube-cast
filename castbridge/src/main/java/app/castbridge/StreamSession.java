@@ -32,6 +32,8 @@ public final class StreamSession {
     private static final String TAG = "CastBridge.Session";
     /** Download this far ahead of what the TV reads */
     private static final double AHEAD_SEC = 90;
+    /** The same until a Chromecast plays: it asks for about three pieces of 5 s before it starts */
+    private static final double START_AHEAD_SEC = 12;
     private static final long MAX_CACHE_BYTES = 400L * 1024 * 1024;
     /** Block size for the single-file fallback */
     private static final long PROGRESSIVE_BLOCK = 2L * 1024 * 1024;
@@ -129,6 +131,15 @@ public final class StreamSession {
         return new Stats(mRate, mCache.bufferedAheadSec());
     }
 
+    /** The TV plays it: downloads as far ahead as usual from now on */
+    public void started() {
+        mCache.started();
+    }
+
+    public long getDownloadedBytes() {
+        return mCache.getDownloadedBytes();
+    }
+
     public void close() {
         mServer.unregisterPrefix(mPrefix);
         mCache.close();
@@ -212,6 +223,9 @@ public final class StreamSession {
                     session = new StreamSession(server, prefix, cache, base + "video.mp4", "video/mp4", durationMs);
                 }
                 cache.setRateLimit(rateLimit(sel));
+                if (mode != Mode.INDEXED_MP4) {
+                    cache.starting(START_AHEAD_SEC); // until started()
+                }
                 cache.prefetchFrom(startSec);
                 Log.d(TAG, "Adaptive " + mode + ": " + sel + " -> " + session.getUrl());
                 return session;

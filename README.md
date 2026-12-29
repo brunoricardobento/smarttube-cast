@@ -251,8 +251,9 @@ diagnostic report (what YouTube gave each client) is technical and stays in Engl
 - [x] Chromecast v2: starts sooner with only the video's own subtitles declared (build 64; the same video took 8 s with
   none and 18 s with 157)
 - [ ] Chromecast v2: choosing one of YouTube's translations opens the video again at the same point
-- [ ] Chromecast v2: the time to switch videos still varies (build 64: 16.5, 13.7 and 3.5 s from the load to the image).
-  It can start in about 3 s, so the rest looks like waiting for data; the ••• menu has a report to see where
+- [ ] Chromecast v2: the time to switch videos varies (build 64: 16.5, 13.7 and 3.5 s from the load to the image; build
+  65: 5.7, 4.9, 8.4 and 6.6 s). In build 65 the phone always had the data ready; it was downloading 90 s of video over
+  the same Wi-Fi meanwhile. Now only the first seconds until the Chromecast plays: to be measured
 - [ ] Chromecast after the DLNA changes: Stop while connecting; "stopped on the TV" when ended with the TV's remote
 
 ## License

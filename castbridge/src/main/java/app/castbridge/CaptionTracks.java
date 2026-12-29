@@ -1,5 +1,6 @@
 package app.castbridge;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
@@ -19,8 +20,9 @@ final class CaptionTracks {
     /** Indexes in captions, in order: the video's own subtitles (up to {@link #MAX}) and the active one (-1: none) */
     static Set<Integer> toDeclare(List<Caption> captions, int active) {
         Set<Integer> result = new TreeSet<>();
+        Set<String> urls = new HashSet<>(); // a "translation" into its own language is the same track again
         for (int i = 0; i < captions.size() && result.size() < MAX; i++) {
-            if (!captions.get(i).isTranslation()) {
+            if (!captions.get(i).isTranslation() && urls.add(captions.get(i).url)) {
                 result.add(i);
             }
         }

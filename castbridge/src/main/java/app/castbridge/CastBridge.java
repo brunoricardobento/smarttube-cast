@@ -712,6 +712,7 @@ public final class CastBridge {
                 } else {
                     mStartLog.add("Ready: sent to the Chromecast");
                     load(ready, picked);
+                    mHandler.postDelayed(ready::started, START_LIMIT_MS); // if it never says that it plays
                 }
             });
         });
@@ -789,6 +790,8 @@ public final class CastBridge {
         mDlnaSingleFile = single;
     }
 
+    private static final long START_LIMIT_MS = 20_000;
+
     /** How long getting the video's addresses from YouTube took, for the report of the next video sent */
     public void noteAddresses(String note) {
         mAddressesNote = note;
@@ -816,6 +819,8 @@ public final class CastBridge {
         mStartState = state;
         mStartLog.add("Chromecast: " + state);
         if (s == MediaStatus.PLAYER_STATE_PLAYING) {
+            mStartLog.add(mStream.getDownloadedBytes() / 1024 + " KB from YouTube until then");
+            mStream.started();
             mStartState = null;
             mServer.setLog(null);
         }
