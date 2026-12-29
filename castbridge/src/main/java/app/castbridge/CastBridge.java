@@ -372,6 +372,8 @@ public final class CastBridge {
     }
 
     private static final long CAPTION_TRACK_BASE = 100;
+    /** The video's subtitles (indexes) the Chromecast was told about: only these can be switched to without a reload */
+    private java.util.Set<Integer> mDeclaredCaptions = java.util.Collections.emptySet();
 
     /** Subtitles easy to read from the sofa: a bit bigger, white on a dark translucent box */
     private static TextTrackStyle captionStyle() {
@@ -413,6 +415,13 @@ public final class CastBridge {
             return;
         }
         int index = captionIndex(spec, language);
+        if (index >= 0 && !mDeclaredCaptions.contains(index)) {
+            // One of YouTube's translations, not declared before: the same video again, at the same point
+            if (mStream != null) {
+                load(mStream, spec.startingAt(Math.max(0, c.getApproximateStreamPosition())));
+            }
+            return;
+        }
         c.setActiveMediaTracks(index >= 0 ? new long[] {CAPTION_TRACK_BASE + index} : new long[0]);
     }
 
@@ -946,9 +955,12 @@ public final class CastBridge {
             info.setStreamDuration(stream.getDurationMs());
         }
 
-        // Subtitles: every track is declared (switching is then instant); the phone downloads one when the TV asks
+        // Subtitles: the video's own are declared (switching is then instant), and the chosen one; the phone downloads
+        // one when the TV asks
+        int active = captionIndex(spec, mQualityPrefs.getCaptionLanguage());
+        mDeclaredCaptions = CaptionTracks.toDeclare(spec.captions, active);
         java.util.List<MediaTrack> tracks = new java.util.ArrayList<>();
-        for (int i = 0; i < spec.captions.size(); i++) {
+        for (int i : mDeclaredCaptions) {
             Caption caption = spec.captions.get(i);
             String url = stream.serve("cc" + i + ".vtt", new CaptionResource(caption, mFetcher, spec.headers));
             tracks.add(new MediaTrack.Builder(CAPTION_TRACK_BASE + i, MediaTrack.TYPE_TEXT)
@@ -968,7 +980,6 @@ public final class CastBridge {
                 .setMediaInfo(info.build())
                 .setAutoplay(true)
                 .setCurrentTime(Math.max(0, spec.startPositionMs));
-        int active = captionIndex(spec, mQualityPrefs.getCaptionLanguage());
         if (active >= 0) {
             request.setActiveTrackIds(new long[] {CAPTION_TRACK_BASE + active});
         }

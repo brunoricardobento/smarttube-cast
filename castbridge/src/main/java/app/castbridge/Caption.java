@@ -16,4 +16,9 @@ public final class Caption {
         this.url = url;
         this.auto = auto;
     }
+
+    /** Translated by YouTube from another of the video's subtitles */
+    public boolean isTranslation() {
+        return url != null && url.contains("tlang=");
+    }
 }

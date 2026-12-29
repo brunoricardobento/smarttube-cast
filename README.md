@@ -241,10 +241,15 @@ diagnostic report (what YouTube gave each client) is technical and stays in Engl
 - [x] DLNA (Samsung Q7F): stop while the video is still loading
 - [x] DLNA (Samsung Q7F): switching videos several times, and the next video at the end (build 58)
 - [x] DLNA (Samsung Q7F): switching videos, and going to the next one at the end, with the old one paused (build 59)
-- [ ] DLNA (Samsung Q7F): a TV used before is listed again after an update (build 59: it did not appear)
+- [x] DLNA (Samsung Q7F): a TV that stops answering stays in the list, as not answering (build 61)
 - [x] Another app's "external downloader" button opens the video here
-- [ ] The list of TVs opens by itself for a video sent by another app; not for videos opened here or after the switch is
-  off; while casting, the video goes straight to the TV
+- [x] The list of TVs opens by itself for a video sent by another app (build 61)
+- [ ] It does not for videos opened here, or with the switch off; while casting, a sent video goes straight to the TV
+- [x] Android TV with Chromecast after the DLNA changes: works (build 61)
+- [ ] Chromecast v2: the progress bar sometimes stays in front of the video (seen on build 61, cause not found; not the
+  subtitles: it also went away with all 157 declared)
+- [ ] Chromecast v2: starts sooner with only the video's own subtitles declared (measured: 8 s with none, 18 s with 157);
+  choosing one of YouTube's translations opens the video again at the same point
 - [ ] Chromecast after the DLNA changes: Stop while connecting; "stopped on the TV" when ended with the TV's remote
 
 ## License
