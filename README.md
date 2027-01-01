@@ -232,7 +232,7 @@ diagnostic report (what YouTube gave each client) is technical and stays in Engl
 - [x] 4K Android TV (Chromecast with Google TV, DIGI R2A): only H.264 works, up to 1080p60; YouTube gives nothing
   above 1080p
 - [x] Quality question on the first connection to a new device; each device remembers its own
-- [ ] DLNA (Samsung): the TV appears in the list (or with Add TV by IP), asks for the OK and plays
+- [x] DLNA (Samsung): the TV appears in the list (or with Add TV by IP), asks for the OK and plays
 - [x] DLNA (Samsung Q7F): YouTube's own 360p file plays, the fragmented HD file does not start
 - [x] DLNA (Samsung Q7F): the HD file with the full index plays (build 57)
 - [x] DLNA (Samsung Q7F): sound and image stay together; pause and resume
@@ -255,8 +255,10 @@ diagnostic report (what YouTube gave each client) is technical and stays in Engl
   average in build 65; 12.2 s and then 5.9 s in build 66). The same video took 15.4 s and 5.9 s with the same build: the
   phone had the data ready both times, sending it to the Chromecast was what took long
 - [ ] Chromecast v2: a video stopped just after starting (once, build 66, on a slow Wi-Fi; the download of build 65 is back)
-- [ ] "360p H.264" on a Chromecast and an Android TV, and remembered for each device
-- [ ] Chromecast after the DLNA changes: Stop while connecting; "stopped on the TV" when ended with the TV's remote
+- [x] "360p H.264" on a Chromecast, and remembered for each device (build 70)
+- [x] Chromecast v2, DIGI R2A and Samsung Q7F all play with build 70
+- [x] Chromecast after the DLNA changes: Stop while connecting (build 70)
+- [ ] Chromecast: "stopped on the TV" when ended with the TV's remote
 
 ## License
 
