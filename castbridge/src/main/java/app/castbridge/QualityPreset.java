@@ -54,7 +54,7 @@ public final class QualityPreset {
                 new QualityPreset("h264_720p60", "720p60 H.264", Codec.H264, 720, 60),
                 builtIn(),
                 new QualityPreset("h264_1080p60", "1080p60 H.264", Codec.H264, 1080, 60),
-                new QualityPreset(SINGLE_FILE_ID, "360p MP4", Codec.H264, 360, 30));
+                new QualityPreset(SINGLE_FILE_ID, "360p H.264", Codec.H264, 360, 30));
     }
 
     public boolean isBuiltIn() {

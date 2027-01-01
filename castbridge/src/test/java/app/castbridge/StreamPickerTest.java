@@ -34,7 +34,7 @@ public class StreamPickerTest {
         StreamCandidate single = video("18", "video/mp4; codecs=\"avc1.42001E, mp4a.40.2\"", 360, 30, 500_000);
         StreamPicker.Selection s = StreamPicker.pickSingle(java.util.Collections.singletonList(single));
         assertEquals(false, s.isAdaptive());
-        assertEquals("360p MP4", s.label());
+        assertEquals("360p H.264", s.label());
         assertEquals(true, StreamPicker.pickSingle(null).isEmpty());
     }
 
@@ -167,7 +167,7 @@ public class StreamPickerTest {
         assertEquals("1080p60 H.264", c.get(3).ruleLabel("ou"));
         assertFalse(c.get(3).isSingleFile());
         assertTrue(c.get(4).isSingleFile());
-        assertEquals("360p MP4", c.get(4).ruleLabel("ou"));
+        assertEquals("360p H.264", c.get(4).ruleLabel("ou"));
         for (QualityPreset p : c) {
             assertEquals(QualityPreset.Codec.H264, p.codec);
         }
@@ -182,7 +182,7 @@ public class StreamPickerTest {
         List<StreamCandidate> file = java.util.Collections.singletonList(
                 video("18", "video/mp4; codecs=\"avc1.42001E, mp4a.40.2\"", 360, 30, 500_000));
         MediaSpec both = spec(youtubeLike(), file);
-        assertEquals("360p MP4", both.pickedFor(QualityPreset.choices().get(4)).streams.label());
+        assertEquals("360p H.264", both.pickedFor(QualityPreset.choices().get(4)).streams.label());
         assertEquals("1080p30 H.264 + AAC", both.pickedFor(QualityPreset.builtIn()).streams.label());
     }
 

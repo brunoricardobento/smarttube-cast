@@ -36,7 +36,7 @@ public final class StreamPicker {
             return isAdaptive() && video.isWebm();
         }
 
-        /** What the TV gets: "2160p60 VP9 + AAC", "360p MP4" */
+        /** What the TV gets: "2160p60 VP9 + AAC", "360p H.264" */
         public String label() {
             if (isAdaptive()) {
                 QualityPreset.Codec codec = video.videoCodec();
@@ -44,7 +44,8 @@ public final class StreamPicker {
                         + (codec != null ? codec.label : "?") + " + AAC";
             }
             if (progressive != null) {
-                return progressive.height + "p MP4";
+                QualityPreset.Codec codec = progressive.videoCodec();
+                return progressive.height + "p " + (codec != null ? codec.label : "MP4");
             }
             return "";
         }
