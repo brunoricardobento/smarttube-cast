@@ -2,6 +2,7 @@ name: Build SmartTube Cast
 
 # Every day: if SmartTube has a new release, build it with casting and publish the APK as a GitHub release.
 # By hand (Actions > Build SmartTube Cast > Run workflow): any tag or "master".
+# A push to main whose last commit message has [publish]: builds and replaces this version's release.
 on:
   schedule:
     - cron: '17 5 * * *'
@@ -17,7 +18,7 @@ on:
         default: false
   push:
     branches: [ main, dlna ]
-    paths: [ 'castbridge/**', 'overlay/**', 'patches/**', 'scripts/**' ]
+    paths: [ 'castbridge/**', 'overlay/**', 'patches/**', 'scripts/**', '.github/workflows/build.yml' ]
 
 permissions:
   contents: write
@@ -37,16 +38,22 @@ jobs:
 
       - name: Which SmartTube version
         id: ref
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           REF="${{ github.event.inputs.ref || 'latest' }}"
           if [ "$REF" = "latest" ]; then
             REF="$(git ls-remote --tags --refs https://github.com/yuliskov/SmartTube.git | awk -F/ '{print $3}' | grep -E '^[0-9]+(\.[0-9]+)+$' | sort -V | tail -n 1)"
           fi
           echo "ref=$REF" >> "$GITHUB_OUTPUT"
-          # A push builds a test APK without publishing; the schedule publishes each new SmartTube release once
+          # A push builds without publishing (unless asked to, on main); the schedule publishes each new SmartTube release once
           TAG="st-$REF"
           if [ "${{ github.event_name }}" = "push" ]; then
-            echo "publish=false" >> "$GITHUB_OUTPUT"
+            PUBLISH=false
+            if [ "$GITHUB_REF" = "refs/heads/main" ] && [[ "$MESSAGE" == *"[publish]"* ]]; then
+              PUBLISH=true
+            fi
+            echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
           elif gh release view "$TAG" >/dev/null 2>&1 && [ "${{ github.event.inputs.force }}" != "true" ]; then
             echo "Release $TAG already exists"
             echo "skip=true" >> "$GITHUB_OUTPUT"

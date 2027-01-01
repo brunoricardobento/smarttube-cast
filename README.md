@@ -162,6 +162,8 @@ diagnostic (what YouTube gave each client) is no longer in any menu: it opens on
 4. *Actions → Build SmartTube Cast → Run workflow*. After that it runs by itself every day and publishes each new
    SmartTube version as *release* `st-<version>`.
 
+A push to `main` only builds and tests; with `[publish]` in its last commit message it also replaces the release.
+
 Without the key, the build fails on purpose: it never publishes APKs signed with a shared key.
 
 ## When the patch fails
